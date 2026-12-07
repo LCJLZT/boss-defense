@@ -1,0 +1,341 @@
+using UnityEngine;
+
+/// <summary>
+/// 放置系统：按 1 小怪、2 陷阱、3 墙，左键点地面放置，右键点墙拆除。
+/// 带贴地预览圈（蓝色可放 / 红色钱不够），Esc 取消当前选择。
+/// </summary>
+public class PlacementSystem : MonoBehaviour
+{
+    [Header("预制体")]
+    public GameObject minionPrefab;
+    public GameObject trapPrefab;
+
+    [Header("引用")]
+    [Tooltip("留空会自动在场景里找")] public PathRoute route;
+
+    [Header("价格")]
+    public float minionCost = 15f;
+    public float trapCost = 10f;
+    public float wallCost = 12f;
+    [Tooltip("拆墙退还的魔力")] public float wallRefund = 6f;
+
+    [Header("放置")]
+    [Tooltip("能点击的地面层，通常只勾 Ground")] public LayerMask groundMask = ~0;
+    public float maxRayDistance = 300f;
+    [Tooltip("小怪/陷阱的网格吸附，0 = 不吸附")] public float gridSize = 1f;
+    [Tooltip("小怪预制体的半高，用来贴地")] public float minionGroundOffset = 0.7f;
+    [Tooltip("陷阱预制体的贴地高度")] public float trapGroundOffset = 0.02f;
+
+    [Header("墙体外观")]
+    public float wallHeight = 1.6f;
+    public Color wallColor = new Color(0.55f, 0.45f, 0.35f);
+    [Tooltip("墙的耐久：勇者要砸几下才塌。越高压制力越强")]
+    public float wallHp = 45f;
+
+    /// <summary>-1 = 不放置，0 = 小怪，1 = 陷阱，2 = 墙</summary>
+    public int Selected { get; private set; } = 0;
+
+    public string Message { get; private set; }
+    float messageTime;
+
+    public bool HasMessage => Message != null && Time.time - messageTime < 1.8f;
+
+    LineRenderer ring;
+    float minionRange = 4f;
+    static Material wallMaterial;
+
+    void Start()
+    {
+        if (minionPrefab != null)
+        {
+            Minion m = minionPrefab.GetComponentInChildren<Minion>();
+            if (m != null) minionRange = m.range;
+        }
+
+        if (route == null)
+        {
+#if UNITY_2023_1_OR_NEWER
+            route = Object.FindFirstObjectByType<PathRoute>();
+#else
+            route = Object.FindObjectOfType<PathRoute>();
+#endif
+        }
+
+        if (route != null) GridMap.Ensure(route);
+    }
+
+    void Update()
+    {
+        if (InputCompat.GetKeyDown(KeyCode.Alpha1)) Selected = 0;
+        if (InputCompat.GetKeyDown(KeyCode.Alpha2)) Selected = 1;
+        if (InputCompat.GetKeyDown(KeyCode.Alpha3)) Selected = 2;
+        if (InputCompat.GetKeyDown(KeyCode.Escape)) Selected = -1;
+
+        if (!GameManager.Ok) return;
+
+        if (InputCompat.GetMouseButtonDown(1))
+        {
+            TryRemoveWall();
+            return;
+        }
+
+        bool hasGround = TryGetGround(out Vector3 point);
+        UpdateRing(hasGround ? point : (Vector3?)null);
+
+        if (Selected < 0) return;
+        if (!InputCompat.GetMouseButtonDown(0)) return;
+        if (!hasGround) return;
+
+        TryPlace(point);
+    }
+
+    bool TryGetGround(out Vector3 point)
+    {
+        point = Vector3.zero;
+
+        Camera cam = Camera.main;
+        if (cam == null) return false;
+        if (!InputCompat.MouseInsideScreen) return false;
+
+        Vector2 mouse = InputCompat.MousePosition;
+        Ray ray = cam.ScreenPointToRay(new Vector3(mouse.x, mouse.y, 0f));
+
+        if (!Physics.Raycast(ray, out RaycastHit hit, maxRayDistance, groundMask, QueryTriggerInteraction.Ignore))
+            return false;
+
+        point = hit.point;
+        return true;
+    }
+
+    void TryPlace(Vector3 point)
+    {
+        if (Selected == 2)
+        {
+            TryPlaceWall(point);
+            return;
+        }
+
+        bool isMinion = Selected == 0;
+        GameObject prefab = isMinion ? minionPrefab : trapPrefab;
+        float cost = isMinion ? minionCost : trapCost;
+
+        if (prefab == null)
+        {
+            Say("没有配置预制体，请跑一次 工具 → 反向塔防 → 一键搭建场景");
+            return;
+        }
+
+        if (ManaSystem.I == null)
+        {
+            Say("场景里缺少 ManaSystem");
+            return;
+        }
+
+        if (!ManaSystem.I.TrySpend(cost))
+        {
+            Say("魔力不足，需要 " + cost.ToString("F0"));
+            return;
+        }
+
+        Vector3 pos = Snap(point);
+        pos.y = isMinion ? minionGroundOffset : trapGroundOffset;
+        Instantiate(prefab, pos, Quaternion.identity);
+
+        Fx.Play(SfxId.Place);
+        Say(isMinion ? "召唤小怪  -" + cost.ToString("F0") : "放下陷阱  -" + cost.ToString("F0"));
+    }
+
+    // ------------------------------------------------------------ 墙
+
+    void TryPlaceWall(Vector3 point)
+    {
+        if (ManaSystem.I == null)
+        {
+            Say("场景里缺少 ManaSystem");
+            return;
+        }
+
+        GridMap grid = route != null ? GridMap.Ensure(route) : GridMap.I;
+        if (grid == null || !grid.Ready)
+        {
+            Say("网格还没准备好（缺 PathRoute）");
+            return;
+        }
+
+        if (!grid.WorldToCell(point, out int cx, out int cz))
+        {
+            Say("这里在地图通道外，放不了墙");
+            return;
+        }
+
+        if (grid.IsReserved(cx, cz))
+        {
+            Say("巢穴和出生点是禁区，不能堵");
+            return;
+        }
+
+        if (!grid.CanPlaceWall(cx, cz))
+        {
+            Say("这个格子已经有墙了");
+            return;
+        }
+
+        if (!ManaSystem.I.TrySpend(wallCost))
+        {
+            Say("魔力不足，需要 " + wallCost.ToString("F0"));
+            return;
+        }
+
+        SpawnWall(grid, cx, cz);
+        Fx.Play(SfxId.Place);
+        Say("筑墙  -" + wallCost.ToString("F0") + "   （右键可拆除）");
+    }
+
+    void SpawnWall(GridMap grid, int cx, int cz)
+    {
+        Vector3 center = grid.CellCenter(cx, cz);
+        float cell = Mathf.Max(0.5f, grid.cellSize);
+
+        GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        go.name = "Wall_" + cx + "_" + cz;
+        go.SetActive(false);   // 先关掉，等参数设好再启用，Awake 才会拿到正确的血量
+        go.transform.position = new Vector3(center.x, wallHeight * 0.5f, center.z);
+        go.transform.localScale = new Vector3(cell * 0.94f, wallHeight, cell * 0.94f);
+
+        Renderer rend = go.GetComponent<Renderer>();
+        if (rend != null && WallMaterial() != null) rend.sharedMaterial = WallMaterial();
+
+        var wall = go.AddComponent<Wall>();
+        wall.maxHp = wallHp;
+        wall.CellX = cx;
+        wall.CellZ = cz;
+
+        go.SetActive(true);
+
+        grid.SetBlocked(cx, cz, true);
+    }
+
+    void TryRemoveWall()
+    {
+        Camera cam = Camera.main;
+        if (cam == null) return;
+
+        Vector2 mouse = InputCompat.MousePosition;
+        Ray ray = cam.ScreenPointToRay(new Vector3(mouse.x, mouse.y, 0f));
+
+        if (!Physics.Raycast(ray, out RaycastHit hit, maxRayDistance, ~0, QueryTriggerInteraction.Ignore))
+            return;
+
+        Wall wall = hit.collider.GetComponentInParent<Wall>();
+        if (wall == null) return;
+
+        if (GridMap.I != null) GridMap.I.SetBlocked(wall.CellX, wall.CellZ, false);
+        if (ManaSystem.I != null) ManaSystem.I.Add(wallRefund);
+
+        Destroy(wall.gameObject);
+
+        Fx.Play(SfxId.Place);
+        Say("拆除墙体  +" + wallRefund.ToString("F0"));
+    }
+
+    static Material WallMaterial()
+    {
+        if (wallMaterial != null) return wallMaterial;
+
+        Shader shader = VisualUtil.LitShader();
+        if (shader == null) return null;
+
+        wallMaterial = new Material(shader) { name = "RuntimeWallMat" };
+        VisualUtil.SetColor(wallMaterial, new Color(0.55f, 0.45f, 0.35f));
+        return wallMaterial;
+    }
+
+    // ------------------------------------------------------------ 预览圈
+
+    Vector3 Snap(Vector3 p)
+    {
+        if (gridSize <= 0f) return p;
+        p.x = Mathf.Round(p.x / gridSize) * gridSize;
+        p.z = Mathf.Round(p.z / gridSize) * gridSize;
+        return p;
+    }
+
+    Vector3 SnapToCell(Vector3 p)
+    {
+        GridMap grid = GridMap.I;
+        if (grid == null || !grid.Ready) return p;
+        if (!grid.WorldToCell(p, out int cx, out int cz)) return p;
+
+        Vector3 center = grid.CellCenter(cx, cz);
+        return new Vector3(center.x, 0f, center.z);
+    }
+
+    void UpdateRing(Vector3? groundPoint)
+    {
+        if (ring == null) ring = CreateRing();
+        if (ring == null) return;
+
+        if (groundPoint == null || Selected < 0 || !GameManager.Ok || ManaSystem.I == null)
+        {
+            ring.enabled = false;
+            return;
+        }
+
+        bool isWall = Selected == 2;
+        bool isMinion = Selected == 0;
+
+        float cost = isWall ? wallCost : (isMinion ? minionCost : trapCost);
+        float radius = isWall ? 0.75f : (isMinion ? minionRange : 0.7f);
+
+        Vector3 p = isWall ? SnapToCell(groundPoint.Value) : Snap(groundPoint.Value);
+        p.y = 0.04f;
+
+        ring.transform.position = p;
+        ring.enabled = true;
+
+        Color c = ManaSystem.I.CanAfford(cost)
+            ? new Color(0.3f, 0.85f, 1f, 0.9f)
+            : new Color(1f, 0.35f, 0.3f, 0.9f);
+
+        if (isWall && GridMap.I != null)
+        {
+            GridMap.I.WorldToCell(p, out int cx, out int cz);
+            if (!GridMap.I.CanPlaceWall(cx, cz)) c = new Color(1f, 0.35f, 0.3f, 0.9f);
+        }
+
+        ring.startColor = c;
+        ring.endColor = c;
+
+        const int segments = 48;
+        ring.positionCount = segments;
+        ring.loop = true;
+
+        for (int i = 0; i < segments; i++)
+        {
+            float a = i / (float)segments * Mathf.PI * 2f;
+            ring.SetPosition(i, new Vector3(Mathf.Cos(a) * radius, 0f, Mathf.Sin(a) * radius));
+        }
+    }
+
+    LineRenderer CreateRing()
+    {
+        var go = new GameObject("PlacementRing");
+        go.transform.SetParent(transform, false);
+
+        var lr = go.AddComponent<LineRenderer>();
+        lr.useWorldSpace = false;
+        lr.startWidth = 0.06f;
+        lr.endWidth = 0.06f;
+        lr.material = VisualUtil.LineMaterial();
+        lr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        lr.receiveShadows = false;
+        lr.enabled = false;
+        return lr;
+    }
+
+    void Say(string msg)
+    {
+        Message = msg;
+        messageTime = Time.time;
+    }
+}

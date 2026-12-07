@@ -1,0 +1,77 @@
+using UnityEngine;
+
+/// <summary>
+/// 游戏状态：playing / win / lose，结束后按 R 重开。
+/// </summary>
+public class GameManager : MonoBehaviour
+{
+    public static GameManager I;
+
+    public string State { get; private set; } = "playing";
+
+    /// <summary>本局已用时间，胜负结算面板用。</summary>
+    public float ElapsedTime { get; private set; }
+
+    /// <summary>
+    /// 是否可以继续游戏逻辑。
+    /// 注意：场上没有 GameManager 时也返回 true，避免漏挂脚本导致整个游戏"停摆"却查不出原因。
+    /// </summary>
+    public static bool Ok => I == null || I.State == "playing";
+
+    void Awake()
+    {
+        I = this;
+        Time.timeScale = 1f;
+    }
+
+    void OnDestroy()
+    {
+        if (I == this) I = null;
+    }
+
+    void Update()
+    {
+        if (State == "playing")
+        {
+            ElapsedTime += Time.deltaTime;
+            return;
+        }
+
+        if (InputCompat.GetKeyDown(KeyCode.R)) Restart();
+        if (InputCompat.GetKeyDown(KeyCode.Escape)) QuitGame();
+    }
+
+    public void QuitGame()
+    {
+        Time.timeScale = 1f;
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#else
+        Application.Quit();
+#endif
+    }
+
+    public void Win()
+    {
+        if (State != "playing") return;
+
+        State = "win";
+        Fx.Play(SfxId.Win);
+    }
+
+    public void Lose()
+    {
+        if (State != "playing") return;
+
+        State = "lose";
+        Fx.Play(SfxId.Lose);
+        Fx.Shake(0.4f, 0.5f);
+    }
+
+    public void Restart()
+    {
+        Time.timeScale = 1f;
+        UnityEngine.SceneManagement.SceneManager.LoadScene(
+            UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex);
+    }
+}

@@ -1,0 +1,73 @@
+using UnityEngine;
+
+/// <summary>
+/// 巢穴：敌人的目标点，血量归零即失败。
+/// 表现层：受击缩放、屏幕震动、受击音效、飘伤害数字。
+/// </summary>
+public class Nest : MonoBehaviour
+{
+    public static Nest I;
+
+    [Header("血量")]
+    [Tooltip("巢穴血量 ÷ 漏怪伤害 = 允许漏掉的敌人数量")] public float maxHp = 100f;
+
+    [Header("受击反馈")]
+    [Tooltip("留空则用自己，填子物体会更自然（不缩放碰撞体）")] public Transform visual;
+    public float flashTime = 0.18f;
+    public float shakeAmplitude = 0.18f;
+    public float shakeDuration = 0.22f;
+
+    public float Hp { get; private set; }
+    public float Hp01 => maxHp <= 0f ? 0f : Mathf.Clamp01(Hp / maxHp);
+
+    Vector3 baseScale;
+    float flash;
+
+    void Awake()
+    {
+        I = this;
+        Hp = maxHp;
+        baseScale = Target.localScale;
+    }
+
+    void OnDestroy()
+    {
+        if (I == this) I = null;
+    }
+
+    Transform Target => visual != null ? visual : transform;
+
+    void Update()
+    {
+        Transform t = Target;
+
+        if (flash > 0f)
+        {
+            flash -= Time.deltaTime;
+            float k = Mathf.Clamp01(flash / Mathf.Max(0.01f, flashTime));
+            t.localScale = baseScale * (1f + 0.12f * k);
+        }
+        else if (t.localScale != baseScale)
+        {
+            t.localScale = baseScale;
+        }
+    }
+
+    public void TakeDamage(float damage)
+    {
+        if (!GameManager.Ok) return;
+
+        Hp -= damage;
+        flash = flashTime;
+
+        Fx.Play(SfxId.NestHit);
+        Fx.Shake(shakeAmplitude, shakeDuration);
+        Fx.Damage(transform.position + Vector3.up * 1.7f, damage, new Color(1f, 0.45f, 0.9f));
+
+        if (Hp <= 0f)
+        {
+            Hp = 0f;
+            if (GameManager.I != null) GameManager.I.Lose();
+        }
+    }
+}
