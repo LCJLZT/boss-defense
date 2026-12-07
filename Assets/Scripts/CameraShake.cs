@@ -2,7 +2,7 @@ using UnityEngine;
 
 /// <summary>
 /// 屏幕震动：叠加在相机位置上，镜头会自己回到原位。
-/// 由 Fx.Shake() 自动挂到主相机上，不需要手动添加。
+/// 由 Fx.Shake() 自动挂到主相机上。
 /// </summary>
 [DisallowMultipleComponent]
 public class CameraShake : MonoBehaviour

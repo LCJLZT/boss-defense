@@ -5,8 +5,8 @@ using UnityEngine.InputSystem;
 
 /// <summary>
 /// 输入兼容层：旧 Input Manager 与新 Input System 都能用。
-/// 解决 Unity 6 新模板里 "Input.GetKey 需要旧输入系统" 的异常。
-/// 不需要任何配置，放进 Scripts 即可。
+/// 解决把 Active Input Handling 设成新输入系统后 Input.GetKey 抛异常的问题。
+/// 两套 API 都支持，不用改配置。
 /// </summary>
 public static class InputCompat
 {

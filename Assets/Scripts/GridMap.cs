@@ -2,16 +2,10 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// 网格地图：把路线两侧切成一格格的"通道"，墙会占住格子，勇者实时绕行。
-///
-/// 关键设计（踩过两个坑才定下来的）：
-///   1. 只有通道内的格子可走 —— 否则勇者会抄近道横穿整张地图
-///   2. 寻路用【带权 A*】，代价 = 步长 × (1 + 离路线的距离 × 系数)
-///      —— 只用纯 BFS 求"步数最短"的话，在 4.4 米宽的通道里斜穿永远比绕路短，
-///         勇者会直接跨过整个拐角，看起来就像"没按路走"。
-///      加了距离代价之后，它会天然贴着路面走，只有被墙挡住时才偏离。
-///   3. 巢穴格和出生格是保留格，不允许放墙（否则玩家能把胜利条件抹掉）
-/// </summary>
+/// 网格地图：把路线两侧切成通道格，墙占住格子，勇者实时绕行。
+/// 寻路用带权 A*，代价 = 步长 × (1 + 离路线距离 × 系数)。只用 BFS 求最短步数时，
+/// 勇者会斜穿 4.4 米宽的通道、跨过整个拐角，看起来像没按路走。
+/// 巢穴格和出生格是保留格，不允许放墙。
 public class GridMap : MonoBehaviour
 {
     public static GridMap I { get; private set; }
@@ -328,7 +322,7 @@ public class GridMap : MonoBehaviour
         return Smooth(points);
     }
 
-    /// <summary>离路面越远，走这格越贵 —— 这是"贴着路走"的核心。</summary>
+    /// <summary>离路面越远，走这格越贵 ，这是"贴着路走"的核心。</summary>
     float CellCost(int x, int z)
     {
         if (routeDistance == null) return 1f;

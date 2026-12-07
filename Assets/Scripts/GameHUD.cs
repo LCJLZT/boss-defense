@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// <summary>
-/// HUD：用 OnGUI 绘制，无需 Canvas，复制即可用。
+/// HUD：用 OnGUI 绘制，不用 Canvas。
 /// 显示魔力 / 波次 / 巢穴血条 / 下一波预告 / 开波横幅 / 操作提示 / 胜负结算。
 /// </summary>
 public class GameHUD : MonoBehaviour
@@ -244,7 +244,7 @@ public class GameHUD : MonoBehaviour
         Color oldText = bigStyle.normal.textColor;
         bigStyle.normal.textColor = win ? new Color(0.55f, 1f, 0.7f) : new Color(1f, 0.5f, 0.45f);
         GUI.Label(new Rect(box.x, box.y + 30f, box.width, 44f),
-                  win ? "★ 守住全部波次，胜利！" : "× 巢穴被攻破", bigStyle);
+                  win ? "守住全部波次，胜利！" : "巢穴被攻破", bigStyle);
         bigStyle.normal.textColor = oldText;
 
         GUI.Label(new Rect(box.x, box.y + 92f, box.width, 24f),

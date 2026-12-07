@@ -101,7 +101,7 @@ foreach ($f in $files) {
         $typeNames += $m.Groups[1].Value
     }
     if ($typeNames.Count -eq 0) { $err += "没有解析到任何类型定义" }
-    elseif ($typeNames -notcontains $base) { $err += "文件名 '$base' 与主类型名（$($typeNames -join ', ')）不一致 —— MonoEntity 脚本会挂不上" }
+    elseif ($typeNames -notcontains $base) { $err += "文件名 '$base' 与主类型名（$($typeNames -join ', ')）不一致 ，MonoEntity 脚本会挂不上" }
 
     if ($err.Count -gt 0) {
         $problems++

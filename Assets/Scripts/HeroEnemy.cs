@@ -5,7 +5,7 @@ using UnityEngine;
 /// <summary>
 /// 敌人（勇者）：沿路线冲向巢穴，会拆挡路的小怪和墙。
 /// 寻路：优先用 GridMap 的网格路线（墙会让它改道）；
-/// 网格不可用时自动退回 PathRoute 折线 —— 保证任何情况下游戏都能跑。
+/// 网格不可用时自动退回 PathRoute 折线 ，保证任何情况下游戏都能跑。
 /// </summary>
 public class HeroEnemy : MonoBehaviour
 {
@@ -231,7 +231,7 @@ public class HeroEnemy : MonoBehaviour
 
     bool TryFightWall()
     {
-        // 有路就走，不砸墙 —— 墙的价值是"引流"，不是"必须被拆"
+        // 有路就走，不砸墙 ，墙的价值是"引流"，不是"必须被拆"
         if (path != null) return false;
 
         if (targetWall == null || targetWall.IsDead) targetWall = FindNearestWall();

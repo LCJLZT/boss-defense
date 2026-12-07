@@ -4,7 +4,7 @@ using UnityEngine;
 
 /// <summary>
 /// 小怪（防守单位）：自动攻击范围内最近的敌人，攻击时有可见光束。
-/// 现在它自己也会被打死 —— 勇者会停下来拆它。
+/// 现在它自己也会被打死 ，勇者会停下来拆它。
 /// </summary>
 public class Minion : MonoBehaviour
 {
