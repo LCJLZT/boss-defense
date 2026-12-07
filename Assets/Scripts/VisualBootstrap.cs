@@ -1,0 +1,252 @@
+using UnityEngine;
+
+/// <summary>
+/// 表现层自动修缮：进游戏时自动把画面从"占位灰度图"收拾成"有美术方向的极简风"。
+///
+/// 做四件事（全部纯代码，不需要美术资源）：
+///   1. 打开阴影并调好参数 —— 解决"物体像贴纸浮在地面上"
+///   2. 给地面程序化生成网格贴图，并对齐放墙用的格子 —— 把大片空白灰面变成"关卡图纸"
+///   3. 加深路面并加两条亮边线 —— 一眼看出"这是通道"
+///   4. 屏幕四角压暗（VignetteOverlay）—— 视觉重心回到中间
+///
+/// 用 RuntimeInitializeOnLoadMethod 自动执行，不依赖场景里挂任何组件。
+/// </summary>
+public static class VisualBootstrap
+{
+    const float GroundPlaneSize = 10f;   // Unity 内置 Plane 是 10×10
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Apply()
+    {
+        SetupQuality();
+        SetupLights();
+        SetupCamera();
+        SetupGround();
+        SetupRoad();
+        SetupVignette();
+    }
+
+    // ------------------------------------------------------------ 阴影
+
+    static void SetupQuality()
+    {
+        QualitySettings.shadows = ShadowQuality.All;
+        QualitySettings.shadowResolution = ShadowResolution.High;
+        QualitySettings.shadowProjection = ShadowProjection.StableFit;
+        QualitySettings.shadowCascades = 4;
+        QualitySettings.shadowDistance = 70f;
+
+        // 环境光调低：之前 0.34 会把所有暗色材质"抬"成浅灰，导致画面发白
+        RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+        RenderSettings.ambientLight = new Color(0.20f, 0.21f, 0.24f);
+    }
+
+    static void SetupLights()
+    {
+        Light[] lights = Object.FindObjectsOfType<Light>();
+        for (int i = 0; i < lights.Length; i++)
+        {
+            Light l = lights[i];
+            if (l == null || l.type != LightType.Directional) continue;
+
+            l.shadows = LightShadows.Soft;
+            l.shadowStrength = 0.88f;
+            l.shadowBias = 0.03f;
+            l.shadowNormalBias = 0.35f;
+            l.intensity = 1.15f;
+            l.color = new Color(1f, 0.97f, 0.92f);
+
+            // 正交俯视 + 高角度太阳 = 影子几乎藏在物体正下方，等于看不见。
+            // 把太阳压低到 32°，影子就会明显甩出去，物体才"立"得住。
+            l.transform.rotation = Quaternion.Euler(32f, -40f, 0f);
+        }
+    }
+
+    // ------------------------------------------------------------ 相机
+
+    static void SetupCamera()
+    {
+        Camera cam = Camera.main;
+        if (cam == null) return;
+
+        cam.backgroundColor = new Color(0.07f, 0.08f, 0.11f);
+        cam.clearFlags = CameraClearFlags.SolidColor;
+
+        CameraFit fit = FindOne<CameraFit>();
+        if (fit == null) return;
+
+        // 收紧取景：主体占比从约 30% 拉到 60%
+        fit.padding = 0.98f;
+        fit.Fit();
+    }
+
+    // ------------------------------------------------------------ 地面网格
+
+    static void SetupGround()
+    {
+        GameObject ground = GameObject.Find("Ground");
+        if (ground == null) return;
+
+        Renderer renderer = ground.GetComponent<Renderer>();
+        if (renderer == null) return;
+
+        Material mat = renderer.material;   // 取实例，不改动工程里的材质资产
+        if (mat == null) return;
+
+        Vector3 scale = ground.transform.lossyScale;
+        float sizeX = Mathf.Abs(scale.x) * GroundPlaneSize;
+        float sizeZ = Mathf.Abs(scale.z) * GroundPlaneSize;
+        if (sizeX < 1f || sizeZ < 1f) return;
+
+        // 格子尺寸尽量对齐"放墙用的格子"，这样墙看起来是"落在格子里"的
+        float cell = 1.5f;
+        float originX = -sizeX * 0.5f;
+        float originZ = -sizeZ * 0.5f;
+
+        PathRoute route = FindOne<PathRoute>();
+        GridMap grid = route != null ? GridMap.Ensure(route) : GridMap.I;
+
+        if (grid != null && grid.Ready && grid.cellSize > 0.01f)
+        {
+            cell = grid.cellSize;
+            originX = grid.Origin.x;
+            originZ = grid.Origin.z;
+        }
+
+        float tilingX = sizeX / cell;
+        float tilingZ = sizeZ / cell;
+
+        Vector2 offset = new Vector2(
+            -((originX + sizeX * 0.5f) / sizeX) * tilingX,
+            -((originZ + sizeZ * 0.5f) / sizeZ) * tilingZ);
+
+        if (mat.HasProperty("_MainTex"))
+        {
+            mat.SetTexture("_MainTex", BuildGridTexture());
+            mat.SetTextureScale("_MainTex", new Vector2(tilingX, tilingZ));
+            mat.SetTextureOffset("_MainTex", offset);
+        }
+
+        VisualUtil.SetColor(mat, new Color(0.24f, 0.26f, 0.31f));
+    }
+
+    /// <summary>生成一张 128×128 的格线贴图：浅底 + 一格一条细线。</summary>
+    static Texture2D BuildGridTexture()
+    {
+        const int size = 128;
+        var tex = new Texture2D(size, size, TextureFormat.RGBA32, false)
+        {
+            wrapMode = TextureWrapMode.Repeat,
+            filterMode = FilterMode.Bilinear,
+            name = "ProceduralGrid"
+        };
+
+        var pixels = new Color32[size * size];
+
+        for (int y = 0; y < size; y++)
+        {
+            for (int x = 0; x < size; x++)
+            {
+                bool line = x < 2 || y < 2;
+
+                // 轻微噪点，避免大面积死平
+                // 地面反照率低，贴图的明暗差必须拉大，否则线会被"压没"
+                int n = (x * 73 + y * 151) & 7;
+                byte v = (byte)(line ? 118 : 232 - n * 2);
+
+                pixels[y * size + x] = new Color32(v, v, (byte)Mathf.Min(255, v + 4), 255);
+            }
+        }
+
+        tex.SetPixels32(pixels);
+        tex.Apply();
+        return tex;
+    }
+
+    // ------------------------------------------------------------ 路面
+
+    static void SetupRoad()
+    {
+        GameObject road = GameObject.Find("Road");
+        if (road == null) return;
+
+        Color roadColor = new Color(0.16f, 0.14f, 0.12f);
+        Color edgeColor = new Color(0.60f, 0.54f, 0.40f);
+
+        Material edgeMat = null;
+
+        for (int i = 0; i < road.transform.childCount; i++)
+        {
+            Transform seg = road.transform.GetChild(i);
+            if (seg == null) continue;
+
+            // 路面加宽到 2.2 米：寻路的最优车道是格子中心，最宽会偏离中心线 ±0.75 米，
+            // 路比这个窄就会出现"勇者走在路外面"的观感。
+            seg.localScale = new Vector3(2.2f, seg.localScale.y, seg.localScale.z);
+
+            Renderer renderer = seg.GetComponent<Renderer>();
+            if (renderer != null)
+            {
+                Material m = renderer.material;
+                VisualUtil.SetColor(m, roadColor);
+            }
+
+            if (edgeMat == null) edgeMat = MakeLitMaterial("RoadEdgeRuntime", edgeColor);
+
+            float halfWidth = Mathf.Abs(seg.lossyScale.x) * 0.5f - 0.04f;
+            float length = Mathf.Abs(seg.lossyScale.z);
+
+            for (int side = -1; side <= 1; side += 2)
+            {
+                Vector3 p = seg.position + seg.right * (side * halfWidth);
+                p.y = 0.022f;
+
+                GameObject edge = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                edge.name = "RoadEdge";
+                edge.transform.position = p;
+                edge.transform.rotation = seg.rotation;
+                edge.transform.localScale = new Vector3(0.05f, 0.03f, length);
+
+                Collider col = edge.GetComponent<Collider>();
+                if (col != null) Object.Destroy(col);
+
+                Renderer er = edge.GetComponent<Renderer>();
+                if (er != null && edgeMat != null) er.sharedMaterial = edgeMat;
+            }
+        }
+    }
+
+    static Material MakeLitMaterial(string name, Color color)
+    {
+        Shader shader = VisualUtil.LitShader();
+        if (shader == null) return null;
+
+        var mat = new Material(shader) { name = name };
+        VisualUtil.SetColor(mat, color);
+
+        if (mat.HasProperty("_Glossiness")) mat.SetFloat("_Glossiness", 0.05f);
+        if (mat.HasProperty("_Smoothness")) mat.SetFloat("_Smoothness", 0.05f);
+
+        return mat;
+    }
+
+    // ------------------------------------------------------------ 暗角
+
+    static void SetupVignette()
+    {
+        Camera cam = Camera.main;
+        if (cam == null) return;
+
+        if (cam.GetComponent<VignetteOverlay>() == null)
+            cam.gameObject.AddComponent<VignetteOverlay>();
+    }
+
+    static T FindOne<T>() where T : Object
+    {
+#if UNITY_2023_1_OR_NEWER
+        return Object.FindFirstObjectByType<T>();
+#else
+        return Object.FindObjectOfType<T>();
+#endif
+    }
+}

@@ -63,6 +63,10 @@ public class HeroEnemy : MonoBehaviour
     LineRenderer beam;
     float beamTimer;
 
+    /// <summary>调试：在场景里画出勇者的当前路径（按空格开关）。</summary>
+    public static bool DebugPath = true;
+    LineRenderer pathLine;
+
     void Awake()
     {
         if (Hp <= 0f) Hp = maxHp;
@@ -108,8 +112,11 @@ public class HeroEnemy : MonoBehaviour
 
     void Update()
     {
+        if (InputCompat.GetKeyDown(KeyCode.Space)) DebugPath = !DebugPath;
+
         UpdateFlash();
         UpdateBeam();
+        UpdateDebugLine();
 
         if (dying || IsDead) return;
         if (!GameManager.Ok) return;
@@ -481,6 +488,47 @@ public class HeroEnemy : MonoBehaviour
         lr.material = VisualUtil.LineMaterial();
         lr.startColor = new Color(1f, 0.25f, 0.2f, 1f);
         lr.endColor = new Color(1f, 0.7f, 0.5f, 0.65f);
+        lr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        lr.receiveShadows = false;
+        lr.enabled = false;
+        return lr;
+    }
+
+    void UpdateDebugLine()
+    {
+        if (!DebugPath)
+        {
+            if (pathLine != null) pathLine.enabled = false;
+            return;
+        }
+
+        if (pathLine == null) pathLine = CreatePathLine();
+
+        if (path == null || path.Count == 0)
+        {
+            pathLine.enabled = false;
+            return;
+        }
+
+        pathLine.enabled = true;
+        pathLine.positionCount = path.Count;
+
+        for (int i = 0; i < path.Count; i++)
+            pathLine.SetPosition(i, path[i] + Vector3.up * 0.12f);
+    }
+
+    LineRenderer CreatePathLine()
+    {
+        var go = new GameObject("DebugPath");
+        go.transform.SetParent(transform, false);
+
+        var lr = go.AddComponent<LineRenderer>();
+        lr.useWorldSpace = true;
+        lr.startWidth = 0.06f;
+        lr.endWidth = 0.06f;
+        lr.material = VisualUtil.LineMaterial();
+        lr.startColor = new Color(1f, 0.2f, 1f, 0.95f);
+        lr.endColor = new Color(0.6f, 0.2f, 1f, 0.95f);
         lr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         lr.receiveShadows = false;
         lr.enabled = false;

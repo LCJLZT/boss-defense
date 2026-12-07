@@ -1,0 +1,14 @@
+# Unity 工程通用：YAML 资产不做换行符转换，避免无意义 diff
+* text=auto
+
+*.cs        text diff=csharp
+*.shader    text
+*.json      text
+*.md        text
+
+*.unity     -text
+*.prefab    -text
+*.asset     -text
+*.mat       -text
+*.meta      -text
+*.controller -text

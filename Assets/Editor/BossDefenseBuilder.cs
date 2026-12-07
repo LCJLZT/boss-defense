@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEditor;
+using UnityEditor.Build.Reporting;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -430,6 +431,56 @@ public static class BossDefenseBuilder
 
         Debug.LogWarning("[反向塔防] 自定义层已满，Ground 层建不出来。请先删掉一个不用的空层再执行。");
         return 0;
+    }
+
+    // ---------------------------------------------------------------- 打包
+
+    /// <summary>打包 Windows 64 位版本到 Build/Windows/。</summary>
+    [MenuItem("Tools/反向塔防/④ 打包 Windows 版", false, 4)]
+    public static void BuildWindowsPlayer()
+    {
+        // 顺便把玩家设置改成适合发布的值（中文产品名会让 exe 名字变成中文）
+        PlayerSettings.productName = "BossDefense";
+        PlayerSettings.companyName = "LCJLZT";
+        PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
+        PlayerSettings.defaultScreenWidth = 1280;
+        PlayerSettings.defaultScreenHeight = 720;
+        PlayerSettings.resizableWindow = true;
+        PlayerSettings.runInBackground = true;
+
+        if (AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath) == null)
+        {
+            Debug.LogError("[反向塔防] 找不到场景 " + ScenePath + "，请先执行「① 一键搭建场景」。");
+            return;
+        }
+
+        EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
+
+        const string outDir = "Build/Windows";
+        const string exePath = outDir + "/BossDefense.exe";
+
+        var options = new BuildPlayerOptions
+        {
+            scenes = new[] { ScenePath },
+            locationPathName = exePath,
+            target = BuildTarget.StandaloneWindows64,
+            options = BuildOptions.None
+        };
+
+        BuildReport report = BuildPipeline.BuildPlayer(options);
+        BuildSummary summary = report.summary;
+
+        if (summary.result == BuildResult.Succeeded)
+        {
+            Debug.Log("[反向塔防] 打包成功：" + exePath +
+                      "　体积 " + (summary.totalSize / (1024UL * 1024UL)) + " MB");
+            EditorUtility.RevealInFinder(exePath);
+        }
+        else
+        {
+            Debug.LogError("[反向塔防] 打包失败：" + summary.result +
+                           "　错误数 " + summary.totalErrors);
+        }
     }
 
     static T Find<T>() where T : Object

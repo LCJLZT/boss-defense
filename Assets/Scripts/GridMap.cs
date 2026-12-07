@@ -2,13 +2,15 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// 网格地图：把路线两侧的"可走通道"切成格子，墙会占住格子，
-/// 勇者用 BFS 实时算绕行路线。
+/// 网格地图：把路线两侧切成一格格的"通道"，墙会占住格子，勇者实时绕行。
 ///
-/// 设计要点：
-///   1. 只有通道内的格子可走 —— 这样勇者仍然沿着你设计的那条路走，不会抄近道横穿地图
-///   2. 巢穴格和出生格是"保留格"，不允许放墙（否则玩家可以把胜利条件直接抹掉）
-///   3. 找不到路时返回 null，由 HeroEnemy 决定去砸墙
+/// 关键设计（踩过两个坑才定下来的）：
+///   1. 只有通道内的格子可走 —— 否则勇者会抄近道横穿整张地图
+///   2. 寻路用【带权 A*】，代价 = 步长 × (1 + 离路线的距离 × 系数)
+///      —— 只用纯 BFS 求"步数最短"的话，在 4.4 米宽的通道里斜穿永远比绕路短，
+///         勇者会直接跨过整个拐角，看起来就像"没按路走"。
+///      加了距离代价之后，它会天然贴着路面走，只有被墙挡住时才偏离。
+///   3. 巢穴格和出生格是保留格，不允许放墙（否则玩家能把胜利条件抹掉）
 /// </summary>
 public class GridMap : MonoBehaviour
 {
@@ -17,6 +19,8 @@ public class GridMap : MonoBehaviour
     [Header("网格")]
     [Tooltip("格子边长（米）")] public float cellSize = 1.5f;
     [Tooltip("路线两侧多远算可走通道")] public float corridorHalfWidth = 2.2f;
+    [Tooltip("离路线越远代价越高；数值越大，勇者越贴着路面走（拐角切角也越少）")] public float routeAffinity = 6.5f;
+    [Tooltip("路径拉直时，允许偏离路线中心线的最大距离（米）。超过就不许合并成直线")] public float smoothMaxDeviation = 0.9f;
 
     [Header("统计")]
     public int Width;
@@ -30,6 +34,7 @@ public class GridMap : MonoBehaviour
 
     bool[,] blocked;
     bool[,] reserved;
+    float[,] routeDistance;
     PathRoute route;
 
     public static GridMap Ensure(PathRoute pathRoute)
@@ -80,13 +85,17 @@ public class GridMap : MonoBehaviour
 
         blocked = new bool[Width, Height];
         reserved = new bool[Width, Height];
+        routeDistance = new float[Width, Height];
 
         for (int x = 0; x < Width; x++)
         {
             for (int z = 0; z < Height; z++)
             {
                 Vector3 center = CellCenter(x, z);
-                blocked[x, z] = !InCorridor(center);
+                float dist = DistanceToRoute(center);
+
+                routeDistance[x, z] = dist;
+                blocked[x, z] = dist > corridorHalfWidth;
             }
         }
 
@@ -105,15 +114,19 @@ public class GridMap : MonoBehaviour
         if (blocked != null) blocked[x, z] = false;
     }
 
-    bool InCorridor(Vector3 p)
+    float DistanceToRoute(Vector3 p)
     {
+        float best = float.MaxValue;
+
         for (int i = 0; i < route.Count - 1; i++)
         {
             Vector3 a = route.GetPoint(i);
             Vector3 b = route.GetPoint(i + 1);
-            if (DistancePointSegmentXZ(p, a, b) <= corridorHalfWidth) return true;
+            float d = DistancePointSegmentXZ(p, a, b);
+            if (d < best) best = d;
         }
-        return false;
+
+        return best == float.MaxValue ? 999f : best;
     }
 
     static float DistancePointSegmentXZ(Vector3 p, Vector3 a, Vector3 b)
@@ -177,7 +190,43 @@ public class GridMap : MonoBehaviour
         LayoutVersion++;
     }
 
-    // ------------------------------------------------------------ 寻路
+    /// <summary>求世界坐标到整条路线的最近点（只算 XZ 平面）。</summary>
+    public Vector3 ClosestPointOnRoute(Vector3 worldPos)
+    {
+        if (route == null || route.Count < 2) return worldPos;
+
+        Vector3 best = worldPos;
+        float bestSqr = float.MaxValue;
+
+        for (int i = 0; i < route.Count - 1; i++)
+        {
+            Vector3 a = route.GetPoint(i);
+            Vector3 b = route.GetPoint(i + 1);
+
+            Vector3 ab = b - a;
+            ab.y = 0f;
+
+            float len2 = ab.sqrMagnitude;
+            if (len2 <= 0.0001f) continue;
+
+            Vector3 ap = worldPos - a;
+            ap.y = 0f;
+
+            float t = Mathf.Clamp01(Vector3.Dot(ap, ab) / len2);
+            Vector3 candidate = a + ab * t;
+
+            float sqr = (candidate - worldPos).sqrMagnitude;
+            if (sqr < bestSqr)
+            {
+                bestSqr = sqr;
+                best = candidate;
+            }
+        }
+
+        return best;
+    }
+
+    // ------------------------------------------------------------ 寻路（带权 A*）
 
     /// <summary>从 from 走到 to；无路可走时返回 null。</summary>
     public List<Vector3> FindPath(Vector3 fromWorld, Vector3 toWorld)
@@ -193,25 +242,41 @@ public class GridMap : MonoBehaviour
         int start = sx + sz * w;
         int goal = gx + gz * w;
 
+        var gScore = new float[total];
+        var fScore = new float[total];
         var prev = new int[total];
-        var visited = new bool[total];
-        for (int i = 0; i < total; i++) prev[i] = -1;
+        var closed = new bool[total];
 
-        var queue = new int[total];
-        int head = 0;
-        int tail = 0;
+        for (int i = 0; i < total; i++)
+        {
+            gScore[i] = float.MaxValue;
+            fScore[i] = float.MaxValue;
+            prev[i] = -1;
+        }
 
-        visited[start] = true;
-        queue[tail++] = start;
+        var open = new List<int>(64);
+
+        gScore[start] = 0f;
+        fScore[start] = Heuristic(sx, sz, gx, gz);
+        HeapPush(open, fScore, start);
 
         int[] dx = { 1, -1, 0, 0, 1, 1, -1, -1 };
         int[] dz = { 0, 0, 1, -1, 1, -1, 1, -1 };
 
         bool found = start == goal;
 
-        while (!found && head < tail)
+        while (open.Count > 0 && !found)
         {
-            int cur = queue[head++];
+            int cur = HeapPop(open, fScore);
+            if (closed[cur]) continue;
+            closed[cur] = true;
+
+            if (cur == goal)
+            {
+                found = true;
+                break;
+            }
+
             int cx = cur % w;
             int cz = cur / w;
 
@@ -227,17 +292,18 @@ public class GridMap : MonoBehaviour
                 if (k >= 4 && (blocked[cx + dx[k], cz] || blocked[cx, cz + dz[k]])) continue;
 
                 int ni = nx + nz * w;
-                if (visited[ni]) continue;
+                if (closed[ni]) continue;
 
-                visited[ni] = true;
+                float step = (k >= 4) ? 1.41421356f : 1f;
+                float tentative = gScore[cur] + step * CellCost(nx, nz);
+
+                if (tentative >= gScore[ni]) continue;
+
+                gScore[ni] = tentative;
+                fScore[ni] = tentative + Heuristic(nx, nz, gx, gz);
                 prev[ni] = cur;
-                queue[tail++] = ni;
 
-                if (ni == goal)
-                {
-                    found = true;
-                    break;
-                }
+                HeapPush(open, fScore, ni);
             }
         }
 
@@ -260,6 +326,75 @@ public class GridMap : MonoBehaviour
             points.Add(CellCenter(cells[i] % w, cells[i] / w));
 
         return Smooth(points);
+    }
+
+    /// <summary>离路面越远，走这格越贵 —— 这是"贴着路走"的核心。</summary>
+    float CellCost(int x, int z)
+    {
+        if (routeDistance == null) return 1f;
+
+        float d = routeDistance[x, z];
+        float k = Mathf.Clamp01(d / Mathf.Max(0.01f, corridorHalfWidth));
+
+        return 1f + k * k * routeAffinity;
+    }
+
+    static float Heuristic(int x, int z, int gx, int gz)
+    {
+        int dx = Mathf.Abs(x - gx);
+        int dz = Mathf.Abs(z - gz);
+        int min = Mathf.Min(dx, dz);
+
+        return (dx + dz - min) + 1.41421356f * min;
+    }
+
+    // 简易二叉堆（只存格子索引，比较 fScore）
+
+    static void HeapPush(List<int> heap, float[] keys, int value)
+    {
+        heap.Add(value);
+
+        int i = heap.Count - 1;
+        while (i > 0)
+        {
+            int parent = (i - 1) / 2;
+            if (keys[heap[parent]] <= keys[heap[i]]) break;
+
+            int tmp = heap[parent];
+            heap[parent] = heap[i];
+            heap[i] = tmp;
+            i = parent;
+        }
+    }
+
+    static int HeapPop(List<int> heap, float[] keys)
+    {
+        int top = heap[0];
+        int last = heap.Count - 1;
+
+        heap[0] = heap[last];
+        heap.RemoveAt(last);
+
+        int i = 0;
+        int count = heap.Count;
+
+        while (true)
+        {
+            int left = i * 2 + 1;
+            int right = left + 1;
+            int smallest = i;
+
+            if (left < count && keys[heap[left]] < keys[heap[smallest]]) smallest = left;
+            if (right < count && keys[heap[right]] < keys[heap[smallest]]) smallest = right;
+            if (smallest == i) break;
+
+            int tmp = heap[i];
+            heap[i] = heap[smallest];
+            heap[smallest] = tmp;
+            i = smallest;
+        }
+
+        return top;
     }
 
     /// <summary>把格子折线拉直，避免勇者走出锯齿感。</summary>
@@ -300,6 +435,10 @@ public class GridMap : MonoBehaviour
             Vector3 p = Vector3.Lerp(a, b, s / (float)steps);
             if (!WorldToCell(p, out int x, out int z)) return false;
             if (blocked[x, z]) return false;
+
+            // 关键约束：拉直后的直线不许离路面太远。
+            // 否则"A* 贴着路算"会被拉直成横跨通道的长弦，勇者看起来就跑到路外了。
+            if (routeDistance != null && routeDistance[x, z] > smoothMaxDeviation) return false;
         }
 
         return true;
