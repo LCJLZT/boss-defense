@@ -239,7 +239,7 @@ public class GameHUD : MonoBehaviour
         PlacementSystem ps = FindPS();
         int selected = ps != null ? ps.Selected : 0;
 
-        const float w = 620f;
+        const float w = 780f;
         const float h = 104f;
         float x = (Screen.width - w) * 0.5f;
         float y = Screen.height - h - 14f;
@@ -263,7 +263,12 @@ public class GameHUD : MonoBehaviour
         GUI.Label(new Rect(x + 180f, y + 12f, 170f, 22f), "[2] 陷阱   10", textStyle);
 
         textStyle.normal.textColor = selected == 2 ? new Color(0.45f, 0.9f, 1f) : Color.white;
-        GUI.Label(new Rect(x + 340f, y + 12f, 250f, 22f), "[3] 筑墙   12", textStyle);
+        GUI.Label(new Rect(x + 340f, y + 12f, 200f, 22f), "[3] 筑墙   12", textStyle);
+
+        textStyle.normal.textColor = new Color(0.72f, 1f, 0.55f);
+        int potions = ShopSystem.I != null ? ShopSystem.I.PoisonCharges : 0;
+        GUI.Label(new Rect(x + 500f, y + 12f, 270f, 22f),
+                  "[4] 剧毒药水  ×" + potions, textStyle);
 
         textStyle.normal.textColor = oldText;
 
@@ -396,8 +401,8 @@ public class GameHUD : MonoBehaviour
         }
 
         if (GUI.Button(new Rect(x, y, bw, bh),
-                       "随机高阶怪兽（等级 = 巢穴等级）       " + shop.highMonsterCost + " 鬼币", shopButtonStyle))
-            shop.BuyHighMonster();
+                       "剧毒药水：范围 10 秒，每秒 -5% 生命（按 4 使用）       " + shop.poisonCost + " 鬼币", shopButtonStyle))
+            shop.BuyPoison();
         y += bh + 10f;
 
         if (GUI.Button(new Rect(x, y, bw, bh),

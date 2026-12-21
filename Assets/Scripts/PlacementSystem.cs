@@ -83,6 +83,8 @@ public class PlacementSystem : MonoBehaviour
             Selected = -1;
             TrySpawnMonsterAuto();
         }
+
+        if (InputCompat.GetKeyDown(KeyCode.Alpha4)) TryUsePoison();
         if (InputCompat.GetKeyDown(KeyCode.Alpha2)) Selected = 1;
         if (InputCompat.GetKeyDown(KeyCode.Alpha3)) Selected = 2;
         if (InputCompat.GetKeyDown(KeyCode.Escape)) Selected = -1;
@@ -192,6 +194,41 @@ public class PlacementSystem : MonoBehaviour
 
         Fx.Play(SfxId.Place);
         Say("放下陷阱  -" + trapCost.ToString("F0"));
+    }
+
+    /// <summary>按 4 用剧毒药水：在鼠标所指位置放一片毒雾。</summary>
+    void TryUsePoison()
+    {
+        if (GameManager.I != null && GameManager.I.State != "playing") return;
+
+        ShopSystem shop = ShopSystem.I;
+        if (shop == null) return;
+        if (shop.IsOpen) return;
+
+        if (shop.PoisonCharges <= 0)
+        {
+            Say("没有剧毒药水了，去商店买");
+            return;
+        }
+
+        if (!TryGetGround(out Vector3 point))
+        {
+            Say("把鼠标指到地面上再用");
+            return;
+        }
+
+        if (!shop.UsePoison()) return;
+
+        var go = new GameObject("PoisonCloud");
+        go.transform.position = new Vector3(point.x, 0.06f, point.z);
+
+        var cloud = go.AddComponent<PoisonCloud>();
+        cloud.radius = 4f;
+
+        SpriteArt.TryAttach(go.transform, "poison", 0.04f, cloud.radius * 2f, true);
+
+        Fx.Play(SfxId.Place);
+        Say("剧毒药水：范围内每秒 -5% 生命");
     }
 
     /// <summary>按 1 直接生成：在生成区里从上到下、从左到右找一个空格子，一格一只。</summary>

@@ -16,9 +16,12 @@ public class ShopSystem : MonoBehaviour
     public bool HasMessage => Message != null && Time.time - messageTime < 2.4f;
 
     [Header("价格（鬼币）")]
-    public int highMonsterCost = 30;
+    public int poisonCost = 50;
     public int rageCost = 25;
     public int healCost = 15;
+
+    /// <summary>背包里的剧毒药水数量（商店购买）。</summary>
+    public int PoisonCharges { get; private set; }
 
     bool rageForNextWave;
 
@@ -70,15 +73,20 @@ public class ShopSystem : MonoBehaviour
         return true;
     }
 
-    public bool BuyHighMonster()
+    public bool BuyPoison()
     {
-        if (!FindFreeCell(out int fx, out int fz)) { Say("生成区已经放满了"); return false; }
-        if (!Pay(highMonsterCost)) return false;
+        if (!Pay(poisonCost)) return false;
 
-        int lvl = Nest.I != null ? Nest.I.Level : 1;
-        MonsterKind k = (MonsterKind)Random.Range(0, 5);
-        SpawnOnFreeCell(k, lvl, fx, fz);
-        Say("买了一只 " + Balance.MonsterName(k) + " Lv." + lvl);
+        PoisonCharges++;
+        Say("剧毒药水 +1（按 4 使用）");
+        return true;
+    }
+
+    /// <summary>用掉一瓶。</summary>
+    public bool UsePoison()
+    {
+        if (PoisonCharges <= 0) return false;
+        PoisonCharges--;
         return true;
     }
 
@@ -118,60 +126,4 @@ public class ShopSystem : MonoBehaviour
         messageTime = Time.time;
     }
 
-    bool FindFreeCell(out int cx, out int cz)
-    {
-        cx = cz = 0;
-
-        GridMap grid = GridMap.I;
-        if (grid == null || !grid.Ready) return false;
-
-        Vector2 zc = MonsterZone.I != null ? MonsterZone.I.center : new Vector2(21.8f, 1.5f);
-        Vector2 zs = MonsterZone.I != null ? MonsterZone.I.size : new Vector2(7.8f, 26f);
-
-        int cols = Mathf.Max(1, Mathf.FloorToInt(zs.x / grid.cellSize));
-        int rows = Mathf.Max(1, Mathf.FloorToInt(zs.y / grid.cellSize));
-
-        for (int r = 0; r < rows; r++)
-        {
-            for (int c = 0; c < cols; c++)
-            {
-                Vector3 p = new Vector3(zc.x - zs.x * 0.5f + grid.cellSize * (c + 0.5f),
-                                        0f,
-                                        zc.y - zs.y * 0.5f + grid.cellSize * (r + 0.5f));
-
-                if (!grid.WorldToCell(p, out int x, out int z)) continue;
-                if (!MonsterGrid.IsFree(x, z)) continue;
-
-                cx = x;
-                cz = z;
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    void SpawnOnFreeCell(MonsterKind kind, int level, int cx, int cz)
-    {
-        PlacementSystem ps = PlacementSystem.I;
-        GridMap grid = GridMap.I;
-        if (ps == null || ps.minionPrefab == null || grid == null) return;
-
-        Vector3 center = grid.CellCenter(cx, cz);
-
-        GameObject go = Instantiate(ps.minionPrefab, new Vector3(center.x, 0.05f, center.z), Quaternion.identity);
-        go.SetActive(false);
-
-        Minion m = go.GetComponentInChildren<Minion>();
-        if (m == null) { Destroy(go); return; }
-
-        m.Init(kind, level);
-        m.cellX = cx;
-        m.cellZ = cz;
-        m.hasCell = true;
-        MonsterGrid.TryReserve(cx, cz, m);
-
-        go.SetActive(true);
-        Fx.Play(SfxId.Place);
-    }
 }
