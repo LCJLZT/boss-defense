@@ -11,6 +11,7 @@ public class GameHUD : MonoBehaviour
     const float PanelW = 322f;
     const float PanelH = 214f;
 
+    GUIStyle hudPanelStyle;
     GUIStyle textStyle;
     GUIStyle smallStyle;
     GUIStyle centerStyle;
@@ -23,8 +24,16 @@ public class GameHUD : MonoBehaviour
     {
         if (textStyle != null) return;
 
+        Texture2D hudTex = Resources.Load<Texture2D>("Art/ui_hud_panel");
+        if (hudTex != null)
+        {
+            hudPanelStyle = new GUIStyle();
+            hudPanelStyle.normal.background = hudTex;
+            hudPanelStyle.border = new RectOffset(26, 26, 26, 26);
+        }
+
         textStyle = new GUIStyle(GUI.skin.label) { fontSize = 15, fontStyle = FontStyle.Bold };
-        textStyle.normal.textColor = Color.white;
+        textStyle.normal.textColor = new Color(1f, 0.96f, 0.88f);
 
         // 用系统中文字体，避免打包后中文变方块
         Font font = VisualUtil.UIFont();
@@ -73,8 +82,16 @@ public class GameHUD : MonoBehaviour
 
     void DrawPanel()
     {
-        Fill(new Rect(PanelX, PanelY, PanelW, PanelH), new Color(0.05f, 0.06f, 0.09f, 0.85f));
-        Fill(new Rect(PanelX, PanelY, PanelW, 2f), new Color(0.32f, 0.78f, 1f, 0.9f));
+        Rect panelRect = new Rect(PanelX, PanelY, PanelW, PanelH);
+        if (hudPanelStyle != null)
+        {
+            GUI.Label(panelRect, GUIContent.none, hudPanelStyle);
+        }
+        else
+        {
+            Fill(panelRect, new Color(0.05f, 0.06f, 0.09f, 0.85f));
+            Fill(new Rect(PanelX, PanelY, PanelW, 2f), new Color(0.32f, 0.78f, 1f, 0.9f));
+        }
 
         float cy = PanelY + 10f;
 
@@ -154,8 +171,16 @@ public class GameHUD : MonoBehaviour
         const float h = 66f;
         float y = PanelY + PanelH + 8f;
 
-        Fill(new Rect(PanelX, y, PanelW, h), new Color(0.05f, 0.06f, 0.09f, 0.85f));
-        Fill(new Rect(PanelX, y, 3f, h), new Color(1f, 0.72f, 0.25f, 0.95f));
+        Rect nextRect = new Rect(PanelX, y, PanelW, h);
+        if (hudPanelStyle != null)
+        {
+            GUI.Label(nextRect, GUIContent.none, hudPanelStyle);
+        }
+        else
+        {
+            Fill(nextRect, new Color(0.05f, 0.06f, 0.09f, 0.85f));
+            Fill(new Rect(PanelX, y, 3f, h), new Color(1f, 0.72f, 0.25f, 0.95f));
+        }
 
         GUI.Label(new Rect(PanelX + 12f, y + 5f, 240f, 20f),
                   "下一波 " + wm.NextWaveCountdown.ToString("F1") + " 秒", textStyle);
@@ -205,7 +230,15 @@ public class GameHUD : MonoBehaviour
         float x = PanelX;
         float y = Screen.height - h - 14f;
 
-        Fill(new Rect(x, y, w, h), new Color(0.05f, 0.06f, 0.09f, 0.82f));
+        Rect hintRect = new Rect(x, y, w, h);
+        if (hudPanelStyle != null)
+        {
+            GUI.Label(hintRect, GUIContent.none, hudPanelStyle);
+        }
+        else
+        {
+            Fill(hintRect, new Color(0.05f, 0.06f, 0.09f, 0.82f));
+        }
 
         Color oldText = textStyle.normal.textColor;
 
@@ -385,9 +418,16 @@ public class GameHUD : MonoBehaviour
         float time = GameManager.I.ElapsedTime;
 
         var box = new Rect(Screen.width * 0.5f - 230f, Screen.height * 0.5f - 150f, 460f, 300f);
-        Fill(box, new Color(0.06f, 0.07f, 0.11f, 0.97f));
-        Fill(new Rect(box.x, box.y, box.width, 3f),
-             win ? new Color(0.35f, 0.95f, 0.6f, 0.95f) : new Color(1f, 0.35f, 0.3f, 0.95f));
+        if (hudPanelStyle != null)
+        {
+            GUI.Label(box, GUIContent.none, hudPanelStyle);
+        }
+        else
+        {
+            Fill(box, new Color(0.06f, 0.07f, 0.11f, 0.97f));
+            Fill(new Rect(box.x, box.y, box.width, 3f),
+                 win ? new Color(0.35f, 0.95f, 0.6f, 0.95f) : new Color(1f, 0.35f, 0.3f, 0.95f));
+        }
 
         Color oldText = bigStyle.normal.textColor;
         bigStyle.normal.textColor = win ? new Color(0.55f, 1f, 0.7f) : new Color(1f, 0.5f, 0.45f);
