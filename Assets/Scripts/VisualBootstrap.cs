@@ -268,7 +268,7 @@ public static class VisualBootstrap
         return mat;
     }
 
-    // ------------------------------------------------------------ 生成区贴图
+    // ------------------------------------------------------------ 生成区
 
     static void SetupSpawnZone()
     {
@@ -278,21 +278,19 @@ public static class VisualBootstrap
         Renderer renderer = zone.GetComponent<Renderer>();
         if (renderer == null) return;
 
-        // 把生成区对齐到网格：宽、深都是整数个格子，边线正好压在格线上
         PathRoute route = FindOne<PathRoute>();
         GridMap grid = route != null ? GridMap.Ensure(route) : GridMap.I;
+
+        const int cols = 5;
+        const int rows = 13;
+        Vector2 want = new Vector2(20f, 2.5f);
+
+        float cell = (grid != null && grid.Ready) ? grid.cellSize : 1.5f;
+        Vector3 pos = zone.transform.position;
+        Vector3 sc = zone.transform.lossyScale;
+
         if (grid != null && grid.Ready)
         {
-            float cell = grid.cellSize;
-            Vector3 pos = zone.transform.position;
-            Vector3 sc = zone.transform.lossyScale;
-
-            // 固定 2 列 × 4 行（8 格），并放在巢穴右下方，绝不和巢穴重叠。
-            // 这样即使场景里的旧生成区没被重建，启动时也会被纠正过来。
-            const int cols = 5;
-            const int rows = 13;
-            Vector2 want = new Vector2(20f, 2.5f);
-
             int i0 = Mathf.RoundToInt((want.x - cols * cell * 0.5f - grid.Origin.x) / cell);
             int j0 = Mathf.RoundToInt((want.y - rows * cell * 0.5f - grid.Origin.z) / cell);
 
@@ -311,23 +309,64 @@ public static class VisualBootstrap
             }
         }
 
-        Texture2D tex = Resources.Load<Texture2D>("Art/zone");
-        if (tex == null) return;
-
+        // 底板改成暗色，格子之间的空隙就是露出来的这一层
         Material mat = renderer.material;
-        if (mat.HasProperty("_MainTex"))
-        {
-            Vector3 s = zone.transform.lossyScale;
-            float cellSize = (grid != null && grid.Ready) ? grid.cellSize : 1.5f;
+        if (mat.HasProperty("_MainTex")) mat.SetTexture("_MainTex", null);
+        VisualUtil.SetColor(mat, new Color(0.20f, 0.15f, 0.10f));
 
+        BuildSpawnCells(zone.transform.position, cols, rows, cell);
+    }
+
+    /// <summary>每个小格子做一个小木板，四周留出空隙。</summary>
+    static void BuildSpawnCells(Vector3 center, int cols, int rows, float cell)
+    {
+        Texture2D tex = Resources.Load<Texture2D>("Art/zone");
+        Material mat = MakeZoneMaterial(tex);
+
+        GameObject root = new GameObject("SpawnCells");
+        float pad = cell * 0.82f;
+
+        for (int r = 0; r < rows; r++)
+        {
+            for (int c = 0; c < cols; c++)
+            {
+                float x = center.x - cols * cell * 0.5f + cell * (c + 0.5f);
+                float z = center.z - rows * cell * 0.5f + cell * (r + 0.5f);
+
+                GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                go.name = "Cell_" + c + "_" + r;
+                go.transform.SetParent(root.transform, false);
+                go.transform.position = new Vector3(x, center.y + 0.035f, z);
+                go.transform.localScale = new Vector3(pad, 0.06f, pad);
+
+                Collider col = go.GetComponent<Collider>();
+                if (col != null) Object.Destroy(col);
+
+                Renderer rr = go.GetComponent<Renderer>();
+                if (rr != null && mat != null) rr.sharedMaterial = mat;
+            }
+        }
+    }
+
+    static Material MakeZoneMaterial(Texture2D tex)
+    {
+        Shader shader = VisualUtil.LitShader();
+        if (shader == null) return null;
+
+        var mat = new Material(shader) { name = "SpawnCellRuntime" };
+        VisualUtil.SetColor(mat, Color.white);
+
+        if (tex != null && mat.HasProperty("_MainTex"))
+        {
             mat.SetTexture("_MainTex", tex);
-            mat.SetTextureScale("_MainTex",
-                new Vector2(Mathf.Max(1f, Mathf.Abs(s.x) / cellSize),
-                            Mathf.Max(1f, Mathf.Abs(s.z) / cellSize)));
+            mat.SetTextureScale("_MainTex", Vector2.one);
             mat.SetTextureOffset("_MainTex", Vector2.zero);
         }
 
-        VisualUtil.SetColor(mat, Color.white);
+        if (mat.HasProperty("_Glossiness")) mat.SetFloat("_Glossiness", 0.05f);
+        if (mat.HasProperty("_Smoothness")) mat.SetFloat("_Smoothness", 0.05f);
+
+        return mat;
     }
 
     /// <summary>在生成区上画格子线，网格和放怪用的格子一致。</summary>
