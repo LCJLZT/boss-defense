@@ -81,12 +81,17 @@ public static class VisualBootstrap
         }
         route2.points = list;
 
-        // 旧的 Road2 改名后销毁，避免和新建的同名物体抢 GameObject.Find
-        GameObject oldRoad = GameObject.Find("Road2");
-        if (oldRoad != null)
+        // 清掉所有旧的 Road2* 根物体（场景里可能残留多份，只删一份会留下一条没贴图的灰路）
+        GameObject[] allObjs = Object.FindObjectsOfType<GameObject>();
+        for (int i = 0; i < allObjs.Length; i++)
         {
-            oldRoad.name = "Road2_old";
-            Object.Destroy(oldRoad);
+            GameObject g = allObjs[i];
+            if (g == null || g.transform.parent != null) continue;
+            if (g.name == "Road2" || g.name.StartsWith("Road2_"))
+            {
+                g.name = g.name + "_dead";
+                Object.Destroy(g);
+            }
         }
 
         // 路面的材质先复制主路第一段的（贴图会在 SetupRoad 里统一刷上）
