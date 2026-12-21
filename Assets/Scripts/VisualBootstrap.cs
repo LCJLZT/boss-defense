@@ -36,9 +36,9 @@ public static class VisualBootstrap
         QualitySettings.shadowCascades = 4;
         QualitySettings.shadowDistance = 70f;
 
-        // 环境光调低：之前 0.34 会把所有暗色材质"抬"成浅灰，导致画面发白
+        // 动漫风场景更亮一点，草地才不发闷
         RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
-        RenderSettings.ambientLight = new Color(0.20f, 0.21f, 0.24f);
+        RenderSettings.ambientLight = new Color(0.30f, 0.31f, 0.35f);
     }
 
     static void SetupLights()
@@ -53,7 +53,7 @@ public static class VisualBootstrap
             l.shadowStrength = 0.88f;
             l.shadowBias = 0.03f;
             l.shadowNormalBias = 0.35f;
-            l.intensity = 1.15f;
+            l.intensity = 1.25f;
             l.color = new Color(1f, 0.97f, 0.92f);
 
             // 正交俯视 + 高角度太阳 = 影子几乎藏在物体正下方，等于看不见。
@@ -111,6 +111,21 @@ public static class VisualBootstrap
             cell = grid.cellSize;
             originX = grid.Origin.x;
             originZ = grid.Origin.z;
+        }
+
+        // 有动漫草地图就用它，没有才退回程序化网格
+        Texture2D animeGround = Resources.Load<Texture2D>("Art/ground");
+        if (animeGround != null)
+        {
+            if (mat.HasProperty("_MainTex"))
+            {
+                mat.SetTexture("_MainTex", animeGround);
+                mat.SetTextureScale("_MainTex", new Vector2(sizeX / 5f, sizeZ / 5f));
+                mat.SetTextureOffset("_MainTex", Vector2.zero);
+            }
+
+            VisualUtil.SetColor(mat, Color.white);
+            return;
         }
 
         float tilingX = sizeX / cell;
@@ -188,7 +203,23 @@ public static class VisualBootstrap
             if (renderer != null)
             {
                 Material m = renderer.material;
-                VisualUtil.SetColor(m, roadColor);
+
+                Texture2D roadTex = Resources.Load<Texture2D>("Art/road");
+                if (roadTex != null)
+                {
+                    if (m.HasProperty("_MainTex"))
+                    {
+                        m.SetTexture("_MainTex", roadTex);
+                        m.SetTextureScale("_MainTex",
+                            new Vector2(Mathf.Max(1f, Mathf.Abs(seg.lossyScale.x) / 2.2f),
+                                        Mathf.Max(1f, Mathf.Abs(seg.lossyScale.z) / 2.2f)));
+                    }
+                    VisualUtil.SetColor(m, Color.white);
+                }
+                else
+                {
+                    VisualUtil.SetColor(m, roadColor);
+                }
             }
 
             if (edgeMat == null) edgeMat = MakeLitMaterial("RoadEdgeRuntime", edgeColor);
