@@ -231,7 +231,7 @@ public class PlacementSystem : MonoBehaviour
 
                 MonsterKind kind = (MonsterKind)Random.Range(0, 5);
                 int lvl = Nest.I != null ? Nest.I.Level : 1;
-                Vector3 center = grid.CellCenter(cx, cz);
+                Vector3 center = new Vector3(p.x, 0f, p.z);
 
                 GameObject go = Instantiate(minionPrefab, new Vector3(center.x, 0.05f, center.z), Quaternion.identity);
                 go.SetActive(false);
@@ -364,6 +364,22 @@ public class PlacementSystem : MonoBehaviour
         if (grid != null && grid.WorldToCell(point, out int cx, out int cz))
         {
             Vector3 center = grid.CellCenter(cx, cz);
+
+            MonsterZone z = MonsterZone.I;
+            if (z != null && z.cols > 0 && z.rows > 0 && z.Contains(point))
+            {
+                float sx = z.size.x / z.cols;
+                float sz = z.size.y / z.rows;
+                int pc = Mathf.Clamp(Mathf.FloorToInt((point.x - z.center.x + z.size.x * 0.5f) / sx), 0, z.cols - 1);
+                int pr = Mathf.Clamp(Mathf.FloorToInt((point.z - z.center.y + z.size.y * 0.5f) / sz), 0, z.rows - 1);
+
+                center = new Vector3(z.center.x - z.size.x * 0.5f + sx * (pc + 0.5f), 0f,
+                                     z.center.y - z.size.y * 0.5f + sz * (pr + 0.5f));
+
+                // 用木板中心所在的格子做占位
+                if (!grid.WorldToCell(center, out cx, out cz)) { }
+            }
+
             {
                 Minion other = MonsterGrid.Get(cx, cz);
 
