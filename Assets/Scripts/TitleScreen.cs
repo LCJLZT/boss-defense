@@ -101,14 +101,6 @@ public class TitleScreen : MonoBehaviour
         else
             GUI.DrawTexture(new Rect(0f, 0f, w, h), Texture2D.whiteTexture);
 
-        // 顶部 + 底部压暗，文字才看得清
-        Color old = GUI.color;
-        GUI.color = new Color(0f, 0f, 0f, 0.42f);
-        GUI.DrawTexture(new Rect(0f, 0f, w, h * 0.40f), Texture2D.whiteTexture);
-        GUI.color = new Color(0f, 0f, 0f, 0.38f);
-        GUI.DrawTexture(new Rect(0f, h * 0.76f, w, h * 0.24f), Texture2D.whiteTexture);
-        GUI.color = old;
-
         // 标题区（上方）：优先用画好的 Logo 图
         if (logo != null)
         {
