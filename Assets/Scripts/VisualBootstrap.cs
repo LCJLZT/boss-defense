@@ -293,6 +293,67 @@ public static class VisualBootstrap
         }
 
         VisualUtil.SetColor(mat, Color.white);
+
+        DrawZoneGrid(zone.transform);
+    }
+
+    /// <summary>在生成区上画格子线，网格和放怪用的格子一致。</summary>
+    static void DrawZoneGrid(Transform zoneT)
+    {
+        PathRoute route = FindOne<PathRoute>();
+        GridMap grid = route != null ? GridMap.Ensure(route) : GridMap.I;
+        if (grid == null || !grid.Ready) return;
+
+        float cell = grid.cellSize;
+        Vector3 c = zoneT.position;
+        Vector3 s = zoneT.lossyScale;
+
+        float x0 = c.x - s.x * 0.5f;
+        float x1 = c.x + s.x * 0.5f;
+        float z0 = c.z - s.z * 0.5f;
+        float z1 = c.z + s.z * 0.5f;
+        float y = c.y + 0.05f;
+
+        GameObject root = new GameObject("SpawnZoneGrid");
+        root.transform.SetParent(zoneT, true);
+
+        Material mat = VisualUtil.LineMaterial();
+        Color col = new Color(0.22f, 0.15f, 0.08f, 0.55f);
+
+        int k0 = Mathf.CeilToInt((x0 - grid.Origin.x) / cell);
+        int k1 = Mathf.FloorToInt((x1 - grid.Origin.x) / cell);
+        for (int k = k0; k <= k1; k++)
+        {
+            float x = grid.Origin.x + k * cell;
+            AddGridLine(root.transform, mat, new Vector3(x, y, z0), new Vector3(x, y, z1), col);
+        }
+
+        int j0 = Mathf.CeilToInt((z0 - grid.Origin.z) / cell);
+        int j1 = Mathf.FloorToInt((z1 - grid.Origin.z) / cell);
+        for (int j = j0; j <= j1; j++)
+        {
+            float z = grid.Origin.z + j * cell;
+            AddGridLine(root.transform, mat, new Vector3(x0, y, z), new Vector3(x1, y, z), col);
+        }
+    }
+
+    static void AddGridLine(Transform parent, Material mat, Vector3 a, Vector3 b, Color col)
+    {
+        var go = new GameObject("GridLine");
+        go.transform.SetParent(parent, false);
+
+        var lr = go.AddComponent<LineRenderer>();
+        lr.useWorldSpace = true;
+        lr.positionCount = 2;
+        lr.SetPosition(0, a);
+        lr.SetPosition(1, b);
+        lr.startWidth = 0.05f;
+        lr.endWidth = 0.05f;
+        lr.material = mat;
+        lr.startColor = col;
+        lr.endColor = col;
+        lr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        lr.receiveShadows = false;
     }
 
     // ------------------------------------------------------------ 勇士出生点城堡
