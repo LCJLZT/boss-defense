@@ -194,75 +194,60 @@ public class PlacementSystem : MonoBehaviour
         Say("放下陷阱  -" + trapCost.ToString("F0"));
     }
 
-    /// <summary>按 1 直接生成：在生成区找一个空格子，消耗魔力，随机兵种。</summary>
+    /// <summary>按 1 直接生成：在生成区里从上到下、从左到右找一个空格子，一格一只。</summary>
     void TrySpawnMonsterAuto()
     {
-        if (minionPrefab == null)
-        {
-            Say("没有配置怪兽预制体");
-            return;
-        }
-
-        if (ManaSystem.I == null)
-        {
-            Say("场景里缺少 ManaSystem");
-            return;
-        }
+        if (minionPrefab == null) { Say("没有配置怪兽预制体"); return; }
+        if (ManaSystem.I == null) { Say("场景里缺少 ManaSystem"); return; }
 
         GridMap grid = route != null ? GridMap.Ensure(route) : GridMap.I;
-        if (grid == null || !grid.Ready)
-        {
-            Say("网格还没准备好（缺 PathRoute）");
-            return;
-        }
+        if (grid == null || !grid.Ready) { Say("网格还没准备好（缺 PathRoute）"); return; }
 
         MonsterZone zone = MonsterZone.I;
-        Vector2 zc = zone != null ? zone.center : new Vector2(19f, 4f);
-        Vector2 zs = zone != null ? zone.size : new Vector2(8f, 20f);
+        Vector2 zc = zone != null ? zone.center : new Vector2(19f, 6f);
+        Vector2 zs = zone != null ? zone.size : new Vector2(3f, 6f);
 
         int cols = Mathf.Max(1, Mathf.FloorToInt(zs.x / grid.cellSize));
         int rows = Mathf.Max(1, Mathf.FloorToInt(zs.y / grid.cellSize));
-        int total = cols * rows;
-        int start = Random.Range(0, total);
 
-        for (int n = 0; n < total; n++)
+        // 从上到下、从左到右
+        for (int r = rows - 1; r >= 0; r--)
         {
-            int idx = (start + n) % total;
-            int c = idx % cols;
-            int r = idx / cols;
-
-            Vector3 p = new Vector3(zc.x - zs.x * 0.5f + grid.cellSize * (c + 0.5f), 0f,
-                                    zc.y - zs.y * 0.5f + grid.cellSize * (r + 0.5f));
-
-            if (!grid.WorldToCell(p, out int cx, out int cz)) continue;
-            if (!MonsterGrid.IsFree(cx, cz)) continue;
-
-            if (!ManaSystem.I.TrySpend(minionCost))
+            for (int c = 0; c < cols; c++)
             {
-                Say("魔力不足，需要 " + minionCost.ToString("F0"));
+                Vector3 p = new Vector3(zc.x - zs.x * 0.5f + grid.cellSize * (c + 0.5f), 0f,
+                                        zc.y - zs.y * 0.5f + grid.cellSize * (r + 0.5f));
+
+                if (!grid.WorldToCell(p, out int cx, out int cz)) continue;
+                if (!MonsterGrid.IsFree(cx, cz)) continue;
+
+                if (!ManaSystem.I.TrySpend(minionCost))
+                {
+                    Say("魔力不足，需要 " + minionCost.ToString("F0"));
+                    return;
+                }
+
+                MonsterKind kind = (MonsterKind)Random.Range(0, 5);
+                int lvl = Nest.I != null ? Nest.I.Level : 1;
+                Vector3 center = grid.CellCenter(cx, cz);
+
+                GameObject go = Instantiate(minionPrefab, new Vector3(center.x, 0.05f, center.z), Quaternion.identity);
+                go.SetActive(false);
+
+                Minion m = go.GetComponent<Minion>();
+                if (m == null) { Destroy(go); return; }
+
+                m.Init(kind, lvl);
+                m.cellX = cx;
+                m.cellZ = cz;
+                m.hasCell = true;
+                MonsterGrid.TryReserve(cx, cz, m);
+
+                go.SetActive(true);
+                Fx.Play(SfxId.Place);
+                Say("召唤 " + Balance.MonsterName(kind) + " Lv." + lvl + "  -" + minionCost.ToString("F0"));
                 return;
             }
-
-            MonsterKind kind = (MonsterKind)Random.Range(0, 5);
-            int lvl = Nest.I != null ? Nest.I.Level : 1;
-            Vector3 center = grid.CellCenter(cx, cz);
-
-            GameObject go = Instantiate(minionPrefab, new Vector3(center.x, 0.05f, center.z), Quaternion.identity);
-            go.SetActive(false);
-
-            Minion m = go.GetComponent<Minion>();
-            if (m == null) { Destroy(go); return; }
-
-            m.Init(kind, lvl);
-            m.cellX = cx;
-            m.cellZ = cz;
-            m.hasCell = true;
-            MonsterGrid.TryReserve(cx, cz, m);
-
-            go.SetActive(true);
-            Fx.Play(SfxId.Place);
-            Say("召唤 " + Balance.MonsterName(kind) + " Lv." + lvl + "  -" + minionCost.ToString("F0"));
-            return;
         }
 
         Say("生成区已经放满了");
@@ -376,42 +361,46 @@ public class PlacementSystem : MonoBehaviour
 
         if (grid != null && grid.WorldToCell(point, out int cx, out int cz))
         {
-            Minion other = MonsterGrid.Get(cx, cz);
+            Vector3 center = grid.CellCenter(cx, cz);
+            MonsterZone zone = MonsterZone.I;
+            bool inZone = zone == null || zone.Contains(center);
 
-            // 拖到同兵种同级怪兽身上 → 手动合成
-            if (other != null && other.CanMergeWith(m))
+            if (inZone)
             {
-                other.Absorb(m);
-                Say("合成 " + Balance.MonsterName(other.kind) + "  Lv." + other.level);
-                return;
-            }
+                Minion other = MonsterGrid.Get(cx, cz);
 
-            if (MonsterGrid.TryReserve(cx, cz, m))
-            {
-                Vector3 c = grid.CellCenter(cx, cz);
-                m.transform.position = new Vector3(c.x, 0.05f, c.z);
-                m.cellX = cx;
-                m.cellZ = cz;
-                m.hasCell = true;
-                Fx.Play(SfxId.Place);
-                return;
+                // 拖到同兵种同级怪兽身上 → 手动合成
+                if (other != null && other.CanMergeWith(m))
+                {
+                    other.Absorb(m);
+                    Say("合成 " + Balance.MonsterName(other.kind) + "  Lv." + other.level);
+                    return;
+                }
+
+                if (MonsterGrid.TryReserve(cx, cz, m))
+                {
+                    m.transform.position = new Vector3(center.x, 0.05f, center.z);
+                    m.cellX = cx;
+                    m.cellZ = cz;
+                    m.hasCell = true;
+                    Fx.Play(SfxId.Place);
+                    return;
+                }
             }
         }
 
+        // 放不下：退回原格子
+        if (grid != null && grid.WorldToCell(dragOriginPos, out int rx, out int rz) &&
+            MonsterGrid.TryReserve(rx, rz, m))
         {
-
-            // 放不下，退回原格子
-            if (grid != null && grid.WorldToCell(dragOriginPos, out int rx, out int rz) &&
-                MonsterGrid.TryReserve(rx, rz, m))
-            {
-                Vector3 c = grid.CellCenter(rx, rz);
-                m.transform.position = new Vector3(c.x, 0.05f, c.z);
-                m.cellX = rx;
-                m.cellZ = rz;
-                m.hasCell = true;
-            }
-            Say("这个格子放不下");
+            Vector3 c = grid.CellCenter(rx, rz);
+            m.transform.position = new Vector3(c.x, 0.05f, c.z);
+            m.cellX = rx;
+            m.cellZ = rz;
+            m.hasCell = true;
         }
+
+        Say("怪兽只能放在生成区的格子里");
     }
 
     Minion FindMinionUnderMouse()

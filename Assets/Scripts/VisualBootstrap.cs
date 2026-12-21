@@ -278,6 +278,39 @@ public static class VisualBootstrap
         Renderer renderer = zone.GetComponent<Renderer>();
         if (renderer == null) return;
 
+        // 把生成区对齐到网格：宽、深都是整数个格子，边线正好压在格线上
+        PathRoute route = FindOne<PathRoute>();
+        GridMap grid = route != null ? GridMap.Ensure(route) : GridMap.I;
+        if (grid != null && grid.Ready)
+        {
+            float cell = grid.cellSize;
+            Vector3 pos = zone.transform.position;
+            Vector3 sc = zone.transform.lossyScale;
+
+            int cols = Mathf.Max(1, Mathf.RoundToInt(sc.x / cell));
+            int rows = Mathf.Max(1, Mathf.RoundToInt(sc.z / cell));
+
+            float left = pos.x - sc.x * 0.5f;
+            float bottom = pos.z - sc.z * 0.5f;
+
+            int i0 = Mathf.RoundToInt((left - grid.Origin.x) / cell);
+            int j0 = Mathf.RoundToInt((bottom - grid.Origin.z) / cell);
+
+            Vector3 newPos = new Vector3(grid.Origin.x + (i0 + cols * 0.5f) * cell,
+                                         pos.y,
+                                         grid.Origin.z + (j0 + rows * 0.5f) * cell);
+
+            zone.transform.position = newPos;
+            zone.transform.localScale = new Vector3(cols * cell, sc.y, rows * cell);
+
+            MonsterZone mz = zone.GetComponent<MonsterZone>();
+            if (mz != null)
+            {
+                mz.center = new Vector2(newPos.x, newPos.z);
+                mz.size = new Vector2(cols * cell, rows * cell);
+            }
+        }
+
         Texture2D tex = Resources.Load<Texture2D>("Art/zone");
         if (tex == null) return;
 
