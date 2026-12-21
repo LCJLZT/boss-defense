@@ -532,11 +532,23 @@ public class PlacementSystem : MonoBehaviour
             if (wall.blockedCells != null && wall.blockedCells.Count > 0)
             {
                 for (int i = 0; i < wall.blockedCells.Count; i++)
-                    GridMap.I.SetBlocked(wall.blockedCells[i].x, wall.blockedCells[i].y, false);
+                {
+                    Vector2Int cell = wall.blockedCells[i];
+
+                    bool covered = false;
+                    for (int j = 0; j < Wall.All.Count; j++)
+                    {
+                        Wall other = Wall.All[j];
+                        if (other == null || other == wall || other == null) continue;
+                        if (other.blockedCells != null && other.blockedCells.Contains(cell)) { covered = true; break; }
+                    }
+
+                    if (!covered) GridMap.I.RestoreCorridorBlocking(cell.x, cell.y);
+                }
             }
             else
             {
-                GridMap.I.SetBlocked(wall.CellX, wall.CellZ, false);
+                GridMap.I.RestoreCorridorBlocking(wall.CellX, wall.CellZ);
             }
         }
         if (ManaSystem.I != null) ManaSystem.I.Add(wallRefund);

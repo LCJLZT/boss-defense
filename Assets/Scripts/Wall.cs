@@ -102,11 +102,23 @@ public class Wall : MonoBehaviour
             if (blockedCells != null && blockedCells.Count > 0)
             {
                 for (int i = 0; i < blockedCells.Count; i++)
-                    GridMap.I.SetBlocked(blockedCells[i].x, blockedCells[i].y, false);
+                {
+                    Vector2Int cell = blockedCells[i];
+
+                    bool covered = false;
+                    for (int j = 0; j < All.Count; j++)
+                    {
+                        Wall other = All[j];
+                        if (other == null || other == this || other.IsDead) continue;
+                        if (other.blockedCells != null && other.blockedCells.Contains(cell)) { covered = true; break; }
+                    }
+
+                    if (!covered) GridMap.I.RestoreCorridorBlocking(cell.x, cell.y);
+                }
             }
             else
             {
-                GridMap.I.SetBlocked(CellX, CellZ, false);
+                GridMap.I.RestoreCorridorBlocking(CellX, CellZ);
             }
         }
 

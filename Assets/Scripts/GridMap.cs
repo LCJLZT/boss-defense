@@ -215,6 +215,16 @@ public class GridMap : MonoBehaviour
         LayoutVersion++;
     }
 
+    /// <summary>把格子恢复成"通道内可走、通道外不可走"的原始状态（拆墙后用）。</summary>
+    public void RestoreCorridorBlocking(int x, int z)
+    {
+        if (x < 0 || z < 0 || x >= Width || z >= Height) return;
+        if (routeDistance == null) return;
+
+        blocked[x, z] = routeDistance[x, z] > corridorHalfWidth;
+        LayoutVersion++;
+    }
+
     /// <summary>求世界坐标到整条路线的最近点（只算 XZ 平面）。</summary>
     public Vector3 ClosestPointOnRoute(Vector3 worldPos)
     {
