@@ -31,9 +31,10 @@ public static class BossDefenseBuilder
         new Vector3( 14f, 0f,  10f),
     };
 
-    // 第二条路线：从下方出发，绕到巢穴下侧进门
+    // 第二条路线：和主路同一个城堡出发，往下绕到巢穴下侧进门
     static readonly Vector3[] RoutePoints2 =
     {
+        new Vector3(-18f, 0f, -10f),
         new Vector3(-18f, 0f, -18f),
         new Vector3(  8f, 0f, -18f),
         new Vector3(  8f, 0f,   4f),

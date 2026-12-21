@@ -35,6 +35,7 @@ public static class VisualBootstrap
 
     static readonly Vector3[] SecondRoutePoints =
     {
+        new Vector3(-18f, 0f, -10f),
         new Vector3(-18f, 0f, -18f),
         new Vector3(  8f, 0f, -18f),
         new Vector3(  8f, 0f,   4f),
@@ -492,6 +493,7 @@ public static class VisualBootstrap
 
     static void SetupCastle()
     {
+        // 两条路共用同一个城堡，只放一座
         PathRoute[] routes = Object.FindObjectsOfType<PathRoute>();
 
         for (int r = 0; r < routes.Length; r++)
@@ -510,12 +512,25 @@ public static class VisualBootstrap
                 dir.Normalize();
             }
 
-            GameObject castle = new GameObject("HeroCastle_" + r);
-            castle.transform.position = p0 - dir * 2.4f;
+            // 两条路的起点重合时，只建一座城堡
+            Vector3 castlePos = p0 - dir * 2.4f;
+            if (FindCastleNear(castlePos, 4f)) break;
+
+            GameObject castle = new GameObject("HeroCastle");
+            castle.transform.position = castlePos;
 
             if (!SpriteArt.TryAttach(castle.transform, "castle", 2.0f, 4.4f))
                 Object.Destroy(castle);
+
+            break;
         }
+    }
+
+    static bool FindCastleNear(Vector3 pos, float radius)
+    {
+        GameObject old = GameObject.Find("HeroCastle");
+        if (old == null) return false;
+        return (old.transform.position - pos).sqrMagnitude < radius * radius;
     }
 
     // ------------------------------------------------------------ 开始画面
