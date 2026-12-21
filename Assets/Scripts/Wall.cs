@@ -23,6 +23,9 @@ public class Wall : MonoBehaviour
     public int CellX;
     public int CellZ;
 
+    [Tooltip("这堵墙封住的格子（含两侧，保证整条路被封死）")]
+    public System.Collections.Generic.List<Vector2Int> blockedCells = new System.Collections.Generic.List<Vector2Int>();
+
     public float Hp { get; private set; }
     public float Hp01 => maxHp <= 0f ? 0f : Mathf.Clamp01(Hp / maxHp);
     public bool IsDead => Hp <= 0f;
@@ -93,8 +96,19 @@ public class Wall : MonoBehaviour
 
         dying = true;
 
-        // 立刻把格子让出来，让勇者能马上重新算路
-        if (GridMap.I != null) GridMap.I.SetBlocked(CellX, CellZ, false);
+        // 立刻把封住的格子全部让出来，让勇者能马上重新算路
+        if (GridMap.I != null)
+        {
+            if (blockedCells != null && blockedCells.Count > 0)
+            {
+                for (int i = 0; i < blockedCells.Count; i++)
+                    GridMap.I.SetBlocked(blockedCells[i].x, blockedCells[i].y, false);
+            }
+            else
+            {
+                GridMap.I.SetBlocked(CellX, CellZ, false);
+            }
+        }
 
         Fx.Play(SfxId.MinionDie);
         StartCoroutine(CollapseRoutine());

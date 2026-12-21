@@ -498,7 +498,19 @@ public class PlacementSystem : MonoBehaviour
 
         go.SetActive(true);
 
-        grid.SetBlocked(cx, cz, true);
+        // 封死整条路：本格 + 周围一圈（横跨走廊，避免勇者从旁边的草格子绕过去）
+        wall.blockedCells.Clear();
+        for (int dx = -1; dx <= 1; dx++)
+        {
+            for (int dz = -1; dz <= 1; dz++)
+            {
+                int nx = cx + dx;
+                int nz = cz + dz;
+                if (nx < 0 || nz < 0 || nx >= grid.Width || nz >= grid.Height) continue;
+                grid.SetBlocked(nx, nz, true);
+                wall.blockedCells.Add(new Vector2Int(nx, nz));
+            }
+        }
     }
 
     void TryRemoveWall()
@@ -515,7 +527,18 @@ public class PlacementSystem : MonoBehaviour
         Wall wall = hit.collider.GetComponentInParent<Wall>();
         if (wall == null) return;
 
-        if (GridMap.I != null) GridMap.I.SetBlocked(wall.CellX, wall.CellZ, false);
+        if (GridMap.I != null)
+        {
+            if (wall.blockedCells != null && wall.blockedCells.Count > 0)
+            {
+                for (int i = 0; i < wall.blockedCells.Count; i++)
+                    GridMap.I.SetBlocked(wall.blockedCells[i].x, wall.blockedCells[i].y, false);
+            }
+            else
+            {
+                GridMap.I.SetBlocked(wall.CellX, wall.CellZ, false);
+            }
+        }
         if (ManaSystem.I != null) ManaSystem.I.Add(wallRefund);
 
         Destroy(wall.gameObject);
