@@ -11,6 +11,7 @@ public class TitleScreen : MonoBehaviour
     GUIStyle hintStyle;
     GUIStyle buttonStyle;
     Texture2D bg;
+    Texture2D logo;
     Texture2D btn, btnHover, btnDown;
     int styledForHeight;
 
@@ -22,6 +23,7 @@ public class TitleScreen : MonoBehaviour
         float k = Mathf.Max(0.5f, Mathf.Min(w / 1600f, h / 900f));
 
         if (bg == null) bg = Resources.Load<Texture2D>("Art/title_bg");
+        if (logo == null) logo = Resources.Load<Texture2D>("Art/title_logo");
         if (btn == null)
         {
             btn = Resources.Load<Texture2D>("Art/ui_btn");
@@ -107,9 +109,18 @@ public class TitleScreen : MonoBehaviour
         GUI.DrawTexture(new Rect(0f, h * 0.76f, w, h * 0.24f), Texture2D.whiteTexture);
         GUI.color = old;
 
-        // 标题区（上方）
-        GUI.Label(new Rect(0f, h * 0.06f, w, h * 0.16f), "反向塔防", titleStyle);
-        GUI.Label(new Rect(0f, h * 0.06f + h * 0.145f, w, h * 0.07f), "这次我是 Boss", subStyle);
+        // 标题区（上方）：优先用画好的 Logo 图
+        if (logo != null)
+        {
+            float lw = Mathf.Min(w * 0.72f, 1200f * k);
+            float lh = lw * logo.height / logo.width;
+            GUI.DrawTexture(new Rect((w - lw) * 0.5f, h * 0.03f, lw, lh), logo, ScaleMode.ScaleToFit, true);
+        }
+        else
+        {
+            GUI.Label(new Rect(0f, h * 0.06f, w, h * 0.16f), "反向塔防", titleStyle);
+            GUI.Label(new Rect(0f, h * 0.06f + h * 0.145f, w, h * 0.07f), "这次我是 Boss", subStyle);
+        }
 
         // 开始按钮（下方草地）
         float bw = 300f * k;
