@@ -111,6 +111,16 @@ public class GridMap : MonoBehaviour
             max = Vector3.Max(max, new Vector3(zc.x + zs.x * 0.5f, 0f, zc.y + zs.y * 0.5f));
         }
 
+        // 再按 SpawnZone 的实际 Transform 兜一次底
+        GameObject zoneGo = GameObject.Find("SpawnZone");
+        if (zoneGo != null)
+        {
+            Vector3 zc3 = zoneGo.transform.position;
+            Vector3 zs3 = zoneGo.transform.lossyScale;
+            min = Vector3.Min(min, new Vector3(zc3.x - zs3.x * 0.5f, 0f, zc3.z - zs3.z * 0.5f));
+            max = Vector3.Max(max, new Vector3(zc3.x + zs3.x * 0.5f, 0f, zc3.z + zs3.z * 0.5f));
+        }
+
         blocked = new bool[Width, Height];
         reserved = new bool[Width, Height];
         routeDistance = new float[Width, Height];

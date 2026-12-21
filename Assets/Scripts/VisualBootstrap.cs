@@ -22,10 +22,14 @@ public static class VisualBootstrap
 
         SetupQuality();
         SetupLights();
+
+        // 生成区必须在 SetupGround 之前摆好：GridMap 在 SetupGround 里首次构建，
+        // 网格范围要包含生成区，否则生成区格子会被判成地图外
+        SetupSpawnZone();
+
         SetupCamera();
         SetupGround();
         SetupRoad();
-        SetupSpawnZone();
         SetupCastle();
         SetupTitle();
         SetupVignette();
