@@ -9,7 +9,7 @@ public class ManaSystem : MonoBehaviour
 
     [Header("魔力")]
     [Tooltip("开局魔力，越大越轻松")] public float startMana = 100f;
-    [Tooltip("每秒自然回复，决定经济循环速度")] public float regenPerSecond = 1f;
+    [Tooltip("每秒自然回复，决定经济循环速度")] public float regenPerSecond = 3f;
     [Tooltip("上限，防止无限囤积")] public float maxMana = 400f;
 
     [Header("鬼币")]

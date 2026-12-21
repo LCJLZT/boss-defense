@@ -51,6 +51,20 @@ public class Nest : MonoBehaviour
         I = this;
         Hp = maxHp;
         baseScale = Target.localScale;
+
+        ApplyArt();
+    }
+
+    void ApplyArt()
+    {
+        if (SpriteArt.TryAttachModel(transform, "nest", 0f, 1f)) return;
+
+        // 根节点缩放是 2，所以局部尺寸取一半，世界尺寸才是 3
+        if (SpriteArt.TryAttach(transform, "nest", 0.3f, 1.5f))
+        {
+            Renderer r = GetComponent<Renderer>();
+            if (r != null) r.enabled = false;
+        }
     }
 
     void OnDestroy()

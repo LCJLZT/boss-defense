@@ -101,7 +101,7 @@ public static class BossDefenseBuilder
 
         var mana = game.AddComponent<ManaSystem>();
         mana.startMana = 100f;
-        mana.regenPerSecond = 1f;
+        mana.regenPerSecond = 3f;
         mana.maxMana = 400f;
 
         game.AddComponent<ShopSystem>();
