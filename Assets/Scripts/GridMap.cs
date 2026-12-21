@@ -101,6 +101,16 @@ public class GridMap : MonoBehaviour
             }
         }
 
+        // 生成区也要算进网格范围，否则生成区格子会被判成"地图外"
+        MonsterZone mz = Object.FindObjectOfType<MonsterZone>();
+        if (mz != null)
+        {
+            Vector2 zc = mz.center;
+            Vector2 zs = mz.size;
+            min = Vector3.Min(min, new Vector3(zc.x - zs.x * 0.5f, 0f, zc.y - zs.y * 0.5f));
+            max = Vector3.Max(max, new Vector3(zc.x + zs.x * 0.5f, 0f, zc.y + zs.y * 0.5f));
+        }
+
         blocked = new bool[Width, Height];
         reserved = new bool[Width, Height];
         routeDistance = new float[Width, Height];
