@@ -221,7 +221,7 @@ public class GameHUD : MonoBehaviour
         textStyle.normal.textColor = oldText;
 
         GUI.Label(new Rect(x + 12f, y + 34f, 570f, 20f),
-                  "怪兽只能放在生成区（10 个台子）· 左键放置 · 右键拆墙（退 6）", smallStyle);
+                  "生成区在巢穴旁 · 按住怪兽可以拖动 · 右键拆墙（退 6）", smallStyle);
 
         if (ps != null && ps.HasMessage)
             GUI.Label(new Rect(x + 12f, y + 50f, 560f, 18f), ps.Message, smallStyle);

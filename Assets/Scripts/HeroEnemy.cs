@@ -136,7 +136,7 @@ public class HeroEnemy : MonoBehaviour
             string key = "hero_" + Balance.HeroKey(kind);
             bool boss = kind == HeroKind.Boss;
             bool ok = SpriteArt.TryAttachModel(transform, key, 0f, 1f);
-            if (!ok) ok = SpriteArt.TryAttach(transform, key, boss ? 1.5f : 1.15f, boss ? 3.4f : 2.6f);
+            if (!ok) ok = SpriteArt.TryAttach(transform, key, boss ? 1.0f : 0.6f, boss ? 3.4f : 2.6f);
 
             if (ok)
             {

@@ -85,8 +85,8 @@ public static class BossDefenseBuilder
 
         BuildRoad(roadMat);
 
-        // ---------------- 怪物生成台
-        BuildSpawnPads();
+        // ---------------- 生成区（巢穴旁边）
+        BuildSpawnZone();
 
         // ---------------- 巢穴
         Vector3 nestPos = RoutePoints[RoutePoints.Length - 1] + Vector3.up * 1f;
@@ -232,42 +232,22 @@ public static class BossDefenseBuilder
         EditorSceneManager.OpenScene(ScenePath);
     }
 
-    // ---------------------------------------------------------------- 怪物生成台
+    // ---------------------------------------------------------------- 生成区（巢穴旁）
 
-    static readonly Vector3[] PadPositions =
-    {
-        // 沿左侧道路（x = -8）右边 2 米，5 个
-        new Vector3(-6f, 0f, -9f),
-        new Vector3(-6f, 0f, -7.5f),
-        new Vector3(-6f, 0f, -6f),
-        new Vector3(-6f, 0f, -4.5f),
-        new Vector3(-6f, 0f, -3f),
-        // 沿横向道路（z = 2）下方 2 米，5 个
-        new Vector3(-4f, 0f, 0f),
-        new Vector3(-2.5f, 0f, 0f),
-        new Vector3(-1f, 0f, 0f),
-        new Vector3(0.5f, 0f, 0f),
-        new Vector3(2f, 0f, 0f),
-    };
-
-    static void BuildSpawnPads()
+    static void BuildSpawnZone()
     {
         Material zoneMat = MakeMaterial("SpawnZone", new Color(0.13f, 0.20f, 0.20f));
-        Material padMat = MakeMaterial("Pad", new Color(0.28f, 0.36f, 0.32f));
+
+        Vector2 center = new Vector2(13.5f, 7f);
+        Vector2 size = new Vector2(8f, 3f);
 
         GameObject zone = CreatePrimitive("SpawnZone", PrimitiveType.Cube,
-                                          new Vector3(-2.3f, 0.02f, -4.85f),
-                                          new Vector3(9.2f, 0.04f, 11.3f), zoneMat, null);
+                                          new Vector3(center.x, 0.02f, center.y),
+                                          new Vector3(size.x, 0.04f, size.y), zoneMat, null);
 
-        var root = new GameObject("SpawnPads");
-
-        for (int i = 0; i < PadPositions.Length; i++)
-        {
-            GameObject pad = CreatePrimitive("Pad_" + i, PrimitiveType.Cube,
-                                             PadPositions[i] + Vector3.up * 0.10f,
-                                             new Vector3(1.2f, 0.10f, 1.2f), padMat, root.transform);
-            pad.AddComponent<SpawnPad>();
-        }
+        MonsterZone mz = zone.AddComponent<MonsterZone>();
+        mz.center = center;
+        mz.size = size;
     }
 
     // ---------------------------------------------------------------- 预制体

@@ -32,6 +32,10 @@ public class Minion : MonoBehaviour
     /// <summary>所在生成台，死掉或合成消失时要还回去。</summary>
     [System.NonSerialized] public SpawnPad pad;
 
+    /// <summary>占用的格子（拖动时更新）。</summary>
+    [System.NonSerialized] public int cellX, cellZ;
+    [System.NonSerialized] public bool hasCell;
+
     public float Hp { get; private set; }
     public float Hp01 => maxHp <= 0f ? 0f : Mathf.Clamp01(Hp / maxHp);
     public bool IsDead => Hp <= 0f;
@@ -74,6 +78,11 @@ public class Minion : MonoBehaviour
     {
         All.Remove(this);
         if (pad != null && pad.occupant == this) pad.occupant = null;
+        if (hasCell)
+        {
+            MonsterGrid.Release(cellX, cellZ, this);
+            hasCell = false;
+        }
     }
 
     /// <summary>放置/商店调用：换兵种和等级，并把数值刷成对应的值。</summary>

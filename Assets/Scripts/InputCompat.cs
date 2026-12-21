@@ -46,6 +46,21 @@ public static class InputCompat
 #endif
     }
 
+    /// <summary>按住状态：拖拽怪兽时用。</summary>
+    public static bool GetMouseButton(int button)
+    {
+#if ENABLE_LEGACY_INPUT_MANAGER
+        return Input.GetMouseButton(button);
+#elif ENABLE_INPUT_SYSTEM
+        if (Mouse.current == null) return false;
+        if (button == 0) return Mouse.current.leftButton.isPressed;
+        if (button == 1) return Mouse.current.rightButton.isPressed;
+        return false;
+#else
+        return false;
+#endif
+    }
+
     public static Vector2 MousePosition
     {
         get

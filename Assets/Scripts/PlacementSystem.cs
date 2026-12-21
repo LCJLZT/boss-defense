@@ -94,6 +94,36 @@ public class PlacementSystem : MonoBehaviour
         bool hasGround = TryGetGround(out Vector3 point);
         UpdateRing(hasGround ? point : (Vector3?)null);
 
+        // 拖动怪兽
+        if (dragging != null)
+        {
+            if (InputCompat.GetMouseButton(0))
+            {
+                if (hasGround)
+                {
+                    Vector3 p = point;
+                    p.y = 0.6f;
+                    dragging.transform.position = p;
+                }
+            }
+            else
+            {
+                DropDragging(hasGround ? point : dragging.transform.position);
+            }
+            return;
+        }
+
+        // 左键点到一只怪兽 → 开始拖动
+        if (InputCompat.GetMouseButtonDown(0))
+        {
+            Minion under = FindMinionUnderMouse();
+            if (under != null)
+            {
+                BeginDrag(under);
+                return;
+            }
+        }
+
         if (Selected < 0) return;
         if (!InputCompat.GetMouseButtonDown(0)) return;
         if (!hasGround) return;
@@ -160,7 +190,7 @@ public class PlacementSystem : MonoBehaviour
         Say("放下陷阱  -" + trapCost.ToString("F0"));
     }
 
-    /// <summary>怪兽只能放在怪物生成台上，一个台子一只，兵种随机。</summary>
+    /// <summary>怪兽放在巢穴旁的生成区里，格子随便哪一格都行，一格一只，兵种随机。</summary>
     void TryPlaceMonster()
     {
         if (minionPrefab == null)
@@ -175,16 +205,34 @@ public class PlacementSystem : MonoBehaviour
             return;
         }
 
-        SpawnPad pad = FindPad();
-        if (pad == null)
+        if (!TryGetGround(out Vector3 point))
         {
-            Say("怪兽只能放在怪物生成台上");
             return;
         }
 
-        if (!pad.IsFree)
+        MonsterZone zone = MonsterZone.I;
+        if (zone != null && !zone.Contains(point))
         {
-            Say("这个台子已经有怪兽了");
+            Say("只有巢穴旁的生成区能放怪兽");
+            return;
+        }
+
+        GridMap grid = route != null ? GridMap.Ensure(route) : GridMap.I;
+        if (grid == null || !grid.Ready)
+        {
+            Say("网格还没准备好（缺 PathRoute）");
+            return;
+        }
+
+        if (!grid.WorldToCell(point, out int cx, out int cz))
+        {
+            Say("这里放不了");
+            return;
+        }
+
+        if (!MonsterGrid.IsFree(cx, cz))
+        {
+            Say("这个格子已经有怪兽了");
             return;
         }
 
@@ -197,7 +245,9 @@ public class PlacementSystem : MonoBehaviour
         MonsterKind kind = (MonsterKind)Random.Range(0, 5);
         int lvl = Nest.I != null ? Nest.I.Level : 1;
 
-        GameObject go = Instantiate(minionPrefab, pad.MountPoint, Quaternion.identity);
+        Vector3 center = grid.CellCenter(cx, cz);
+
+        GameObject go = Instantiate(minionPrefab, new Vector3(center.x, 0.05f, center.z), Quaternion.identity);
         go.SetActive(false);
 
         Minion m = go.GetComponentInChildren<Minion>();
@@ -208,8 +258,10 @@ public class PlacementSystem : MonoBehaviour
         }
 
         m.Init(kind, lvl);
-        m.pad = pad;
-        pad.occupant = m;
+        m.cellX = cx;
+        m.cellZ = cz;
+        m.hasCell = true;
+        MonsterGrid.TryReserve(cx, cz, m);
 
         go.SetActive(true);
 
@@ -217,7 +269,59 @@ public class PlacementSystem : MonoBehaviour
         Say("召唤 " + Balance.MonsterName(kind) + " Lv." + lvl + "  -" + minionCost.ToString("F0"));
     }
 
-    SpawnPad FindPad()
+    // ------------------------------------------------------------ 拖动
+
+    Minion dragging;
+    Vector3 dragOriginPos;
+
+    void BeginDrag(Minion m)
+    {
+        if (m == null) return;
+
+        dragging = m;
+        dragOriginPos = m.transform.position;
+
+        if (m.hasCell)
+        {
+            MonsterGrid.Release(m.cellX, m.cellZ, m);
+            m.hasCell = false;
+        }
+    }
+
+    void DropDragging(Vector3 point)
+    {
+        Minion m = dragging;
+        dragging = null;
+        if (m == null) return;
+
+        GridMap grid = route != null ? GridMap.Ensure(route) : GridMap.I;
+
+        if (grid != null && grid.WorldToCell(point, out int cx, out int cz) && MonsterGrid.TryReserve(cx, cz, m))
+        {
+            Vector3 c = grid.CellCenter(cx, cz);
+            m.transform.position = new Vector3(c.x, 0.05f, c.z);
+            m.cellX = cx;
+            m.cellZ = cz;
+            m.hasCell = true;
+            Fx.Play(SfxId.Place);
+        }
+        else
+        {
+            // 放不下，退回原格子
+            if (grid != null && grid.WorldToCell(dragOriginPos, out int rx, out int rz) &&
+                MonsterGrid.TryReserve(rx, rz, m))
+            {
+                Vector3 c = grid.CellCenter(rx, rz);
+                m.transform.position = new Vector3(c.x, 0.05f, c.z);
+                m.cellX = rx;
+                m.cellZ = rz;
+                m.hasCell = true;
+            }
+            Say("这个格子放不下");
+        }
+    }
+
+    Minion FindMinionUnderMouse()
     {
         Camera cam = Camera.main;
         if (cam == null || !InputCompat.MouseInsideScreen) return null;
@@ -228,7 +332,7 @@ public class PlacementSystem : MonoBehaviour
         if (!Physics.Raycast(ray, out RaycastHit hit, maxRayDistance, ~0, QueryTriggerInteraction.Ignore))
             return null;
 
-        return hit.collider.GetComponentInParent<SpawnPad>();
+        return hit.collider.GetComponentInParent<Minion>();
     }
 
     // ------------------------------------------------------------ 墙
