@@ -8,8 +8,8 @@ public class GameHUD : MonoBehaviour
 {
     const float PanelX = 14f;
     const float PanelY = 12f;
-    const float PanelW = 322f;
-    const float PanelH = 214f;
+    const float PanelW = 340f;
+    const float PanelH = 196f;
 
     GUIStyle hudPanelStyle;
     GUIStyle textStyle;
@@ -58,11 +58,17 @@ public class GameHUD : MonoBehaviour
         GUI.color = old;
     }
 
+    static Texture2D barTrack;
+
     static void Bar(Rect r, float value01, Color fill)
     {
-        Fill(r, new Color(0f, 0f, 0f, 0.55f));
-        float w = (r.width - 2f) * Mathf.Clamp01(value01);
-        if (w > 0f) Fill(new Rect(r.x + 1f, r.y + 1f, w, r.height - 2f), fill);
+        if (barTrack == null) barTrack = Resources.Load<Texture2D>("Art/ui_bar");
+
+        if (barTrack != null) GUI.DrawTexture(r, barTrack, ScaleMode.StretchToFill, true);
+        else Fill(r, new Color(0f, 0f, 0f, 0.55f));
+
+        float w = (r.width - 6f) * Mathf.Clamp01(value01);
+        if (w > 0f) Fill(new Rect(r.x + 3f, r.y + 3f, w, r.height - 6f), fill);
     }
 
     void OnGUI()
@@ -85,7 +91,10 @@ public class GameHUD : MonoBehaviour
         Rect panelRect = new Rect(PanelX, PanelY, PanelW, PanelH);
         if (hudPanelStyle != null)
         {
+            Color oldCol = GUI.color;
+            GUI.color = new Color(1f, 1f, 1f, 0.94f);
             GUI.Label(panelRect, GUIContent.none, hudPanelStyle);
+            GUI.color = oldCol;
         }
         else
         {
@@ -102,13 +111,13 @@ public class GameHUD : MonoBehaviour
                       "魔力   " + Mathf.FloorToInt(ManaSystem.I.Mana), textStyle);
             GUI.Label(new Rect(PanelX + 218f, cy + 2f, 100f, 18f),
                       "/ " + Mathf.FloorToInt(ManaSystem.I.maxMana), smallStyle);
-            Bar(new Rect(PanelX + 20f, cy + 22f, PanelW - 40f, 8f), ManaSystem.I.Mana01,
+            Bar(new Rect(PanelX + 20f, cy + 22f, PanelW - 40f, 10f), ManaSystem.I.Mana01,
                 new Color(0.3f, 0.72f, 1f));
-            cy += 38f;
+            cy += 40f;
 
             GUI.Label(new Rect(PanelX + 20f, cy, 300f, 20f),
                       "鬼币   " + Mathf.FloorToInt(ManaSystem.I.Ghost), textStyle);
-            cy += 26f;
+            cy += 28f;
         }
 
         // 波次
@@ -123,11 +132,11 @@ public class GameHUD : MonoBehaviour
             GUI.Label(new Rect(PanelX + 152f, cy + 2f, 190f, 18f),
                       "敌人 " + wm.aliveCount + " · 怪兽 " + Minion.All.Count, smallStyle);
 
-            Bar(new Rect(PanelX + 20f, cy + 22f, PanelW - 40f, 8f),
+            Bar(new Rect(PanelX + 20f, cy + 22f, PanelW - 40f, 10f),
                 (cur - 1f + (wm.Spawning ? 0.5f : 0f)) / total,
                 new Color(0.95f, 0.72f, 0.25f));
 
-            cy += 38f;
+            cy += 40f;
 
             if (wm.NextWaveCountdown > 0f)
             {
@@ -143,7 +152,7 @@ public class GameHUD : MonoBehaviour
                 GUI.Label(new Rect(PanelX + 20f, cy, 300f, 18f),
                           "击杀 " + wm.Killed + "   漏怪 " + wm.Leaked, smallStyle);
             }
-            cy += 24f;
+            cy += 26f;
         }
 
         // 巢穴
@@ -152,7 +161,7 @@ public class GameHUD : MonoBehaviour
             GUI.Label(new Rect(PanelX + 20f, cy, 300f, 20f),
                       "巢穴 Lv." + Nest.I.level + "   " + Mathf.CeilToInt(Nest.I.Hp) + " / " + Mathf.FloorToInt(Nest.I.maxHp),
                       textStyle);
-            Bar(new Rect(PanelX + 20f, cy + 22f, PanelW - 40f, 8f), Nest.I.Hp01,
+            Bar(new Rect(PanelX + 20f, cy + 22f, PanelW - 40f, 10f), Nest.I.Hp01,
                 new Color(0.85f, 0.35f, 0.85f));
         }
 
@@ -225,9 +234,9 @@ public class GameHUD : MonoBehaviour
         PlacementSystem ps = FindPS();
         int selected = ps != null ? ps.Selected : 0;
 
-        const float w = 600f;
+        const float w = 620f;
         const float h = 104f;
-        float x = PanelX;
+        float x = (Screen.width - w) * 0.5f;
         float y = Screen.height - h - 14f;
 
         Rect hintRect = new Rect(x, y, w, h);
