@@ -143,8 +143,8 @@ public class HeroEnemy : MonoBehaviour
             string baseKey = "hero_" + Balance.HeroKey(kind);
             string key = boss ? baseKey : baseKey + (artStyle == 0 ? "_gugugaga" : "_niulai");
 
-            float h = boss ? 1.0f : 0.6f;
-            float size = boss ? 3.4f : 2.6f;
+            float h = boss ? 1.6f : 0.6f;
+            float size = boss ? 4.8f : 2.6f;
 
             bool ok = SpriteArt.TryAttachModel(transform, key, 0f, 1f);
             if (!ok) ok = SpriteArt.TryAttach(transform, key, h, size);

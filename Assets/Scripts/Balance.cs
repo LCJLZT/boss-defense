@@ -137,8 +137,8 @@ public static class Balance
         {
             case HeroKind.Shield: return 1.9f;
             case HeroKind.Archer: return 6f;
-            case HeroKind.Mage: return 4.5f;
-            case HeroKind.Swordsman: return 1.9f;
+            case HeroKind.Mage: return 3.7f;      // 比怪物法师 4.2 小一点
+            case HeroKind.Swordsman: return 1.8f; // 比怪物剑士 2.4 小一点
             case HeroKind.Boss: return 2.4f;
         }
         return 1.9f;
