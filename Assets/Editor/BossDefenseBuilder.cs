@@ -36,8 +36,7 @@ public static class BossDefenseBuilder
     {
         new Vector3(-18f, 0f, -10f),
         new Vector3( -8f, 0f, -10f),
-        new Vector3( -8f, 0f, -18f),
-        new Vector3(  8f, 0f, -18f),
+        new Vector3(  8f, 0f, -10f),
         new Vector3(  8f, 0f,   4f),
         new Vector3( 14f, 0f,   4f),
         new Vector3( 14f, 0f,  10f),
