@@ -326,6 +326,8 @@ public class HeroEnemy : MonoBehaviour
     {
         Wall best = null;
         float bestSqr = float.MaxValue;
+        Wall fallback = null;
+        float fallbackSqr = float.MaxValue;
 
         var list = Wall.All;
         for (int i = 0; i < list.Count; i++)
@@ -336,6 +338,15 @@ public class HeroEnemy : MonoBehaviour
             float sqr = FlatDistance(w.transform.position);
             sqr *= sqr;
 
+            if (sqr < fallbackSqr)
+            {
+                fallbackSqr = sqr;
+                fallback = w;
+            }
+
+            // 优先砸自己这条路上的墙，不跑到对面去
+            if (route != null && DistanceToOwnRoute(w.transform.position) > 2.8f) continue;
+
             if (sqr < bestSqr)
             {
                 bestSqr = sqr;
@@ -343,7 +354,34 @@ public class HeroEnemy : MonoBehaviour
             }
         }
 
+        return best != null ? best : fallback;
+    }
+
+    // 自己这条路线到某点的距离（只算 XZ）
+    float DistanceToOwnRoute(Vector3 p)
+    {
+        if (route == null || route.Count < 2) return 0f;
+
+        float best = float.MaxValue;
+        for (int i = 0; i < route.Count - 1; i++)
+        {
+            best = Mathf.Min(best, DistPointSegmentXZ(p, route.GetPoint(i), route.GetPoint(i + 1)));
+        }
         return best;
+    }
+
+    static float DistPointSegmentXZ(Vector3 p, Vector3 a, Vector3 b)
+    {
+        Vector3 ab = b - a;
+        ab.y = 0f;
+        Vector3 ap = p - a;
+        ap.y = 0f;
+
+        float len2 = ab.sqrMagnitude;
+        float t = len2 < 0.0001f ? 0f : Mathf.Clamp01(Vector3.Dot(ap, ab) / len2);
+        Vector3 c = a + ab * t;
+
+        return new Vector2(p.x - c.x, p.z - c.z).magnitude;
     }
 
     // ------------------------------------------------ 打小怪
