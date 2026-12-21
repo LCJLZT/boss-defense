@@ -362,10 +362,6 @@ public class PlacementSystem : MonoBehaviour
         if (grid != null && grid.WorldToCell(point, out int cx, out int cz))
         {
             Vector3 center = grid.CellCenter(cx, cz);
-            MonsterZone zone = MonsterZone.I;
-            bool inZone = zone == null || zone.Contains(center);
-
-            if (inZone)
             {
                 Minion other = MonsterGrid.Get(cx, cz);
 
@@ -400,7 +396,7 @@ public class PlacementSystem : MonoBehaviour
             m.hasCell = true;
         }
 
-        Say("怪兽只能放在生成区的格子里");
+        Say("这个格子放不下");
     }
 
     Minion FindMinionUnderMouse()
