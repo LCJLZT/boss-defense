@@ -47,23 +47,50 @@ public static class VisualBootstrap
     static void EnsureSecondRoute()
     {
         PathRoute[] routes = Object.FindObjectsOfType<PathRoute>();
-        if (routes.Length >= 2) return;
         if (routes.Length == 0) return;
 
-        GameObject pathGo = new GameObject("Path2Runtime");
-        PathRoute route2 = pathGo.AddComponent<PathRoute>();
+        // 主路优先取名为 Path 的
+        PathRoute main = null;
+        for (int i = 0; i < routes.Length; i++)
+            if (routes[i] != null && routes[i].name == "Path") { main = routes[i]; break; }
+        if (main == null) main = routes[0];
+
+        PathRoute route2 = null;
+        for (int i = 0; i < routes.Length; i++)
+            if (routes[i] != null && routes[i] != main) { route2 = routes[i]; break; }
+
+        if (route2 == null)
+        {
+            GameObject pathGo = new GameObject("Path2Runtime");
+            route2 = pathGo.AddComponent<PathRoute>();
+        }
+
+        // 路线点永远按最新坐标重建，旧场景里的点会被刷新
+        for (int i = route2.transform.childCount - 1; i >= 0; i--)
+        {
+            Transform old = route2.transform.GetChild(i);
+            if (old != null) Object.Destroy(old.gameObject);
+        }
 
         var list = new System.Collections.Generic.List<Transform>();
         for (int i = 0; i < SecondRoutePoints.Length; i++)
         {
             var p = new GameObject("Q" + i);
-            p.transform.SetParent(pathGo.transform, false);
+            p.transform.SetParent(route2.transform, false);
             p.transform.position = SecondRoutePoints[i];
             list.Add(p.transform);
         }
         route2.points = list;
 
-        // 路面：复用主路材质
+        // 旧的 Road2 改名后销毁，避免和新建的同名物体抢 GameObject.Find
+        GameObject oldRoad = GameObject.Find("Road2");
+        if (oldRoad != null)
+        {
+            oldRoad.name = "Road2_old";
+            Object.Destroy(oldRoad);
+        }
+
+        // 路面的材质先复制主路第一段的（贴图会在 SetupRoad 里统一刷上）
         Material mat = null;
         GameObject mainRoad = GameObject.Find("Road");
         if (mainRoad != null && mainRoad.transform.childCount > 0)
@@ -79,7 +106,7 @@ public static class VisualBootstrap
         {
             Vector3 a = SecondRoutePoints[i];
             Vector3 b = SecondRoutePoints[i + 1];
-            Vector3 mid = (a + b) * 0.5f + Vector3.up * 0.012f;   // 略低一点，避免和主路重叠闪烁
+            Vector3 mid = (a + b) * 0.5f + Vector3.up * 0.012f;
             float len = Vector3.Distance(a, b);
 
             GameObject seg = GameObject.CreatePrimitive(PrimitiveType.Cube);
