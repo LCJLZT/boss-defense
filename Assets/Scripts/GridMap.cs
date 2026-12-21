@@ -203,7 +203,9 @@ public class GridMap : MonoBehaviour
         if (!Ready) return false;
         if (x < 0 || z < 0 || x >= Width || z >= Height) return false;
         if (reserved != null && reserved[x, z]) return false;
-        return !IsBlocked(x, z);
+
+        // 草地也可以放墙：这里只排除禁区，是否已有墙由 PlacementSystem 另外检查
+        return true;
     }
 
     public void SetBlocked(int x, int z, bool value)

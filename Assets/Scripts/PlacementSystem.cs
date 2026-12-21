@@ -462,8 +462,20 @@ public class PlacementSystem : MonoBehaviour
 
         if (!grid.CanPlaceWall(cx, cz))
         {
-            Say("这个格子已经有墙了");
+            Say("这里不能放墙");
             return;
+        }
+
+        // 不能和已放的墙挤在一起（墙每堵会封 3x3）
+        for (int i = 0; i < Wall.All.Count; i++)
+        {
+            Wall w = Wall.All[i];
+            if (w == null || w.IsDead) continue;
+            if (w.blockedCells != null && w.blockedCells.Contains(new Vector2Int(cx, cz)))
+            {
+                Say("离别的墙太近了");
+                return;
+            }
         }
 
         if (!ManaSystem.I.TrySpend(wallCost))

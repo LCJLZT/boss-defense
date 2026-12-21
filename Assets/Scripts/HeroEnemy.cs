@@ -319,22 +319,72 @@ public class HeroEnemy : MonoBehaviour
         Vector3 delta = FlatTo(wallPos);
         if (delta.magnitude <= attackRange) return false;
 
-        // 还在路上：先沿自己这条路线走到「离墙最近的那个点」，不要直线穿过草地
+        // 还在路上：沿着自己这条路的折线走，不直线穿草地
         if (route != null && route.Count >= 2)
         {
-            Vector3 closest = ClosestPointOnOwnRoute(wallPos);
-            Vector3 toClosest = new Vector3(closest.x - transform.position.x, 0f,
-                                            closest.z - transform.position.z);
+            int heroSeg = ClosestSegmentIndex(transform.position);
+            int wallSeg = ClosestSegmentIndex(wallPos);
 
-            if (toClosest.magnitude > 0.5f)
+            if (heroSeg < wallSeg)
             {
-                StepToward(toClosest.normalized);
-                return true;
+                Vector3 next = route.GetPoint(heroSeg + 1);
+                Vector3 toNext = new Vector3(next.x - transform.position.x, 0f,
+                                             next.z - transform.position.z);
+                if (toNext.magnitude > 0.35f)
+                {
+                    StepToward(toNext.normalized);
+                    return true;
+                }
+            }
+            else if (heroSeg > wallSeg)
+            {
+                Vector3 prev = route.GetPoint(heroSeg);
+                Vector3 toPrev = new Vector3(prev.x - transform.position.x, 0f,
+                                             prev.z - transform.position.z);
+                if (toPrev.magnitude > 0.35f)
+                {
+                    StepToward(toPrev.normalized);
+                    return true;
+                }
             }
         }
 
         StepToward(delta.normalized);
         return true;
+    }
+
+    // 自己这条路线折线上，离某点最近的那一段编号
+    int ClosestSegmentIndex(Vector3 p)
+    {
+        if (route == null || route.Count < 2) return 0;
+
+        int best = 0;
+        float bestSqr = float.MaxValue;
+
+        for (int i = 0; i < route.Count - 1; i++)
+        {
+            Vector3 a = route.GetPoint(i);
+            Vector3 b = route.GetPoint(i + 1);
+
+            Vector3 ab = b - a;
+            ab.y = 0f;
+            float len2 = ab.sqrMagnitude;
+            if (len2 < 0.0001f) continue;
+
+            Vector3 ap = p - a;
+            ap.y = 0f;
+            float u = Mathf.Clamp01(Vector3.Dot(ap, ab) / len2);
+            Vector3 c = a + ab * u;
+
+            float sqr = (c - p).sqrMagnitude;
+            if (sqr < bestSqr)
+            {
+                bestSqr = sqr;
+                best = i;
+            }
+        }
+
+        return best;
     }
 
     // 自己这条路线折线上离某点最近的点
