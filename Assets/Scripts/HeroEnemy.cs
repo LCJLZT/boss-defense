@@ -54,6 +54,7 @@ public class HeroEnemy : MonoBehaviour
     Color baseColor = Color.white;
     float flashTimer;
     bool artAttached;
+    int artStyle;
 
     Minion currentTarget;
     Wall targetWall;
@@ -101,6 +102,7 @@ public class HeroEnemy : MonoBehaviour
         attackRange = Balance.HeroRange(kind);
         attackInterval = Balance.HeroInterval(kind);
 
+        artStyle = Random.Range(0, 2);   // 咕咕嘎嘎 或 牛来，随机一种外形
         ApplyKindVisual();
 
         targetIndex = 1;
@@ -133,10 +135,22 @@ public class HeroEnemy : MonoBehaviour
 
         if (!artAttached)
         {
-            string key = "hero_" + Balance.HeroKey(kind);
             bool boss = kind == HeroKind.Boss;
+            string baseKey = "hero_" + Balance.HeroKey(kind);
+            string key = boss ? baseKey : baseKey + (artStyle == 0 ? "_gugugaga" : "_niulai");
+
+            float h = boss ? 1.0f : 0.6f;
+            float size = boss ? 3.4f : 2.6f;
+
             bool ok = SpriteArt.TryAttachModel(transform, key, 0f, 1f);
-            if (!ok) ok = SpriteArt.TryAttach(transform, key, boss ? 1.0f : 0.6f, boss ? 3.4f : 2.6f);
+            if (!ok) ok = SpriteArt.TryAttach(transform, key, h, size);
+
+            // 图片对不上时退回旧命名
+            if (!ok)
+            {
+                ok = SpriteArt.TryAttachModel(transform, baseKey, 0f, 1f);
+                if (!ok) ok = SpriteArt.TryAttach(transform, baseKey, h, size);
+            }
 
             if (ok)
             {

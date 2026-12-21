@@ -296,17 +296,32 @@ public class PlacementSystem : MonoBehaviour
 
         GridMap grid = route != null ? GridMap.Ensure(route) : GridMap.I;
 
-        if (grid != null && grid.WorldToCell(point, out int cx, out int cz) && MonsterGrid.TryReserve(cx, cz, m))
+        if (grid != null && grid.WorldToCell(point, out int cx, out int cz))
         {
-            Vector3 c = grid.CellCenter(cx, cz);
-            m.transform.position = new Vector3(c.x, 0.05f, c.z);
-            m.cellX = cx;
-            m.cellZ = cz;
-            m.hasCell = true;
-            Fx.Play(SfxId.Place);
+            Minion other = MonsterGrid.Get(cx, cz);
+
+            // 拖到同兵种同级怪兽身上 → 手动合成
+            if (other != null && other.CanMergeWith(m))
+            {
+                other.Absorb(m);
+                Say("合成 " + Balance.MonsterName(other.kind) + "  Lv." + other.level);
+                return;
+            }
+
+            if (MonsterGrid.TryReserve(cx, cz, m))
+            {
+                Vector3 c = grid.CellCenter(cx, cz);
+                m.transform.position = new Vector3(c.x, 0.05f, c.z);
+                m.cellX = cx;
+                m.cellZ = cz;
+                m.hasCell = true;
+                Fx.Play(SfxId.Place);
+                return;
+            }
         }
-        else
+
         {
+
             // 放不下，退回原格子
             if (grid != null && grid.WorldToCell(dragOriginPos, out int rx, out int rz) &&
                 MonsterGrid.TryReserve(rx, rz, m))

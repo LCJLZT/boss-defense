@@ -41,8 +41,6 @@ public class Minion : MonoBehaviour
     public bool IsDead => Hp <= 0f;
     public bool IsHealer => kind == MonsterKind.Healer;
 
-    static float nextMergeScan;
-
     float cooldown;
     LineRenderer beam;
     float beamTimer;
@@ -138,8 +136,6 @@ public class Minion : MonoBehaviour
 
         if (dying || IsDead) return;
         if (!GameManager.Ok) return;
-
-        TryMergeScan();
 
         if (IsHealer)
         {
@@ -275,32 +271,16 @@ public class Minion : MonoBehaviour
 
     // ---------------------------------------------------------- 合成
 
-    /// <summary>同兵种同级、距离 3 米内会自动合成，等级 +1。</summary>
-    void TryMergeScan()
+    /// <summary>能不能和另一只合成：同兵种、同等级、都活着、没满级。</summary>
+    public bool CanMergeWith(Minion other)
     {
-        if (Time.time < nextMergeScan) return;
-        nextMergeScan = Time.time + 0.7f;
-
-        for (int i = 0; i < All.Count; i++)
-        {
-            Minion a = All[i];
-            if (a == null || a.dying || a.IsDead) continue;
-            if (a.level >= Balance.MaxMonsterLevel) continue;
-
-            for (int j = i + 1; j < All.Count; j++)
-            {
-                Minion b = All[j];
-                if (b == null || b.dying || b.IsDead) continue;
-                if (a.kind != b.kind || a.level != b.level) continue;
-                if ((a.transform.position - b.transform.position).sqrMagnitude > 9f) continue;
-
-                a.Absorb(b);
-                return;
-            }
-        }
+        return other != null && other != this
+            && !IsDead && !other.IsDead
+            && kind == other.kind && level == other.level
+            && level < Balance.MaxMonsterLevel;
     }
 
-    void Absorb(Minion other)
+    public void Absorb(Minion other)
     {
         level = Mathf.Min(Balance.MaxMonsterLevel, level + 1);
         RefreshStats(true);

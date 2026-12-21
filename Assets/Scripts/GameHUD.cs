@@ -227,7 +227,7 @@ public class GameHUD : MonoBehaviour
             GUI.Label(new Rect(x + 12f, y + 50f, 560f, 18f), ps.Message, smallStyle);
         else
             GUI.Label(new Rect(x + 12f, y + 50f, 560f, 18f),
-                      "击杀 +5 魔力 +1 鬼币 · 同兵种同级 3 米内自动合成",
+                      "击杀 +5 魔力 +1 鬼币 · 同种同级拖到一起合成",
                       smallStyle);
     }
 
