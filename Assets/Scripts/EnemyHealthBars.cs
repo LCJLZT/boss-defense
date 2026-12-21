@@ -31,6 +31,10 @@ public class EnemyHealthBars : MonoBehaviour
         Camera cam = Camera.main;
         if (cam == null) return;
 
+        // 商店打开、开始画面时不画血条和等级，避免压到界面上
+        if (GameManager.I != null && GameManager.I.State != "playing") return;
+        if (ShopSystem.I != null && ShopSystem.I.IsOpen) return;
+
         // 敌人：常显
         WaveManager wm = WaveManager.I;
         if (wm != null)

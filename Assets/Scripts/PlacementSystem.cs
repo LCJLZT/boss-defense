@@ -532,7 +532,19 @@ public class PlacementSystem : MonoBehaviour
         if (shader == null) return null;
 
         wallMaterial = new Material(shader) { name = "RuntimeWallMat" };
-        VisualUtil.SetColor(wallMaterial, new Color(0.55f, 0.45f, 0.35f));
+
+        Texture2D brick = Resources.Load<Texture2D>("Art/wall");
+        if (brick != null && wallMaterial.HasProperty("_MainTex"))
+        {
+            wallMaterial.SetTexture("_MainTex", brick);
+            wallMaterial.SetTextureScale("_MainTex", new Vector2(1.5f, 1.5f));
+            VisualUtil.SetColor(wallMaterial, Color.white);
+        }
+        else
+        {
+            VisualUtil.SetColor(wallMaterial, new Color(0.55f, 0.45f, 0.35f));
+        }
+
         return wallMaterial;
     }
 

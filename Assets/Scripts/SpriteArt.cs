@@ -8,7 +8,7 @@ using UnityEngine;
 /// </summary>
 public static class SpriteArt
 {
-    public static bool TryAttach(Transform root, string resourceName, float height, float size)
+    public static bool TryAttach(Transform root, string resourceName, float height, float size, bool flat = false)
     {
         Texture2D tex = Resources.Load<Texture2D>("Art/" + resourceName);
         if (tex == null) return false;
@@ -30,7 +30,9 @@ public static class SpriteArt
         float world = tex.width / 100f;
         if (world > 0.001f) go.transform.localScale = Vector3.one * (size / world);
 
-        go.AddComponent<Billboard>();
+        if (flat) go.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+        else go.AddComponent<Billboard>();
+
         return true;
     }
 

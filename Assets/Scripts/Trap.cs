@@ -23,6 +23,12 @@ public class Trap : MonoBehaviour
     void Awake()
     {
         if (visual != null) visualBaseScale = visual.localScale;
+
+        Renderer body = GetComponentInChildren<Renderer>();
+        if (SpriteArt.TryAttach(transform, "trap", 0.06f, 1.7f, true))
+        {
+            if (body != null) body.enabled = false;
+        }
     }
 
     void Update()
