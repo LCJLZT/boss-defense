@@ -18,6 +18,8 @@ public static class VisualBootstrap
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Apply()
     {
+        EnsureSecondRoute();   // 旧场景没有第二条路时，运行时补上
+
         SetupQuality();
         SetupLights();
         SetupCamera();
@@ -27,6 +29,69 @@ public static class VisualBootstrap
         SetupCastle();
         SetupTitle();
         SetupVignette();
+    }
+
+    // ------------------------------------------------------------ 第二条路线（运行时兜底）
+
+    static readonly Vector3[] SecondRoutePoints =
+    {
+        new Vector3(-18f, 0f, 14f),
+        new Vector3(  0f, 0f, 14f),
+        new Vector3(  0f, 0f, 10f),
+        new Vector3( 14f, 0f, 10f),
+    };
+
+    static void EnsureSecondRoute()
+    {
+        PathRoute[] routes = Object.FindObjectsOfType<PathRoute>();
+        if (routes.Length >= 2) return;
+        if (routes.Length == 0) return;
+
+        GameObject pathGo = new GameObject("Path2Runtime");
+        PathRoute route2 = pathGo.AddComponent<PathRoute>();
+
+        var list = new System.Collections.Generic.List<Transform>();
+        for (int i = 0; i < SecondRoutePoints.Length; i++)
+        {
+            var p = new GameObject("Q" + i);
+            p.transform.SetParent(pathGo.transform, false);
+            p.transform.position = SecondRoutePoints[i];
+            list.Add(p.transform);
+        }
+        route2.points = list;
+
+        // 路面：复用主路材质
+        Material mat = null;
+        GameObject mainRoad = GameObject.Find("Road");
+        if (mainRoad != null && mainRoad.transform.childCount > 0)
+        {
+            Renderer r0 = mainRoad.transform.GetChild(0).GetComponent<Renderer>();
+            if (r0 != null) mat = r0.sharedMaterial;
+        }
+        if (mat == null) mat = MakeLitMaterial("Road2Runtime", new Color(0.16f, 0.14f, 0.12f));
+
+        GameObject roadGo = new GameObject("Road2");
+
+        for (int i = 0; i < SecondRoutePoints.Length - 1; i++)
+        {
+            Vector3 a = SecondRoutePoints[i];
+            Vector3 b = SecondRoutePoints[i + 1];
+            Vector3 mid = (a + b) * 0.5f + Vector3.up * 0.012f;   // 略低一点，避免和主路重叠闪烁
+            float len = Vector3.Distance(a, b);
+
+            GameObject seg = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            seg.name = "Road2_" + i;
+            seg.transform.SetParent(roadGo.transform, false);
+            seg.transform.position = mid;
+            seg.transform.localScale = new Vector3(1.2f, 0.03f, len);
+            seg.transform.rotation = Quaternion.LookRotation((b - a).normalized, Vector3.up);
+
+            Collider c = seg.GetComponent<Collider>();
+            if (c != null) Object.Destroy(c);
+
+            Renderer rr = seg.GetComponent<Renderer>();
+            if (rr != null) rr.sharedMaterial = mat;
+        }
     }
 
     // ------------------------------------------------------------ 阴影
@@ -189,7 +254,12 @@ public static class VisualBootstrap
 
     static void SetupRoad()
     {
-        GameObject road = GameObject.Find("Road");
+        ProcessRoad(GameObject.Find("Road"));
+        ProcessRoad(GameObject.Find("Road2"));
+    }
+
+    static void ProcessRoad(GameObject road)
+    {
         if (road == null) return;
 
         Color roadColor = new Color(0.16f, 0.14f, 0.12f);
