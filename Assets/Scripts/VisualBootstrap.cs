@@ -23,6 +23,7 @@ public static class VisualBootstrap
         SetupCamera();
         SetupGround();
         SetupRoad();
+        SetupSpawnZone();
         SetupVignette();
     }
 
@@ -259,6 +260,33 @@ public static class VisualBootstrap
         if (mat.HasProperty("_Smoothness")) mat.SetFloat("_Smoothness", 0.05f);
 
         return mat;
+    }
+
+    // ------------------------------------------------------------ 生成区贴图
+
+    static void SetupSpawnZone()
+    {
+        GameObject zone = GameObject.Find("SpawnZone");
+        if (zone == null) return;
+
+        Renderer renderer = zone.GetComponent<Renderer>();
+        if (renderer == null) return;
+
+        Texture2D tex = Resources.Load<Texture2D>("Art/zone");
+        if (tex == null) return;
+
+        Material mat = renderer.material;
+        if (mat.HasProperty("_MainTex"))
+        {
+            Vector3 s = zone.transform.lossyScale;
+            mat.SetTexture("_MainTex", tex);
+            mat.SetTextureScale("_MainTex",
+                new Vector2(Mathf.Max(1f, Mathf.Abs(s.x) / 2f),
+                            Mathf.Max(1f, Mathf.Abs(s.z) / 2f)));
+            mat.SetTextureOffset("_MainTex", Vector2.zero);
+        }
+
+        VisualUtil.SetColor(mat, Color.white);
     }
 
     // ------------------------------------------------------------ 暗角
