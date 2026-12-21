@@ -93,8 +93,8 @@ public class WaveManager : MonoBehaviour
     [Tooltip("每波速度 +2%")] public float speedScalePerWave = 0.02f;
     [Tooltip("每个敌人走到巢穴造成的伤害")] public float damagePerLeak = 10f;
     [Tooltip("击杀返还的魔力")] public float killReward = 5f;
-    [Tooltip("击杀掉落的鬼币")] public float ghostPerKill = 1f;
-    [Tooltip("Boss 掉落的鬼币")] public float ghostFromBoss = 10f;
+    [Tooltip("击杀掉落的鬼币")] public float ghostPerKill = 3f;
+    [Tooltip("Boss 掉落的鬼币")] public float ghostFromBoss = 30f;
 
     [Header("节奏")]
     [Tooltip("没有商店时的波间等待")] public float interWaveDelay = 6f;

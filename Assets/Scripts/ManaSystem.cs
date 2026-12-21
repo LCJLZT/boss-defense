@@ -13,7 +13,7 @@ public class ManaSystem : MonoBehaviour
     [Tooltip("上限，防止无限囤积")] public float maxMana = 400f;
 
     [Header("鬼币")]
-    [Tooltip("开局鬼币")] public float startGhost = 0f;
+    [Tooltip("开局鬼币")] public float startGhost = 10f;
 
     public float Mana { get; private set; }
     public float Ghost { get; private set; }

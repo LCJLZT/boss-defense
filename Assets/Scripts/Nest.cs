@@ -16,8 +16,20 @@ public class Nest : MonoBehaviour
     public int maxLevel = 4;
     [Tooltip("每升一级增加的血量")] public float hpPerLevel = 30f;
 
-    /// <summary>下一级要多少鬼币。</summary>
-    public int UpgradeCost => 40 + (level - 1) * 40;
+    /// <summary>下一级要多少鬼币：先少后多（20 / 60 / 150）。</summary>
+    public int UpgradeCost
+    {
+        get
+        {
+            switch (level)
+            {
+                case 1: return 20;
+                case 2: return 60;
+                case 3: return 150;
+            }
+            return 999;
+        }
+    }
 
     /// <summary>等级（外部读取用）。</summary>
     public int Level => level;
