@@ -18,6 +18,7 @@ public class HeroEnemy : MonoBehaviour
     [Tooltip("走到巢穴时对巢穴造成的伤害")] public float arriveDamage = 10f;
 
     [Header("移动")]
+    [Tooltip("出生后停多久才出发（秒）")] public float startDelay = 0f;
     [Tooltip("距目标点多近算到达")] public float reachDistance = 0.4f;
     [Tooltip("模型半高：Cube 高 1.4 就填 0.7，用来把模型正好放在地面上")] public float groundOffset = 0.7f;
 
@@ -55,6 +56,7 @@ public class HeroEnemy : MonoBehaviour
     float flashTimer;
     bool artAttached;
     int artStyle;
+    float startTimer;
 
     Minion currentTarget;
     Wall targetWall;
@@ -87,9 +89,11 @@ public class HeroEnemy : MonoBehaviour
     }
 
     public void Init(PathRoute r, Nest n, float hpValue, float speedValue, float damage,
-                     HeroKind heroKind = HeroKind.Swordsman)
+                     HeroKind heroKind = HeroKind.Swordsman, float startDelaySeconds = 0f)
     {
         kind = heroKind;
+        startDelay = startDelaySeconds;
+        startTimer = startDelaySeconds;
         route = r;
         nest = n;
 
@@ -170,6 +174,12 @@ public class HeroEnemy : MonoBehaviour
 
         if (dying || IsDead) return;
         if (!GameManager.Ok) return;
+
+        if (startTimer > 0f)
+        {
+            startTimer -= Time.deltaTime;
+            return;
+        }
 
         UpdateSlowTimer();
 

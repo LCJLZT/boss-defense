@@ -34,8 +34,8 @@ public class PlacementSystem : MonoBehaviour
     [Tooltip("墙的耐久：勇者要砸几下才塌。越高压制力越强")]
     public float wallHp = 45f;
 
-    /// <summary>-1 = 不放置，0 = 小怪，1 = 陷阱，2 = 墙</summary>
-    public int Selected { get; private set; } = 0;
+    /// <summary>-1 = 不放置，0 = 怪兽，1 = 陷阱，2 = 墙（开局不选中，要按 1 才会放怪）</summary>
+    public int Selected { get; private set; } = -1;
 
     public string Message { get; private set; }
     float messageTime;

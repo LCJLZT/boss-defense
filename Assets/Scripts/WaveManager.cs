@@ -99,6 +99,7 @@ public class WaveManager : MonoBehaviour
     [Header("节奏")]
     [Tooltip("没有商店时的波间等待")] public float interWaveDelay = 6f;
     [Tooltip("开局到第一波的时间")] public float firstWaveDelay = 3f;
+    [Tooltip("勇者出生后停多久才出发（秒）")] public float heroStartDelay = 10f;
 
     public int currentWave { get; private set; } = -1;
     public int totalWaves => waves != null ? waves.Count : 0;
@@ -273,7 +274,8 @@ public class WaveManager : MonoBehaviour
             cfg.hp * waveHpMultiplier * (1f + hpScalePerWave * waveIndex),
             cfg.speed * (1f + speedScalePerWave * waveIndex),
             damagePerLeak,
-            grp.kind);
+            grp.kind,
+            heroStartDelay);
 
         alive.Add(enemy);
     }
