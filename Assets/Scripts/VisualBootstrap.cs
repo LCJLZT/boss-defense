@@ -358,6 +358,64 @@ public static class VisualBootstrap
                 if (er != null && edgeMat != null) er.sharedMaterial = edgeMat;
             }
         }
+
+        AddRoadCorners(road);
+    }
+
+    /// <summary>每两段路的连接处补一块 2.2x2.2 的转角方块，把直角缺的那块填满。</summary>
+    static void AddRoadCorners(GameObject road)
+    {
+        int n = road.transform.childCount;
+        if (n < 2) return;
+
+        Color roadColor = new Color(0.16f, 0.14f, 0.12f);
+        Texture2D roadTex = Resources.Load<Texture2D>("Art/road");
+
+        for (int i = 1; i < n; i++)
+        {
+            Transform prev = road.transform.GetChild(i - 1);
+            Transform cur = road.transform.GetChild(i);
+            if (prev == null || cur == null) continue;
+
+            // 只处理拐角（两段不平行）
+            float dot = Mathf.Abs(Vector3.Dot(prev.forward.normalized, cur.forward.normalized));
+            if (dot > 0.5f) continue;
+
+            Vector3 prevEnd = prev.position + prev.forward * (Mathf.Abs(prev.lossyScale.z) * 0.5f);
+            Vector3 curStart = cur.position - cur.forward * (Mathf.Abs(cur.lossyScale.z) * 0.5f);
+            Vector3 corner = (prevEnd + curStart) * 0.5f;
+            corner.y = prev.position.y + 0.001f;
+
+            GameObject c = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            c.name = "RoadCorner";
+            c.transform.SetParent(road.transform, true);
+            c.transform.position = corner;
+            c.transform.rotation = Quaternion.identity;
+            c.transform.localScale = new Vector3(2.2f, 0.03f, 2.2f);
+
+            Collider cc = c.GetComponent<Collider>();
+            if (cc != null) Object.Destroy(cc);
+
+            Renderer pr = prev.GetComponent<Renderer>();
+            Renderer cr = c.GetComponent<Renderer>();
+            if (cr != null)
+            {
+                Material cm = (pr != null) ? new Material(pr.sharedMaterial) : MakeLitMaterial("RoadCornerRuntime", roadColor);
+
+                if (roadTex != null && cm != null && cm.HasProperty("_MainTex"))
+                {
+                    cm.SetTexture("_MainTex", roadTex);
+                    cm.SetTextureScale("_MainTex", Vector2.one);
+                    VisualUtil.SetColor(cm, Color.white);
+                }
+                else if (cm != null)
+                {
+                    VisualUtil.SetColor(cm, roadColor);
+                }
+
+                cr.sharedMaterial = cm;
+            }
+        }
     }
 
     static Material MakeLitMaterial(string name, Color color)
