@@ -287,14 +287,14 @@ public static class VisualBootstrap
             Vector3 pos = zone.transform.position;
             Vector3 sc = zone.transform.lossyScale;
 
-            int cols = Mathf.Max(1, Mathf.RoundToInt(sc.x / cell));
-            int rows = Mathf.Max(1, Mathf.RoundToInt(sc.z / cell));
+            // 固定 2 列 × 4 行（8 格），并放在巢穴右下方，绝不和巢穴重叠。
+            // 这样即使场景里的旧生成区没被重建，启动时也会被纠正过来。
+            const int cols = 2;
+            const int rows = 4;
+            Vector2 want = new Vector2(19f, 3.5f);
 
-            float left = pos.x - sc.x * 0.5f;
-            float bottom = pos.z - sc.z * 0.5f;
-
-            int i0 = Mathf.RoundToInt((left - grid.Origin.x) / cell);
-            int j0 = Mathf.RoundToInt((bottom - grid.Origin.z) / cell);
+            int i0 = Mathf.RoundToInt((want.x - cols * cell * 0.5f - grid.Origin.x) / cell);
+            int j0 = Mathf.RoundToInt((want.y - rows * cell * 0.5f - grid.Origin.z) / cell);
 
             Vector3 newPos = new Vector3(grid.Origin.x + (i0 + cols * 0.5f) * cell,
                                          pos.y,
