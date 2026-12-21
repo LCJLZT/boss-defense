@@ -12,7 +12,7 @@ public class GridMap : MonoBehaviour
 
     [Header("网格")]
     [Tooltip("格子边长（米）")] public float cellSize = 1.5f;
-    [Tooltip("路线两侧多远算可走通道")] public float corridorHalfWidth = 2.2f;
+    [Tooltip("路线两侧多远算可走通道（等于路面半宽，勇者不会走到草地）")] public float corridorHalfWidth = 1.1f;
     [Tooltip("离路线越远代价越高；数值越大，勇者越贴着路面走（拐角切角也越少）")] public float routeAffinity = 6.5f;
     [Tooltip("路径拉直时，允许偏离路线中心线的最大距离（米）。超过就不许合并成直线")] public float smoothMaxDeviation = 0.9f;
 
@@ -61,6 +61,9 @@ public class GridMap : MonoBehaviour
             Ready = false;
             return;
         }
+
+        // 可走通道 = 路面宽度，勇士只能踩在路面上，不走草地
+        corridorHalfWidth = Mathf.Min(corridorHalfWidth, 1.1f);
 
         Vector3 min = route.GetPoint(0);
         Vector3 max = min;
