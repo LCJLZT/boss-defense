@@ -77,6 +77,9 @@ public class GameHUD : MonoBehaviour
     {
         EnsureStyles();
 
+        // 开始画面期间不画 HUD
+        if (GameManager.I != null && GameManager.I.State == "menu") return;
+
         DrawPanel();
         DrawNextWave();
         DrawBanner();

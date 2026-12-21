@@ -7,7 +7,9 @@ public class GameManager : MonoBehaviour
 {
     public static GameManager I;
 
-    public string State { get; private set; } = "playing";
+    public string State { get; private set; } = "menu";
+
+    static bool skipMenuNextLoad;
 
     /// <summary>本局已用时间，胜负结算面板用。</summary>
     public float ElapsedTime { get; private set; }
@@ -21,6 +23,22 @@ public class GameManager : MonoBehaviour
     void Awake()
     {
         I = this;
+
+        if (skipMenuNextLoad)
+        {
+            State = "playing";
+            skipMenuNextLoad = false;
+        }
+
+        Time.timeScale = State == "playing" ? 1f : 0f;
+    }
+
+    /// <summary>在开始画面上点了「开始游戏」。</summary>
+    public void StartGame()
+    {
+        if (State != "menu") return;
+
+        State = "playing";
         Time.timeScale = 1f;
     }
 
@@ -36,6 +54,8 @@ public class GameManager : MonoBehaviour
             ElapsedTime += Time.deltaTime;
             return;
         }
+
+        if (State == "menu") return;
 
         if (InputCompat.GetKeyDown(KeyCode.R)) Restart();
         if (InputCompat.GetKeyDown(KeyCode.Escape)) QuitGame();
@@ -70,6 +90,7 @@ public class GameManager : MonoBehaviour
 
     public void Restart()
     {
+        skipMenuNextLoad = true;
         Time.timeScale = 1f;
         UnityEngine.SceneManagement.SceneManager.LoadScene(
             UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex);

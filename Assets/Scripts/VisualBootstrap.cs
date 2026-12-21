@@ -25,6 +25,7 @@ public static class VisualBootstrap
         SetupRoad();
         SetupSpawnZone();
         SetupCastle();
+        SetupTitle();
         SetupVignette();
     }
 
@@ -317,6 +318,17 @@ public static class VisualBootstrap
 
         if (!SpriteArt.TryAttach(castle.transform, "castle", 2.0f, 4.4f))
             Object.Destroy(castle);
+    }
+
+    // ------------------------------------------------------------ 开始画面
+
+    static void SetupTitle()
+    {
+        GameManager gm = FindOne<GameManager>();
+        if (gm == null) return;
+
+        if (gm.GetComponent<TitleScreen>() == null)
+            gm.gameObject.AddComponent<TitleScreen>();
     }
 
     // ------------------------------------------------------------ 暗角
