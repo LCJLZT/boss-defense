@@ -315,11 +315,62 @@ public class HeroEnemy : MonoBehaviour
         if (targetWall == null || targetWall.IsDead) targetWall = FindNearestWall();
         if (targetWall == null) return false;
 
-        Vector3 delta = FlatTo(targetWall.transform.position);
+        Vector3 wallPos = targetWall.transform.position;
+        Vector3 delta = FlatTo(wallPos);
         if (delta.magnitude <= attackRange) return false;
+
+        // 还在路上：先沿自己这条路线走到「离墙最近的那个点」，不要直线穿过草地
+        if (route != null && route.Count >= 2)
+        {
+            Vector3 closest = ClosestPointOnOwnRoute(wallPos);
+            Vector3 toClosest = new Vector3(closest.x - transform.position.x, 0f,
+                                            closest.z - transform.position.z);
+
+            if (toClosest.magnitude > 0.5f)
+            {
+                StepToward(toClosest.normalized);
+                return true;
+            }
+        }
 
         StepToward(delta.normalized);
         return true;
+    }
+
+    // 自己这条路线折线上离某点最近的点
+    Vector3 ClosestPointOnOwnRoute(Vector3 p)
+    {
+        if (route == null || route.Count < 2) return p;
+
+        Vector3 best = p;
+        float bestSqr = float.MaxValue;
+
+        for (int i = 0; i < route.Count - 1; i++)
+        {
+            Vector3 a = route.GetPoint(i);
+            Vector3 b = route.GetPoint(i + 1);
+
+            Vector3 ab = b - a;
+            ab.y = 0f;
+
+            float len2 = ab.sqrMagnitude;
+            if (len2 < 0.0001f) continue;
+
+            Vector3 ap = p - a;
+            ap.y = 0f;
+
+            float u = Mathf.Clamp01(Vector3.Dot(ap, ab) / len2);
+            Vector3 c = a + ab * u;
+
+            float sqr = (c - p).sqrMagnitude;
+            if (sqr < bestSqr)
+            {
+                bestSqr = sqr;
+                best = c;
+            }
+        }
+
+        return best;
     }
 
     Wall FindNearestWall()
