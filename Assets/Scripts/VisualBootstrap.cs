@@ -318,16 +318,16 @@ public static class VisualBootstrap
         if (mat.HasProperty("_MainTex"))
         {
             Vector3 s = zone.transform.lossyScale;
+            float cellSize = (grid != null && grid.Ready) ? grid.cellSize : 1.5f;
+
             mat.SetTexture("_MainTex", tex);
             mat.SetTextureScale("_MainTex",
-                new Vector2(Mathf.Max(1f, Mathf.Abs(s.x) / 2f),
-                            Mathf.Max(1f, Mathf.Abs(s.z) / 2f)));
+                new Vector2(Mathf.Max(1f, Mathf.Abs(s.x) / cellSize),
+                            Mathf.Max(1f, Mathf.Abs(s.z) / cellSize)));
             mat.SetTextureOffset("_MainTex", Vector2.zero);
         }
 
         VisualUtil.SetColor(mat, Color.white);
-
-        DrawZoneGrid(zone.transform);
     }
 
     /// <summary>在生成区上画格子线，网格和放怪用的格子一致。</summary>
