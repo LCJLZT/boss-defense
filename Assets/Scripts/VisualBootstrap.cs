@@ -24,6 +24,7 @@ public static class VisualBootstrap
         SetupGround();
         SetupRoad();
         SetupSpawnZone();
+        SetupCastle();
         SetupVignette();
     }
 
@@ -291,6 +292,31 @@ public static class VisualBootstrap
         }
 
         VisualUtil.SetColor(mat, Color.white);
+    }
+
+    // ------------------------------------------------------------ 勇士出生点城堡
+
+    static void SetupCastle()
+    {
+        PathRoute route = FindOne<PathRoute>();
+        if (route == null || route.Count == 0) return;
+
+        Vector3 p0 = route.GetPoint(0);
+        Vector3 dir = Vector3.forward;
+
+        if (route.Count > 1)
+        {
+            dir = route.GetPoint(1) - p0;
+            dir.y = 0f;
+            if (dir.sqrMagnitude < 0.01f) dir = Vector3.forward;
+            dir.Normalize();
+        }
+
+        GameObject castle = new GameObject("HeroCastle");
+        castle.transform.position = p0 - dir * 2.4f;
+
+        if (!SpriteArt.TryAttach(castle.transform, "castle", 2.0f, 4.4f))
+            Object.Destroy(castle);
     }
 
     // ------------------------------------------------------------ 暗角
