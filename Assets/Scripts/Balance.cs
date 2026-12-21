@@ -59,10 +59,10 @@ public static class Balance
     {
         switch (k)
         {
-            case MonsterKind.Shield: return 2.2f;
+            case MonsterKind.Shield: return 2.6f;
             case MonsterKind.Archer: return 6.5f;
             case MonsterKind.Mage: return 4.2f;
-            case MonsterKind.Swordsman: return 1.8f;
+            case MonsterKind.Swordsman: return 2.4f;
             case MonsterKind.Healer: return 4f;
         }
         return 4f;
