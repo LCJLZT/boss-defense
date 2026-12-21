@@ -466,14 +466,14 @@ public class PlacementSystem : MonoBehaviour
             return;
         }
 
-        // 不能和已放的墙挤在一起（墙每堵会封 3x3）
+        // 同一格不能放两堵墙；相邻的格子可以（墙可以连着放）
         for (int i = 0; i < Wall.All.Count; i++)
         {
             Wall w = Wall.All[i];
             if (w == null || w.IsDead) continue;
-            if (w.blockedCells != null && w.blockedCells.Contains(new Vector2Int(cx, cz)))
+            if (w.CellX == cx && w.CellZ == cz)
             {
-                Say("离别的墙太近了");
+                Say("这个格子已经有墙了");
                 return;
             }
         }
