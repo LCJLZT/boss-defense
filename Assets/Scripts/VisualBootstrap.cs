@@ -324,7 +324,7 @@ public static class VisualBootstrap
         Material mat = MakeZoneMaterial(tex);
 
         GameObject root = new GameObject("SpawnCells");
-        float pad = cell * 0.82f;
+        float pad = cell * 0.64f;
 
         for (int r = 0; r < rows; r++)
         {
