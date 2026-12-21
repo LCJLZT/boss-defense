@@ -242,64 +242,133 @@ public class GameHUD : MonoBehaviour
         return cachedPS;
     }
 
+    // ---------------------------------------------------------- 商店（动漫风）
+
+    GUIStyle shopPanelStyle;
+    GUIStyle shopTitleStyle;
+    GUIStyle shopTextStyle;
+    GUIStyle shopButtonStyle;
+    bool shopStylesReady;
+
+    void EnsureShopStyles()
+    {
+        if (shopStylesReady) return;
+        shopStylesReady = true;
+
+        Texture2D panel = Resources.Load<Texture2D>("Art/ui_panel");
+        Texture2D btn = Resources.Load<Texture2D>("Art/ui_btn");
+        Texture2D btnHover = Resources.Load<Texture2D>("Art/ui_btn_hover");
+        Texture2D btnDown = Resources.Load<Texture2D>("Art/ui_btn_down");
+
+        Font font = VisualUtil.UIFont();
+
+        if (panel != null)
+        {
+            shopPanelStyle = new GUIStyle();
+            shopPanelStyle.normal.background = panel;
+            shopPanelStyle.border = new RectOffset(28, 28, 28, 28);
+        }
+
+        shopTitleStyle = new GUIStyle(textStyle) { fontSize = 30, alignment = TextAnchor.MiddleCenter };
+        shopTitleStyle.normal.textColor = new Color(0.42f, 0.26f, 0.12f);
+        if (font != null) shopTitleStyle.font = font;
+
+        shopTextStyle = new GUIStyle(textStyle) { fontSize = 16 };
+        shopTextStyle.normal.textColor = new Color(0.35f, 0.23f, 0.12f);
+        if (font != null) shopTextStyle.font = font;
+
+        if (btn != null)
+        {
+            shopButtonStyle = new GUIStyle(GUI.skin.button)
+            {
+                fontSize = 17,
+                fontStyle = FontStyle.Bold,
+                alignment = TextAnchor.MiddleCenter,
+                border = new RectOffset(20, 20, 20, 20),
+                padding = new RectOffset(14, 14, 8, 8)
+            };
+            shopButtonStyle.normal.background = btn;
+            shopButtonStyle.hover.background = btnHover;
+            shopButtonStyle.active.background = btnDown;
+            shopButtonStyle.normal.textColor = new Color(0.32f, 0.19f, 0.08f);
+            shopButtonStyle.hover.textColor = new Color(0.26f, 0.14f, 0.05f);
+            shopButtonStyle.active.textColor = new Color(0.22f, 0.11f, 0.04f);
+            if (font != null) shopButtonStyle.font = font;
+        }
+        else
+        {
+            shopButtonStyle = buttonStyle;
+        }
+    }
+
     void DrawShop()
     {
         ShopSystem shop = ShopSystem.I;
         if (shop == null) return;
 
-        Fill(new Rect(0f, 0f, Screen.width, Screen.height), new Color(0f, 0f, 0f, 0.62f));
+        EnsureShopStyles();
 
-        const float w = 660f;
-        const float h = 452f;
+        Fill(new Rect(0f, 0f, Screen.width, Screen.height), new Color(0f, 0.04f, 0.10f, 0.55f));
+
+        const float w = 690f;
+        const float h = 510f;
         Rect box = new Rect(Screen.width * 0.5f - w * 0.5f, Screen.height * 0.5f - h * 0.5f, w, h);
 
-        Fill(box, new Color(0.07f, 0.08f, 0.12f, 0.98f));
-        Fill(new Rect(box.x, box.y, box.width, 3f), new Color(0.45f, 0.85f, 1f, 0.95f));
+        if (shopPanelStyle != null)
+        {
+            GUI.Label(box, GUIContent.none, shopPanelStyle);
+        }
+        else
+        {
+            Fill(box, new Color(0.07f, 0.08f, 0.12f, 0.98f));
+            Fill(new Rect(box.x, box.y, box.width, 3f), new Color(0.45f, 0.85f, 1f, 0.95f));
+        }
 
-        GUI.Label(new Rect(box.x, box.y + 14f, w, 34f),
-                  "第 " + shop.ClearedWave + " 波结束 · 商店", bigStyle);
+        GUI.Label(new Rect(box.x, box.y + 24f, w, 44f),
+                  "第 " + shop.ClearedWave + " 波结束 · 商店", shopTitleStyle);
 
         if (ManaSystem.I != null)
-            GUI.Label(new Rect(box.x + 20f, box.y + 58f, w - 40f, 24f),
-                      "鬼币   " + Mathf.FloorToInt(ManaSystem.I.Ghost), textStyle);
+            GUI.Label(new Rect(box.x + 46f, box.y + 78f, w - 92f, 26f),
+                      "鬼币  " + Mathf.FloorToInt(ManaSystem.I.Ghost) + "        巢穴 Lv." +
+                      (Nest.I != null ? Nest.I.Level : 1), shopTextStyle);
 
-        float x = box.x + 20f;
-        float y = box.y + 96f;
-        float bw = w - 40f;
-        float bh = 44f;
+        float x = box.x + 40f;
+        float y = box.y + 118f;
+        float bw = w - 80f;
+        float bh = 46f;
 
         if (Nest.I != null)
         {
             bool can = shop.CanUpgradeNest;
             string txt = can
-                ? "升级巢穴  Lv." + Nest.I.level + " → " + (Nest.I.level + 1) + "      " + shop.NestUpgradeCost + " 鬼币"
+                ? "升级巢穴  Lv." + Nest.I.level + " → " + (Nest.I.level + 1) + "       " + shop.NestUpgradeCost + " 鬼币"
                 : "巢穴已满级  Lv." + Nest.I.level;
 
-            if (GUI.Button(new Rect(x, y, bw, bh), txt, buttonStyle) && can) shop.BuyNestUpgrade();
-            y += bh + 9f;
+            if (GUI.Button(new Rect(x, y, bw, bh), txt, shopButtonStyle) && can) shop.BuyNestUpgrade();
+            y += bh + 10f;
         }
 
         if (GUI.Button(new Rect(x, y, bw, bh),
-                       "随机高阶怪兽（等级 = 巢穴等级）      " + shop.highMonsterCost + " 鬼币", buttonStyle))
+                       "随机高阶怪兽（等级 = 巢穴等级）       " + shop.highMonsterCost + " 鬼币", shopButtonStyle))
             shop.BuyHighMonster();
-        y += bh + 9f;
+        y += bh + 10f;
 
         if (GUI.Button(new Rect(x, y, bw, bh),
                        (shop.RageArmed ? "狂暴（下一波已生效）"
-                                       : "狂暴：下一波伤害 +50%      " + shop.rageCost + " 鬼币"), buttonStyle))
+                                       : "狂暴：下一波伤害 +50%       " + shop.rageCost + " 鬼币"), shopButtonStyle))
             shop.BuyRage();
-        y += bh + 9f;
+        y += bh + 10f;
 
         if (GUI.Button(new Rect(x, y, bw, bh),
-                       "治疗：全体怪兽回满血      " + shop.healCost + " 鬼币", buttonStyle))
+                       "治疗：全体怪兽回满血       " + shop.healCost + " 鬼币", shopButtonStyle))
             shop.BuyHeal();
         y += bh + 12f;
 
         if (shop.HasMessage)
-            GUI.Label(new Rect(x, y, bw, 22f), shop.Message, smallStyle);
+            GUI.Label(new Rect(x, y, bw, 22f), shop.Message, shopTextStyle);
         y += 28f;
 
-        if (GUI.Button(new Rect(x, y, bw, 48f), "开始下一波", buttonStyle))
+        if (GUI.Button(new Rect(x, y, bw, 50f), "开始下一波", shopButtonStyle))
             shop.Close();
     }
 
