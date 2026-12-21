@@ -126,6 +126,9 @@ public static class VisualBootstrap
             Renderer rr = seg.GetComponent<Renderer>();
             if (rr != null) rr.sharedMaterial = mat;
         }
+
+        // 建好就立刻刷贴图 / 加宽 / 加路缘，不依赖后续按名字查找
+        ProcessRoad(roadGo);
     }
 
     // ------------------------------------------------------------ 阴影
@@ -289,7 +292,6 @@ public static class VisualBootstrap
     static void SetupRoad()
     {
         ProcessRoad(GameObject.Find("Road"));
-        ProcessRoad(GameObject.Find("Road2"));
     }
 
     static void ProcessRoad(GameObject road)
