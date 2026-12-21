@@ -8,8 +8,8 @@ public class MonsterZone : MonoBehaviour
 {
     public static MonsterZone I;
 
-    [Tooltip("区域中心（世界坐标 XZ）")] public Vector2 center = new Vector2(13.5f, 6.5f);
-    [Tooltip("区域大小（宽、深）")] public Vector2 size = new Vector2(8f, 5f);
+    [Tooltip("区域中心（世界坐标 XZ）")] public Vector2 center = new Vector2(19f, 4f);
+    [Tooltip("区域大小（宽、深）")] public Vector2 size = new Vector2(8f, 20f);
 
     void Awake()
     {
