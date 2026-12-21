@@ -204,19 +204,21 @@ public class PlacementSystem : MonoBehaviour
         if (grid == null || !grid.Ready) { Say("网格还没准备好（缺 PathRoute）"); return; }
 
         MonsterZone zone = MonsterZone.I;
-        Vector2 zc = zone != null ? zone.center : new Vector2(19f, 6f);
-        Vector2 zs = zone != null ? zone.size : new Vector2(3f, 6f);
+        Vector2 zc = zone != null ? zone.center : new Vector2(21.8f, 1.5f);
+        Vector2 zs = zone != null ? zone.size : new Vector2(13f, 26f);
+        int cols = zone != null ? Mathf.Max(1, zone.cols) : 5;
+        int rows = zone != null ? Mathf.Max(1, zone.rows) : 10;
 
-        int cols = Mathf.Max(1, Mathf.FloorToInt(zs.x / grid.cellSize));
-        int rows = Mathf.Max(1, Mathf.FloorToInt(zs.y / grid.cellSize));
+        float stepX = zs.x / cols;
+        float stepZ = zs.y / rows;
 
         // 从上到下、从左到右
         for (int r = rows - 1; r >= 0; r--)
         {
             for (int c = 0; c < cols; c++)
             {
-                Vector3 p = new Vector3(zc.x - zs.x * 0.5f + grid.cellSize * (c + 0.5f), 0f,
-                                        zc.y - zs.y * 0.5f + grid.cellSize * (r + 0.5f));
+                Vector3 p = new Vector3(zc.x - zs.x * 0.5f + stepX * (c + 0.5f), 0f,
+                                        zc.y - zs.y * 0.5f + stepZ * (r + 0.5f));
 
                 if (!grid.WorldToCell(p, out int cx, out int cz)) continue;
                 if (!MonsterGrid.IsFree(cx, cz)) continue;
