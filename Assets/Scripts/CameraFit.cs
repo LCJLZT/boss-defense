@@ -15,6 +15,7 @@ public class CameraFit : MonoBehaviour
     [Tooltip("俯角，52 左右是常见的斜俯视")] public float pitch = 52f;
     [Tooltip("水平旋转")] public float yaw = 0f;
     [Tooltip("画面留白系数，1.14 表示多留 14% 边距")] public float padding = 1.14f;
+    [Tooltip("底部留给 HUD 的比例（0.16 ≈ 屏幕高度的 16%）")] public float bottomHudFraction = 0.16f;
     public bool allowZoom = true;
 
     float baseSize;
@@ -58,7 +59,12 @@ public class CameraFit : MonoBehaviour
             cam.orthographicSize = need * padding;
         }
 
+        // 给底部 HUD 让出空间：视野放大 1/(1-f)，再把镜头下移，让地图整体上移
+        float f = Mathf.Clamp(bottomHudFraction, 0f, 0.4f);
+        cam.orthographicSize /= Mathf.Max(0.05f, 1f - f);
+
         baseSize = cam.orthographicSize;
+        if (f > 0f) transform.position -= transform.up * (cam.orthographicSize * f);
     }
 
     void Update()
