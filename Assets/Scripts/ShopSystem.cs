@@ -125,7 +125,7 @@ public class ShopSystem : MonoBehaviour
         GridMap grid = GridMap.I;
         if (grid == null || !grid.Ready) return false;
 
-        Vector2 zc = MonsterZone.I != null ? MonsterZone.I.center : new Vector2(19f, 6f);
+        Vector2 zc = MonsterZone.I != null ? MonsterZone.I.center : new Vector2(19f, 3.5f);
         Vector2 zs = MonsterZone.I != null ? MonsterZone.I.size : new Vector2(3f, 6f);
 
         int cols = Mathf.Max(1, Mathf.FloorToInt(zs.x / grid.cellSize));
