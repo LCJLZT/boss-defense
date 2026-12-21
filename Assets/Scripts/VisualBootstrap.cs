@@ -421,25 +421,30 @@ public static class VisualBootstrap
 
     static void SetupCastle()
     {
-        PathRoute route = FindOne<PathRoute>();
-        if (route == null || route.Count == 0) return;
+        PathRoute[] routes = Object.FindObjectsOfType<PathRoute>();
 
-        Vector3 p0 = route.GetPoint(0);
-        Vector3 dir = Vector3.forward;
-
-        if (route.Count > 1)
+        for (int r = 0; r < routes.Length; r++)
         {
-            dir = route.GetPoint(1) - p0;
-            dir.y = 0f;
-            if (dir.sqrMagnitude < 0.01f) dir = Vector3.forward;
-            dir.Normalize();
+            PathRoute route = routes[r];
+            if (route == null || route.Count == 0) continue;
+
+            Vector3 p0 = route.GetPoint(0);
+            Vector3 dir = Vector3.forward;
+
+            if (route.Count > 1)
+            {
+                dir = route.GetPoint(1) - p0;
+                dir.y = 0f;
+                if (dir.sqrMagnitude < 0.01f) dir = Vector3.forward;
+                dir.Normalize();
+            }
+
+            GameObject castle = new GameObject("HeroCastle_" + r);
+            castle.transform.position = p0 - dir * 2.4f;
+
+            if (!SpriteArt.TryAttach(castle.transform, "castle", 2.0f, 4.4f))
+                Object.Destroy(castle);
         }
-
-        GameObject castle = new GameObject("HeroCastle");
-        castle.transform.position = p0 - dir * 2.4f;
-
-        if (!SpriteArt.TryAttach(castle.transform, "castle", 2.0f, 4.4f))
-            Object.Destroy(castle);
     }
 
     // ------------------------------------------------------------ 开始画面

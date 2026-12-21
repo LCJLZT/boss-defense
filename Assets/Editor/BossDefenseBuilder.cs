@@ -31,6 +31,15 @@ public static class BossDefenseBuilder
         new Vector3( 14f, 0f,  10f),
     };
 
+    // 第二条路线：从左上方出发，在 (0,10) 并入主路线，同样通到巢穴
+    static readonly Vector3[] RoutePoints2 =
+    {
+        new Vector3(-18f, 0f, 14f),
+        new Vector3(  0f, 0f, 14f),
+        new Vector3(  0f, 0f, 10f),
+        new Vector3( 14f, 0f, 10f),
+    };
+
     // ---------------------------------------------------------------- 菜单
 
     [MenuItem("Tools/反向塔防/① 一键搭建场景（推荐）", false, 1)]
@@ -83,7 +92,22 @@ public static class BossDefenseBuilder
         }
         route.points = points;
 
-        BuildRoad(roadMat);
+        // ---------------- 第二条路线
+        GameObject path2Go = new GameObject("Path2");
+        PathRoute route2 = path2Go.AddComponent<PathRoute>();
+
+        var points2 = new List<Transform>();
+        for (int i = 0; i < RoutePoints2.Length; i++)
+        {
+            var p = new GameObject("Q" + i);
+            p.transform.SetParent(path2Go.transform, false);
+            p.transform.position = RoutePoints2[i];
+            points2.Add(p.transform);
+        }
+        route2.points = points2;
+
+        BuildRoad(roadMat, RoutePoints, "Road");
+        BuildRoad(roadMat, RoutePoints2, "Road2");
 
         // ---------------- 生成区（巢穴旁边）
         BuildSpawnZone();
@@ -109,6 +133,7 @@ public static class BossDefenseBuilder
         var waves = game.AddComponent<WaveManager>();
         waves.enemyPrefab = heroPrefab;
         waves.route = route;
+        waves.route2 = route2;
         waves.nest = nest;
 
         var place = game.AddComponent<PlacementSystem>();
@@ -342,15 +367,15 @@ public static class BossDefenseBuilder
         lightGo.transform.rotation = Quaternion.Euler(48f, -26f, 0f);
     }
 
-    static void BuildRoad(Material mat)
+    static void BuildRoad(Material mat, Vector3[] pts, string roadName)
     {
         // 路面只是视觉参考，不带碰撞体，也不挂在 Path 下面（否则会被当成路线点）
-        GameObject road = new GameObject("Road");
+        GameObject road = new GameObject(roadName);
 
-        for (int i = 0; i < RoutePoints.Length - 1; i++)
+        for (int i = 0; i < pts.Length - 1; i++)
         {
-            Vector3 a = RoutePoints[i];
-            Vector3 b = RoutePoints[i + 1];
+            Vector3 a = pts[i];
+            Vector3 b = pts[i + 1];
             Vector3 mid = (a + b) * 0.5f + Vector3.up * 0.015f;
             float len = Vector3.Distance(a, b);
 

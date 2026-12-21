@@ -30,6 +30,7 @@ public class GridMap : MonoBehaviour
     bool[,] reserved;
     float[,] routeDistance;
     PathRoute route;
+    PathRoute route2;
 
     public static GridMap Ensure(PathRoute pathRoute)
     {
@@ -77,6 +78,26 @@ public class GridMap : MonoBehaviour
         Width = Mathf.Max(3, Mathf.CeilToInt((max.x - min.x + margin * 2f) / cellSize));
         Height = Mathf.Max(3, Mathf.CeilToInt((max.z - min.z + margin * 2f) / cellSize));
 
+        // 自动找第二条路线（没有也不影响）
+        if (route2 == null)
+        {
+            PathRoute[] allRoutes = Object.FindObjectsOfType<PathRoute>();
+            for (int i = 0; i < allRoutes.Length; i++)
+            {
+                if (allRoutes[i] != route) { route2 = allRoutes[i]; break; }
+            }
+        }
+
+        if (route2 != null)
+        {
+            for (int i = 0; i < route2.Count; i++)
+            {
+                Vector3 p = route2.GetPoint(i);
+                min = Vector3.Min(min, p);
+                max = Vector3.Max(max, p);
+            }
+        }
+
         blocked = new bool[Width, Height];
         reserved = new bool[Width, Height];
         routeDistance = new float[Width, Height];
@@ -95,6 +116,11 @@ public class GridMap : MonoBehaviour
 
         MarkReserved(route.GetPoint(0));
         MarkReserved(route.GetPoint(route.Count - 1));
+        if (route2 != null && route2.Count > 0)
+        {
+            MarkReserved(route2.GetPoint(0));
+            MarkReserved(route2.GetPoint(route2.Count - 1));
+        }
 
         Ready = true;
         LayoutVersion++;
@@ -110,17 +136,22 @@ public class GridMap : MonoBehaviour
 
     float DistanceToRoute(Vector3 p)
     {
-        float best = float.MaxValue;
+        float best = DistanceToPath(route, p);
+        if (route2 != null) best = Mathf.Min(best, DistanceToPath(route2, p));
+        return best == float.MaxValue ? 999f : best;
+    }
 
-        for (int i = 0; i < route.Count - 1; i++)
+    float DistanceToPath(PathRoute r, Vector3 p)
+    {
+        if (r == null || r.Count < 2) return float.MaxValue;
+
+        float best = float.MaxValue;
+        for (int i = 0; i < r.Count - 1; i++)
         {
-            Vector3 a = route.GetPoint(i);
-            Vector3 b = route.GetPoint(i + 1);
-            float d = DistancePointSegmentXZ(p, a, b);
+            float d = DistancePointSegmentXZ(p, r.GetPoint(i), r.GetPoint(i + 1));
             if (d < best) best = d;
         }
-
-        return best == float.MaxValue ? 999f : best;
+        return best;
     }
 
     static float DistancePointSegmentXZ(Vector3 p, Vector3 a, Vector3 b)
@@ -187,15 +218,23 @@ public class GridMap : MonoBehaviour
     /// <summary>求世界坐标到整条路线的最近点（只算 XZ 平面）。</summary>
     public Vector3 ClosestPointOnRoute(Vector3 worldPos)
     {
-        if (route == null || route.Count < 2) return worldPos;
-
         Vector3 best = worldPos;
         float bestSqr = float.MaxValue;
 
-        for (int i = 0; i < route.Count - 1; i++)
+        best = ClosestPointOnPath(route, worldPos, best, ref bestSqr);
+        if (route2 != null) best = ClosestPointOnPath(route2, worldPos, best, ref bestSqr);
+
+        return best;
+    }
+
+    Vector3 ClosestPointOnPath(PathRoute r, Vector3 worldPos, Vector3 best, ref float bestSqr)
+    {
+        if (r == null || r.Count < 2) return best;
+
+        for (int i = 0; i < r.Count - 1; i++)
         {
-            Vector3 a = route.GetPoint(i);
-            Vector3 b = route.GetPoint(i + 1);
+            Vector3 a = r.GetPoint(i);
+            Vector3 b = r.GetPoint(i + 1);
 
             Vector3 ab = b - a;
             ab.y = 0f;

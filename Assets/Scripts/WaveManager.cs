@@ -82,6 +82,7 @@ public class WaveManager : MonoBehaviour
     [Header("引用（留空会自动在场景里找）")]
     public GameObject enemyPrefab;
     public PathRoute route;
+    [Tooltip("第二条路线（可选，分组交替从这里出怪）")] public PathRoute route2;
     public Nest nest;
 
     [Header("难度总开关")]
@@ -140,6 +141,15 @@ public class WaveManager : MonoBehaviour
             route = Object.FindObjectOfType<PathRoute>();
 #endif
             if (route != null) Debug.Log("[WaveManager] 自动找到 PathRoute：" + route.name);
+        }
+
+        if (route2 == null)
+        {
+            PathRoute[] allRoutes = Object.FindObjectsOfType<PathRoute>();
+            for (int i = 0; i < allRoutes.Length; i++)
+            {
+                if (allRoutes[i] != route) { route2 = allRoutes[i]; break; }
+            }
         }
 
         if (nest == null)
@@ -211,7 +221,7 @@ public class WaveManager : MonoBehaviour
                     {
                         if (!GameManager.Ok) yield break;
 
-                        SpawnOne(cfg, grp, w);
+                        SpawnOne(cfg, grp, w, g);
 
                         if (grp.interval > 0f) yield return new WaitForSeconds(grp.interval);
                         else yield return null;
@@ -257,9 +267,10 @@ public class WaveManager : MonoBehaviour
         if (GameManager.I != null) GameManager.I.Win();
     }
 
-    void SpawnOne(Wave cfg, Group grp, int waveIndex)
+    void SpawnOne(Wave cfg, Group grp, int waveIndex, int groupIndex)
     {
-        Vector3 pos = route.GetPoint(0);
+        PathRoute useRoute = (route2 != null && groupIndex % 2 == 1) ? route2 : route;
+        Vector3 pos = useRoute.GetPoint(0);
         GameObject go = Instantiate(enemyPrefab, pos, Quaternion.identity);
 
         HeroEnemy enemy = go.GetComponentInChildren<HeroEnemy>();
@@ -270,7 +281,7 @@ public class WaveManager : MonoBehaviour
             return;
         }
 
-        enemy.Init(route, nest,
+        enemy.Init(useRoute, nest,
             cfg.hp * waveHpMultiplier * (1f + hpScalePerWave * waveIndex),
             cfg.speed * (1f + speedScalePerWave * waveIndex),
             damagePerLeak,

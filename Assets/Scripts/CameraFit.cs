@@ -86,18 +86,26 @@ public class CameraFit : MonoBehaviour
         center = Vector3.zero;
         extent = 0f;
 
-        if (route != null && route.Count > 0)
+        // 所有路线（含第二条）一起算取景范围
+        bool has = false;
+        Vector3 min = Vector3.zero, max = Vector3.zero;
+
+        PathRoute[] all = FindObjectsOfType<PathRoute>();
+        for (int r = 0; r < all.Length; r++)
         {
-            Vector3 min = route.GetPoint(0);
-            Vector3 max = min;
+            PathRoute rt = all[r];
+            if (rt == null || rt.Count == 0) continue;
 
-            for (int i = 1; i < route.Count; i++)
+            for (int i = 0; i < rt.Count; i++)
             {
-                Vector3 p = route.GetPoint(i);
-                min = Vector3.Min(min, p);
-                max = Vector3.Max(max, p);
+                Vector3 p = rt.GetPoint(i);
+                if (!has) { min = max = p; has = true; }
+                else { min = Vector3.Min(min, p); max = Vector3.Max(max, p); }
             }
+        }
 
+        if (has)
+        {
             center = (min + max) * 0.5f;
             Vector3 size = max - min;
             extent = Mathf.Max(size.x, size.z) * 0.5f;
