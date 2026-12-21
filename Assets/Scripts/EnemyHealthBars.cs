@@ -15,6 +15,17 @@ public class EnemyHealthBars : MonoBehaviour
     static readonly Color EnemyLow = new Color(1f, 0.25f, 0.2f);
     static readonly Color MinionFill = new Color(0.35f, 0.7f, 1f);
 
+    static readonly Color[] LevelColors =
+    {
+        Color.white,
+        new Color(0.75f, 1f, 0.8f),
+        new Color(0.6f, 0.95f, 1f),
+        new Color(0.85f, 0.75f, 1f),
+        new Color(1f, 0.9f, 0.45f),
+    };
+
+    GUIStyle levelStyle;
+
     void OnGUI()
     {
         Camera cam = Camera.main;
@@ -45,6 +56,44 @@ public class EnemyHealthBars : MonoBehaviour
 
             DrawBar(cam, m.transform.position, m.Hp01, MinionFill, width * 0.8f, height * 0.85f);
         }
+
+        // 小怪等级：常显在头顶
+        for (int i = 0; i < minions.Count; i++)
+        {
+            Minion m = minions[i];
+            if (m == null || m.IsDead) continue;
+            DrawLevelLabel(cam, m.transform.position, "Lv." + m.level, m.level);
+        }
+    }
+
+    void DrawLevelLabel(Camera cam, Vector3 worldPos, string text, int level)
+    {
+        if (levelStyle == null)
+        {
+            levelStyle = new GUIStyle(GUI.skin.label)
+            {
+                fontSize = 13,
+                fontStyle = FontStyle.Bold,
+                alignment = TextAnchor.MiddleCenter,
+                clipping = TextClipping.Overflow
+            };
+            Font font = VisualUtil.UIFont();
+            if (font != null) levelStyle.font = font;
+        }
+
+        Vector3 sp = cam.WorldToScreenPoint(worldPos + Vector3.up * (worldOffsetY + 0.55f));
+        if (sp.z <= 0f) return;
+
+        float y = Screen.height - sp.y;
+        var rect = new Rect(sp.x - 50f, y - 11f, 100f, 22f);
+
+        Color col = LevelColors[Mathf.Clamp(level - 1, 0, LevelColors.Length - 1)];
+
+        levelStyle.normal.textColor = new Color(0f, 0f, 0f, 0.85f);
+        GUI.Label(new Rect(rect.x + 1f, rect.y + 1f, rect.width, rect.height), text, levelStyle);
+
+        levelStyle.normal.textColor = col;
+        GUI.Label(rect, text, levelStyle);
     }
 
     void DrawBar(Camera cam, Vector3 worldPos, float fill01, Color fill, float w, float h)
