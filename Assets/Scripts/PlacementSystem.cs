@@ -6,6 +6,8 @@ using UnityEngine;
 /// </summary>
 public class PlacementSystem : MonoBehaviour
 {
+    public static PlacementSystem I;
+
     [Header("预制体")]
     public GameObject minionPrefab;
     public GameObject trapPrefab;
@@ -43,6 +45,16 @@ public class PlacementSystem : MonoBehaviour
     LineRenderer ring;
     float minionRange = 4f;
     static Material wallMaterial;
+
+    void Awake()
+    {
+        I = this;
+    }
+
+    void OnDestroy()
+    {
+        if (I == this) I = null;
+    }
 
     void Start()
     {
@@ -109,17 +121,20 @@ public class PlacementSystem : MonoBehaviour
 
     void TryPlace(Vector3 point)
     {
+        if (Selected == 0)
+        {
+            TryPlaceMonster();
+            return;
+        }
+
         if (Selected == 2)
         {
             TryPlaceWall(point);
             return;
         }
 
-        bool isMinion = Selected == 0;
-        GameObject prefab = isMinion ? minionPrefab : trapPrefab;
-        float cost = isMinion ? minionCost : trapCost;
-
-        if (prefab == null)
+        // 陷阱
+        if (trapPrefab == null)
         {
             Say("没有配置预制体，请跑一次 工具 → 反向塔防 → 一键搭建场景");
             return;
@@ -131,18 +146,89 @@ public class PlacementSystem : MonoBehaviour
             return;
         }
 
-        if (!ManaSystem.I.TrySpend(cost))
+        if (!ManaSystem.I.TrySpend(trapCost))
         {
-            Say("魔力不足，需要 " + cost.ToString("F0"));
+            Say("魔力不足，需要 " + trapCost.ToString("F0"));
             return;
         }
 
         Vector3 pos = Snap(point);
-        pos.y = isMinion ? minionGroundOffset : trapGroundOffset;
-        Instantiate(prefab, pos, Quaternion.identity);
+        pos.y = trapGroundOffset;
+        Instantiate(trapPrefab, pos, Quaternion.identity);
 
         Fx.Play(SfxId.Place);
-        Say(isMinion ? "召唤小怪  -" + cost.ToString("F0") : "放下陷阱  -" + cost.ToString("F0"));
+        Say("放下陷阱  -" + trapCost.ToString("F0"));
+    }
+
+    /// <summary>怪兽只能放在怪物生成台上，一个台子一只，兵种随机。</summary>
+    void TryPlaceMonster()
+    {
+        if (minionPrefab == null)
+        {
+            Say("没有配置怪兽预制体");
+            return;
+        }
+
+        if (ManaSystem.I == null)
+        {
+            Say("场景里缺少 ManaSystem");
+            return;
+        }
+
+        SpawnPad pad = FindPad();
+        if (pad == null)
+        {
+            Say("怪兽只能放在怪物生成台上");
+            return;
+        }
+
+        if (!pad.IsFree)
+        {
+            Say("这个台子已经有怪兽了");
+            return;
+        }
+
+        if (!ManaSystem.I.TrySpend(minionCost))
+        {
+            Say("魔力不足，需要 " + minionCost.ToString("F0"));
+            return;
+        }
+
+        MonsterKind kind = (MonsterKind)Random.Range(0, 5);
+        int lvl = Nest.I != null ? Nest.I.Level : 1;
+
+        GameObject go = Instantiate(minionPrefab, pad.MountPoint, Quaternion.identity);
+        go.SetActive(false);
+
+        Minion m = go.GetComponentInChildren<Minion>();
+        if (m == null)
+        {
+            Destroy(go);
+            return;
+        }
+
+        m.Init(kind, lvl);
+        m.pad = pad;
+        pad.occupant = m;
+
+        go.SetActive(true);
+
+        Fx.Play(SfxId.Place);
+        Say("召唤 " + Balance.MonsterName(kind) + " Lv." + lvl + "  -" + minionCost.ToString("F0"));
+    }
+
+    SpawnPad FindPad()
+    {
+        Camera cam = Camera.main;
+        if (cam == null || !InputCompat.MouseInsideScreen) return null;
+
+        Vector2 mouse = InputCompat.MousePosition;
+        Ray ray = cam.ScreenPointToRay(new Vector3(mouse.x, mouse.y, 0f));
+
+        if (!Physics.Raycast(ray, out RaycastHit hit, maxRayDistance, ~0, QueryTriggerInteraction.Ignore))
+            return null;
+
+        return hit.collider.GetComponentInParent<SpawnPad>();
     }
 
     // ------------------------------------------------------------ 墙

@@ -3,29 +3,80 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// 波次管理：按 Waves 表刷怪，一波清空后进入下一波，全部守住即胜利。
+/// 波次管理：10 波，每波由若干兵种小组组成，清空后打开商店，最后第 10 波是 Boss。
 /// </summary>
 public class WaveManager : MonoBehaviour
 {
     public static WaveManager I;
 
     [System.Serializable]
-    public class Wave
+    public class Group
     {
-        [Tooltip("这一波的数量")] public int count = 6;
-        [Tooltip("基础血量（会再乘上每波加成）")] public float hp = 20f;
-        [Tooltip("移动速度（米/秒）")] public float speed = 2f;
-        [Tooltip("出怪间隔（秒），越小压力越大")] public float spawnInterval = 1.2f;
+        [Tooltip("兵种")] public HeroKind kind = HeroKind.Swordsman;
+        [Tooltip("这一组来几只")] public int count = 5;
+        [Tooltip("组内出怪间隔（秒）")] public float interval = 1.1f;
     }
 
-    [Header("波次配置")]
+    [System.Serializable]
+    public class Wave
+    {
+        [Tooltip("这一波的基础血量（再乘每波加成与兵种倍率）")] public float hp = 20f;
+        [Tooltip("移动速度（米/秒）")] public float speed = 2f;
+        public List<Group> groups = new List<Group>();
+
+        public int TotalCount
+        {
+            get
+            {
+                int n = 0;
+                if (groups != null)
+                    for (int i = 0; i < groups.Count; i++) n += groups[i].count;
+                return n;
+            }
+        }
+    }
+
+    [Header("波次配置（10 波）")]
     public List<Wave> waves = new List<Wave>
     {
-        new Wave { count = 6,  hp = 20f, speed = 2.0f, spawnInterval = 1.2f },
-        new Wave { count = 8,  hp = 30f, speed = 2.1f, spawnInterval = 1.1f },
-        new Wave { count = 10, hp = 45f, speed = 2.2f, spawnInterval = 1.0f },
-        new Wave { count = 12, hp = 65f, speed = 2.3f, spawnInterval = 0.9f },
-        new Wave { count = 15, hp = 90f, speed = 2.5f, spawnInterval = 0.8f },
+        new Wave { hp = 20f, speed = 2.00f, groups = new List<Group> {
+            new Group { kind = HeroKind.Swordsman, count = 6, interval = 1.15f } } },
+        new Wave { hp = 24f, speed = 2.05f, groups = new List<Group> {
+            new Group { kind = HeroKind.Swordsman, count = 4, interval = 1.10f },
+            new Group { kind = HeroKind.Archer,    count = 3, interval = 1.10f } } },
+        new Wave { hp = 30f, speed = 2.10f, groups = new List<Group> {
+            new Group { kind = HeroKind.Shield, count = 3, interval = 1.20f },
+            new Group { kind = HeroKind.Archer, count = 4, interval = 1.05f } } },
+        new Wave { hp = 36f, speed = 2.15f, groups = new List<Group> {
+            new Group { kind = HeroKind.Shield,    count = 3, interval = 1.10f },
+            new Group { kind = HeroKind.Swordsman, count = 4, interval = 1.00f },
+            new Group { kind = HeroKind.Mage,      count = 2, interval = 1.20f } } },
+        new Wave { hp = 44f, speed = 2.20f, groups = new List<Group> {
+            new Group { kind = HeroKind.Shield, count = 4, interval = 1.10f },
+            new Group { kind = HeroKind.Archer, count = 4, interval = 1.00f },
+            new Group { kind = HeroKind.Mage,   count = 2, interval = 1.20f } } },
+        new Wave { hp = 52f, speed = 2.25f, groups = new List<Group> {
+            new Group { kind = HeroKind.Swordsman, count = 6, interval = 0.95f },
+            new Group { kind = HeroKind.Archer,    count = 3, interval = 1.00f },
+            new Group { kind = HeroKind.Mage,      count = 2, interval = 1.20f } } },
+        new Wave { hp = 62f, speed = 2.30f, groups = new List<Group> {
+            new Group { kind = HeroKind.Shield, count = 5, interval = 1.05f },
+            new Group { kind = HeroKind.Archer, count = 4, interval = 0.95f },
+            new Group { kind = HeroKind.Mage,   count = 3, interval = 1.15f } } },
+        new Wave { hp = 72f, speed = 2.35f, groups = new List<Group> {
+            new Group { kind = HeroKind.Swordsman, count = 6, interval = 0.90f },
+            new Group { kind = HeroKind.Shield,    count = 3, interval = 1.10f },
+            new Group { kind = HeroKind.Mage,      count = 3, interval = 1.10f } } },
+        new Wave { hp = 84f, speed = 2.40f, groups = new List<Group> {
+            new Group { kind = HeroKind.Shield, count = 5, interval = 1.00f },
+            new Group { kind = HeroKind.Archer, count = 4, interval = 0.90f },
+            new Group { kind = HeroKind.Mage,   count = 4, interval = 1.05f } } },
+        new Wave { hp = 96f, speed = 2.45f, groups = new List<Group> {
+            new Group { kind = HeroKind.Shield,    count = 4, interval = 1.00f },
+            new Group { kind = HeroKind.Archer,    count = 3, interval = 1.00f },
+            new Group { kind = HeroKind.Mage,      count = 3, interval = 1.10f },
+            new Group { kind = HeroKind.Swordsman, count = 4, interval = 0.90f },
+            new Group { kind = HeroKind.Boss,      count = 1, interval = 2.50f } } },
     };
 
     [Header("引用（留空会自动在场景里找）")]
@@ -42,9 +93,11 @@ public class WaveManager : MonoBehaviour
     [Tooltip("每波速度 +2%")] public float speedScalePerWave = 0.02f;
     [Tooltip("每个敌人走到巢穴造成的伤害")] public float damagePerLeak = 10f;
     [Tooltip("击杀返还的魔力")] public float killReward = 5f;
+    [Tooltip("击杀掉落的鬼币")] public float ghostPerKill = 1f;
+    [Tooltip("Boss 掉落的鬼币")] public float ghostFromBoss = 10f;
 
     [Header("节奏")]
-    [Tooltip("两波之间的准备时间")] public float interWaveDelay = 6f;
+    [Tooltip("没有商店时的波间等待")] public float interWaveDelay = 6f;
     [Tooltip("开局到第一波的时间")] public float firstWaveDelay = 3f;
 
     public int currentWave { get; private set; } = -1;
@@ -140,20 +193,31 @@ public class WaveManager : MonoBehaviour
             currentWave = w;
             Wave cfg = waves[w];
 
-            Announcement = "第 " + (w + 1) + " 波  来袭";
+            bool last = w == waves.Count - 1;
+            Announcement = "第 " + (w + 1) + " 波" + (last ? "  Boss 来袭" : "  来袭");
             AnnouncementTime = Time.time;
             Fx.Play(SfxId.WaveStart);
 
             Spawning = true;
-            for (int i = 0; i < cfg.count; i++)
+
+            if (cfg.groups != null)
             {
-                if (!GameManager.Ok) yield break;
+                for (int g = 0; g < cfg.groups.Count; g++)
+                {
+                    Group grp = cfg.groups[g];
 
-                SpawnOne(cfg, w);
+                    for (int i = 0; i < grp.count; i++)
+                    {
+                        if (!GameManager.Ok) yield break;
 
-                if (cfg.spawnInterval > 0f) yield return new WaitForSeconds(cfg.spawnInterval);
-                else yield return null;
+                        SpawnOne(cfg, grp, w);
+
+                        if (grp.interval > 0f) yield return new WaitForSeconds(grp.interval);
+                        else yield return null;
+                    }
+                }
             }
+
             Spawning = false;
 
             // 等这一波敌人清空（被击杀 或 到达巢穴）
@@ -165,21 +229,34 @@ public class WaveManager : MonoBehaviour
 
             if (w < waves.Count - 1)
             {
-                NextWaveCountdown = interWaveDelay;
-                while (NextWaveCountdown > 0f)
+                if (ShopSystem.I != null)
                 {
-                    if (!GameManager.Ok) yield break;
-                    NextWaveCountdown -= Time.deltaTime;
-                    yield return null;
+                    // 打完了进商店，等玩家点「开始下一波」
+                    ShopSystem.I.Begin(w + 1);
+                    while (ShopSystem.I.IsOpen)
+                    {
+                        if (!GameManager.Ok) yield break;
+                        yield return null;
+                    }
                 }
-                NextWaveCountdown = 0f;
+                else
+                {
+                    NextWaveCountdown = interWaveDelay;
+                    while (NextWaveCountdown > 0f)
+                    {
+                        if (!GameManager.Ok) yield break;
+                        NextWaveCountdown -= Time.deltaTime;
+                        yield return null;
+                    }
+                    NextWaveCountdown = 0f;
+                }
             }
         }
 
         if (GameManager.I != null) GameManager.I.Win();
     }
 
-    void SpawnOne(Wave cfg, int waveIndex)
+    void SpawnOne(Wave cfg, Group grp, int waveIndex)
     {
         Vector3 pos = route.GetPoint(0);
         GameObject go = Instantiate(enemyPrefab, pos, Quaternion.identity);
@@ -195,7 +272,8 @@ public class WaveManager : MonoBehaviour
         enemy.Init(route, nest,
             cfg.hp * waveHpMultiplier * (1f + hpScalePerWave * waveIndex),
             cfg.speed * (1f + speedScalePerWave * waveIndex),
-            damagePerLeak);
+            damagePerLeak,
+            grp.kind);
 
         alive.Add(enemy);
     }
@@ -206,7 +284,12 @@ public class WaveManager : MonoBehaviour
 
         Killed++;
         Fx.Play(SfxId.Kill);
-        if (ManaSystem.I != null) ManaSystem.I.Add(killReward);
+
+        if (ManaSystem.I != null)
+        {
+            ManaSystem.I.Add(killReward);
+            ManaSystem.I.AddGhost(enemy.kind == HeroKind.Boss ? ghostFromBoss : ghostPerKill);
+        }
     }
 
     public void OnEnemyRemoved(HeroEnemy enemy)

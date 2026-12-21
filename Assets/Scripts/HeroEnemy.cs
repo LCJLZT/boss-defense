@@ -9,6 +9,9 @@ using UnityEngine;
 /// </summary>
 public class HeroEnemy : MonoBehaviour
 {
+    [Header("兵种")]
+    [Tooltip("兵种决定血量/攻击/速度，见 Balance.cs")] public HeroKind kind = HeroKind.Swordsman;
+
     [Header("数值")]
     [Tooltip("基础血量，运行时会被 WaveManager 覆盖")] public float maxHp = 20f;
     [Tooltip("移动速度（米/秒）")] public float speed = 2f;
@@ -50,6 +53,7 @@ public class HeroEnemy : MonoBehaviour
     MaterialPropertyBlock block;
     Color baseColor = Color.white;
     float flashTimer;
+    bool artAttached;
 
     Minion currentTarget;
     Wall targetWall;
@@ -81,15 +85,23 @@ public class HeroEnemy : MonoBehaviour
         beam = CreateBeam();
     }
 
-    public void Init(PathRoute r, Nest n, float hpValue, float speedValue, float damage)
+    public void Init(PathRoute r, Nest n, float hpValue, float speedValue, float damage,
+                     HeroKind heroKind = HeroKind.Swordsman)
     {
+        kind = heroKind;
         route = r;
         nest = n;
 
-        maxHp = Mathf.Max(1f, hpValue);
+        maxHp = Mathf.Max(1f, hpValue * Balance.HeroHpMul(kind));
         Hp = maxHp;
-        speed = Mathf.Max(0.1f, speedValue);
+        speed = Mathf.Max(0.1f, speedValue * Balance.HeroSpeedMul(kind));
         arriveDamage = damage;
+
+        attackDamage = Balance.HeroDamage(kind);
+        attackRange = Balance.HeroRange(kind);
+        attackInterval = Balance.HeroInterval(kind);
+
+        ApplyKindVisual();
 
         targetIndex = 1;
         slowMultiplier = 1f;
@@ -108,6 +120,29 @@ public class HeroEnemy : MonoBehaviour
 
         if (route != null && route.Count > 0)
             transform.position = route.GetPoint(0) + Vector3.up * groundOffset;
+    }
+
+    void ApplyKindVisual()
+    {
+        Color c = Balance.HeroColor(kind);
+        if (bodyRenderer != null)
+        {
+            VisualUtil.SetColor(bodyRenderer.material, c);
+            baseColor = c;
+        }
+
+        if (!artAttached)
+        {
+            string key = "hero_" + Balance.HeroKey(kind);
+            bool ok = SpriteArt.TryAttachModel(transform, key, 0f, 1f);
+            if (!ok) ok = SpriteArt.TryAttach(transform, key, 0.9f, 1.8f);
+
+            if (ok)
+            {
+                artAttached = true;
+                if (bodyRenderer != null) bodyRenderer.enabled = false;
+            }
+        }
     }
 
     void Update()

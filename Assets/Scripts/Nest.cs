@@ -11,6 +11,14 @@ public class Nest : MonoBehaviour
     [Header("血量")]
     [Tooltip("巢穴血量 ÷ 漏怪伤害 = 允许漏掉的敌人数量")] public float maxHp = 100f;
 
+    [Header("等级")]
+    [Tooltip("巢穴等级 = 新放出的怪兽等级")] public int level = 1;
+    public int maxLevel = 4;
+    [Tooltip("每升一级增加的血量")] public float hpPerLevel = 30f;
+
+    /// <summary>下一级要多少鬼币。</summary>
+    public int UpgradeCost => 40 + (level - 1) * 40;
+
     [Header("受击反馈")]
     [Tooltip("留空则用自己，填子物体会更自然（不缩放碰撞体）")] public Transform visual;
     public float flashTime = 0.18f;
@@ -51,6 +59,18 @@ public class Nest : MonoBehaviour
         {
             t.localScale = baseScale;
         }
+    }
+
+    public bool Upgrade()
+    {
+        if (level >= maxLevel) return false;
+
+        level++;
+        maxHp += hpPerLevel;
+        Hp = maxHp;
+        flash = flashTime;
+        Fx.Play(SfxId.NestHit);
+        return true;
     }
 
     public void TakeDamage(float damage)

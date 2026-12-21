@@ -85,6 +85,9 @@ public static class BossDefenseBuilder
 
         BuildRoad(roadMat);
 
+        // ---------------- 怪物生成台
+        BuildSpawnPads();
+
         // ---------------- 巢穴
         Vector3 nestPos = RoutePoints[RoutePoints.Length - 1] + Vector3.up * 1f;
         GameObject nestGo = CreatePrimitive("Nest", PrimitiveType.Cube, nestPos,
@@ -98,8 +101,10 @@ public static class BossDefenseBuilder
 
         var mana = game.AddComponent<ManaSystem>();
         mana.startMana = 100f;
-        mana.regenPerSecond = 2f;
+        mana.regenPerSecond = 1f;
         mana.maxMana = 400f;
+
+        game.AddComponent<ShopSystem>();
 
         var waves = game.AddComponent<WaveManager>();
         waves.enemyPrefab = heroPrefab;
@@ -225,6 +230,32 @@ public static class BossDefenseBuilder
 
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
         EditorSceneManager.OpenScene(ScenePath);
+    }
+
+    // ---------------------------------------------------------------- 怪物生成台
+
+    static readonly Vector3[] PadPositions =
+    {
+        new Vector3(-14f, 0f, -8f),
+        new Vector3(-6f, 0f, -4f),
+        new Vector3(-4f, 0f, 4f),
+        new Vector3(0f, 0f, 4f),
+        new Vector3(4f, 0f, 6f),
+        new Vector3(8f, 0f, 12f),
+    };
+
+    static void BuildSpawnPads()
+    {
+        Material padMat = MakeMaterial("Pad", new Color(0.28f, 0.34f, 0.30f));
+        var root = new GameObject("SpawnPads");
+
+        for (int i = 0; i < PadPositions.Length; i++)
+        {
+            GameObject pad = CreatePrimitive("Pad_" + i, PrimitiveType.Cube,
+                                             PadPositions[i] + Vector3.up * 0.06f,
+                                             new Vector3(1.3f, 0.12f, 1.3f), padMat, root.transform);
+            pad.AddComponent<SpawnPad>();
+        }
     }
 
     // ---------------------------------------------------------------- 预制体
