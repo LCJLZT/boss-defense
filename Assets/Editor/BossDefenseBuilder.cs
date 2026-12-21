@@ -66,7 +66,7 @@ public static class BossDefenseBuilder
 
         // ---------------- 地面
         GameObject ground = CreatePrimitive("Ground", PrimitiveType.Plane, Vector3.zero,
-                                           new Vector3(5f, 1f, 5f), groundMat, null);
+                                           new Vector3(8f, 1f, 8f), groundMat, null);
         if (groundLayer > 0) ground.layer = groundLayer;
 
         // ---------------- 路线

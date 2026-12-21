@@ -70,7 +70,7 @@ public static class VisualBootstrap
         Camera cam = Camera.main;
         if (cam == null) return;
 
-        cam.backgroundColor = new Color(0.07f, 0.08f, 0.11f);
+        cam.backgroundColor = new Color(0.37f, 0.56f, 0.32f);
         cam.clearFlags = CameraClearFlags.SolidColor;
 
         CameraFit fit = FindOne<CameraFit>();
@@ -87,6 +87,10 @@ public static class VisualBootstrap
     {
         GameObject ground = GameObject.Find("Ground");
         if (ground == null) return;
+
+        // 旧场景的地面只有 50×50，镜头放大后四边会露黑，这里直接扩到 80×80
+        if (ground.transform.lossyScale.x < 7f)
+            ground.transform.localScale = new Vector3(8f, 1f, 8f);
 
         Renderer renderer = ground.GetComponent<Renderer>();
         if (renderer == null) return;
