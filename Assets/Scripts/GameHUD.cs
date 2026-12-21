@@ -257,7 +257,7 @@ public class GameHUD : MonoBehaviour
         Color oldText = textStyle.normal.textColor;
 
         textStyle.normal.textColor = selected == 0 ? new Color(0.45f, 0.9f, 1f) : Color.white;
-        GUI.Label(new Rect(x + 20f, y + 12f, 190f, 22f), "[1] 怪兽   15", textStyle);
+        GUI.Label(new Rect(x + 20f, y + 12f, 210f, 22f), "[1] 召唤怪兽  15", textStyle);
 
         textStyle.normal.textColor = selected == 1 ? new Color(0.45f, 0.9f, 1f) : Color.white;
         GUI.Label(new Rect(x + 180f, y + 12f, 170f, 22f), "[2] 陷阱   10", textStyle);
@@ -268,7 +268,7 @@ public class GameHUD : MonoBehaviour
         textStyle.normal.textColor = oldText;
 
         GUI.Label(new Rect(x + 20f, y + 44f, 570f, 20f),
-                  "生成区在巢穴旁 · 按住怪兽可以拖动 · 右键拆墙（退 6）", smallStyle);
+                  "按 1 直接召唤 · 鼠标拖动移动/合成 · 右键拆墙（退 6）", smallStyle);
 
         if (ps != null && ps.HasMessage)
             GUI.Label(new Rect(x + 20f, y + 68f, 560f, 18f), ps.Message, smallStyle);

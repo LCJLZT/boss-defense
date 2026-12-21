@@ -121,7 +121,7 @@ public class TitleScreen : MonoBehaviour
             gm.StartGame();
 
         GUI.Label(new Rect(0f, h * 0.905f, w, h * 0.06f),
-                  "按任意键开始    ·    1 怪兽  2 陷阱  3 筑墙  ·  拖动怪兽可移动 / 合成", hintStyle);
+                  "按任意键开始    ·    按 1 召唤怪兽  ·  鼠标拖动移动 / 合成", hintStyle);
 
         if (Event.current.type == EventType.KeyDown &&
             Event.current.keyCode != KeyCode.None &&

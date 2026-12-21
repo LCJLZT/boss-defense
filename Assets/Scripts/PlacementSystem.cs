@@ -78,7 +78,11 @@ public class PlacementSystem : MonoBehaviour
 
     void Update()
     {
-        if (InputCompat.GetKeyDown(KeyCode.Alpha1)) Selected = 0;
+        if (InputCompat.GetKeyDown(KeyCode.Alpha1))
+        {
+            Selected = -1;
+            TrySpawnMonsterAuto();
+        }
         if (InputCompat.GetKeyDown(KeyCode.Alpha2)) Selected = 1;
         if (InputCompat.GetKeyDown(KeyCode.Alpha3)) Selected = 2;
         if (InputCompat.GetKeyDown(KeyCode.Escape)) Selected = -1;
@@ -188,6 +192,80 @@ public class PlacementSystem : MonoBehaviour
 
         Fx.Play(SfxId.Place);
         Say("放下陷阱  -" + trapCost.ToString("F0"));
+    }
+
+    /// <summary>按 1 直接生成：在生成区找一个空格子，消耗魔力，随机兵种。</summary>
+    void TrySpawnMonsterAuto()
+    {
+        if (minionPrefab == null)
+        {
+            Say("没有配置怪兽预制体");
+            return;
+        }
+
+        if (ManaSystem.I == null)
+        {
+            Say("场景里缺少 ManaSystem");
+            return;
+        }
+
+        GridMap grid = route != null ? GridMap.Ensure(route) : GridMap.I;
+        if (grid == null || !grid.Ready)
+        {
+            Say("网格还没准备好（缺 PathRoute）");
+            return;
+        }
+
+        MonsterZone zone = MonsterZone.I;
+        Vector2 zc = zone != null ? zone.center : new Vector2(19f, 4f);
+        Vector2 zs = zone != null ? zone.size : new Vector2(8f, 20f);
+
+        int cols = Mathf.Max(1, Mathf.FloorToInt(zs.x / grid.cellSize));
+        int rows = Mathf.Max(1, Mathf.FloorToInt(zs.y / grid.cellSize));
+        int total = cols * rows;
+        int start = Random.Range(0, total);
+
+        for (int n = 0; n < total; n++)
+        {
+            int idx = (start + n) % total;
+            int c = idx % cols;
+            int r = idx / cols;
+
+            Vector3 p = new Vector3(zc.x - zs.x * 0.5f + grid.cellSize * (c + 0.5f), 0f,
+                                    zc.y - zs.y * 0.5f + grid.cellSize * (r + 0.5f));
+
+            if (!grid.WorldToCell(p, out int cx, out int cz)) continue;
+            if (!MonsterGrid.IsFree(cx, cz)) continue;
+
+            if (!ManaSystem.I.TrySpend(minionCost))
+            {
+                Say("魔力不足，需要 " + minionCost.ToString("F0"));
+                return;
+            }
+
+            MonsterKind kind = (MonsterKind)Random.Range(0, 5);
+            int lvl = Nest.I != null ? Nest.I.Level : 1;
+            Vector3 center = grid.CellCenter(cx, cz);
+
+            GameObject go = Instantiate(minionPrefab, new Vector3(center.x, 0.05f, center.z), Quaternion.identity);
+            go.SetActive(false);
+
+            Minion m = go.GetComponent<Minion>();
+            if (m == null) { Destroy(go); return; }
+
+            m.Init(kind, lvl);
+            m.cellX = cx;
+            m.cellZ = cz;
+            m.hasCell = true;
+            MonsterGrid.TryReserve(cx, cz, m);
+
+            go.SetActive(true);
+            Fx.Play(SfxId.Place);
+            Say("召唤 " + Balance.MonsterName(kind) + " Lv." + lvl + "  -" + minionCost.ToString("F0"));
+            return;
+        }
+
+        Say("生成区已经放满了");
     }
 
     /// <summary>怪兽放在巢穴旁的生成区里，格子随便哪一格都行，一格一只，兵种随机。</summary>
