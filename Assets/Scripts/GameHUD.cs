@@ -39,7 +39,7 @@ public class GameHUD : MonoBehaviour
         Font font = VisualUtil.UIFont();
         if (font != null) textStyle.font = font;
 
-        smallStyle = new GUIStyle(textStyle) { fontSize = 12, fontStyle = FontStyle.Normal };
+        smallStyle = new GUIStyle(textStyle) { fontSize = 13, fontStyle = FontStyle.Normal };
         smallStyle.normal.textColor = new Color(0.76f, 0.81f, 0.9f);
 
         centerStyle = new GUIStyle(textStyle) { alignment = TextAnchor.MiddleCenter };
@@ -93,20 +93,20 @@ public class GameHUD : MonoBehaviour
             Fill(new Rect(PanelX, PanelY, PanelW, 2f), new Color(0.32f, 0.78f, 1f, 0.9f));
         }
 
-        float cy = PanelY + 10f;
+        float cy = PanelY + 14f;
 
         // 魔力
         if (ManaSystem.I != null)
         {
-            GUI.Label(new Rect(PanelX + 12f, cy, 200f, 20f),
+            GUI.Label(new Rect(PanelX + 20f, cy, 200f, 20f),
                       "魔力   " + Mathf.FloorToInt(ManaSystem.I.Mana), textStyle);
-            GUI.Label(new Rect(PanelX + 210f, cy + 2f, 100f, 18f),
+            GUI.Label(new Rect(PanelX + 218f, cy + 2f, 100f, 18f),
                       "/ " + Mathf.FloorToInt(ManaSystem.I.maxMana), smallStyle);
-            Bar(new Rect(PanelX + 12f, cy + 22f, PanelW - 24f, 8f), ManaSystem.I.Mana01,
+            Bar(new Rect(PanelX + 20f, cy + 22f, PanelW - 40f, 8f), ManaSystem.I.Mana01,
                 new Color(0.3f, 0.72f, 1f));
             cy += 38f;
 
-            GUI.Label(new Rect(PanelX + 12f, cy, 300f, 20f),
+            GUI.Label(new Rect(PanelX + 20f, cy, 300f, 20f),
                       "鬼币   " + Mathf.FloorToInt(ManaSystem.I.Ghost), textStyle);
             cy += 26f;
         }
@@ -118,12 +118,12 @@ public class GameHUD : MonoBehaviour
             int total = Mathf.Max(1, wm.totalWaves);
             int cur = Mathf.Clamp(wm.currentWave + 1, 1, total);
 
-            GUI.Label(new Rect(PanelX + 12f, cy, 260f, 20f),
+            GUI.Label(new Rect(PanelX + 20f, cy, 260f, 20f),
                       "波次   " + cur + " / " + total, textStyle);
-            GUI.Label(new Rect(PanelX + 128f, cy + 2f, 190f, 18f),
-                      "敌人 " + wm.aliveCount + " · 小怪 " + Minion.All.Count, smallStyle);
+            GUI.Label(new Rect(PanelX + 152f, cy + 2f, 190f, 18f),
+                      "敌人 " + wm.aliveCount + " · 怪兽 " + Minion.All.Count, smallStyle);
 
-            Bar(new Rect(PanelX + 12f, cy + 22f, PanelW - 24f, 8f),
+            Bar(new Rect(PanelX + 20f, cy + 22f, PanelW - 40f, 8f),
                 (cur - 1f + (wm.Spawning ? 0.5f : 0f)) / total,
                 new Color(0.95f, 0.72f, 0.25f));
 
@@ -131,16 +131,16 @@ public class GameHUD : MonoBehaviour
 
             if (wm.NextWaveCountdown > 0f)
             {
-                GUI.Label(new Rect(PanelX + 12f, cy, 300f, 18f),
+                GUI.Label(new Rect(PanelX + 20f, cy, 300f, 18f),
                           "准备中…", smallStyle);
             }
             else if (wm.Spawning)
             {
-                GUI.Label(new Rect(PanelX + 12f, cy, 300f, 18f), "正在出怪…", smallStyle);
+                GUI.Label(new Rect(PanelX + 20f, cy, 300f, 18f), "正在出怪…", smallStyle);
             }
             else
             {
-                GUI.Label(new Rect(PanelX + 12f, cy, 300f, 18f),
+                GUI.Label(new Rect(PanelX + 20f, cy, 300f, 18f),
                           "击杀 " + wm.Killed + "   漏怪 " + wm.Leaked, smallStyle);
             }
             cy += 24f;
@@ -149,10 +149,10 @@ public class GameHUD : MonoBehaviour
         // 巢穴
         if (Nest.I != null)
         {
-            GUI.Label(new Rect(PanelX + 12f, cy, 300f, 20f),
+            GUI.Label(new Rect(PanelX + 20f, cy, 300f, 20f),
                       "巢穴 Lv." + Nest.I.level + "   " + Mathf.CeilToInt(Nest.I.Hp) + " / " + Mathf.FloorToInt(Nest.I.maxHp),
                       textStyle);
-            Bar(new Rect(PanelX + 12f, cy + 22f, PanelW - 24f, 8f), Nest.I.Hp01,
+            Bar(new Rect(PanelX + 20f, cy + 22f, PanelW - 40f, 8f), Nest.I.Hp01,
                 new Color(0.85f, 0.35f, 0.85f));
         }
 
@@ -182,7 +182,7 @@ public class GameHUD : MonoBehaviour
             Fill(new Rect(PanelX, y, 3f, h), new Color(1f, 0.72f, 0.25f, 0.95f));
         }
 
-        GUI.Label(new Rect(PanelX + 12f, y + 5f, 240f, 20f),
+        GUI.Label(new Rect(PanelX + 20f, y + 5f, 240f, 20f),
                   "下一波 " + wm.NextWaveCountdown.ToString("F1") + " 秒", textStyle);
 
         int scaledHp = Mathf.RoundToInt(wave.hp * wm.waveHpMultiplier * (1f + wm.hpScalePerWave * (number - 1)));
@@ -197,10 +197,10 @@ public class GameHUD : MonoBehaviour
             }
         }
 
-        GUI.Label(new Rect(PanelX + 12f, y + 26f, PanelW - 20f, 18f),
+        GUI.Label(new Rect(PanelX + 20f, y + 26f, PanelW - 20f, 18f),
                   "第 " + number + " 波 · " + wave.TotalCount + " 只 · 血量 " + scaledHp,
                   smallStyle);
-        GUI.Label(new Rect(PanelX + 12f, y + 44f, PanelW - 20f, 18f), comp, smallStyle);
+        GUI.Label(new Rect(PanelX + 20f, y + 44f, PanelW - 20f, 18f), comp, smallStyle);
     }
 
     void DrawBanner()
@@ -226,7 +226,7 @@ public class GameHUD : MonoBehaviour
         int selected = ps != null ? ps.Selected : 0;
 
         const float w = 600f;
-        const float h = 70f;
+        const float h = 104f;
         float x = PanelX;
         float y = Screen.height - h - 14f;
 
@@ -243,23 +243,23 @@ public class GameHUD : MonoBehaviour
         Color oldText = textStyle.normal.textColor;
 
         textStyle.normal.textColor = selected == 0 ? new Color(0.45f, 0.9f, 1f) : Color.white;
-        GUI.Label(new Rect(x + 12f, y + 8f, 190f, 22f), "[1] 怪兽   15", textStyle);
+        GUI.Label(new Rect(x + 20f, y + 12f, 190f, 22f), "[1] 怪兽   15", textStyle);
 
         textStyle.normal.textColor = selected == 1 ? new Color(0.45f, 0.9f, 1f) : Color.white;
-        GUI.Label(new Rect(x + 170f, y + 8f, 170f, 22f), "[2] 陷阱   10", textStyle);
+        GUI.Label(new Rect(x + 180f, y + 12f, 170f, 22f), "[2] 陷阱   10", textStyle);
 
         textStyle.normal.textColor = selected == 2 ? new Color(0.45f, 0.9f, 1f) : Color.white;
-        GUI.Label(new Rect(x + 330f, y + 8f, 250f, 22f), "[3] 筑墙   12", textStyle);
+        GUI.Label(new Rect(x + 340f, y + 12f, 250f, 22f), "[3] 筑墙   12", textStyle);
 
         textStyle.normal.textColor = oldText;
 
-        GUI.Label(new Rect(x + 12f, y + 34f, 570f, 20f),
+        GUI.Label(new Rect(x + 20f, y + 44f, 570f, 20f),
                   "生成区在巢穴旁 · 按住怪兽可以拖动 · 右键拆墙（退 6）", smallStyle);
 
         if (ps != null && ps.HasMessage)
-            GUI.Label(new Rect(x + 12f, y + 50f, 560f, 18f), ps.Message, smallStyle);
+            GUI.Label(new Rect(x + 20f, y + 68f, 560f, 18f), ps.Message, smallStyle);
         else
-            GUI.Label(new Rect(x + 12f, y + 50f, 560f, 18f),
+            GUI.Label(new Rect(x + 20f, y + 68f, 560f, 18f),
                       "击杀 +5 魔力 +1 鬼币 · 同种同级拖到一起合成",
                       smallStyle);
     }
