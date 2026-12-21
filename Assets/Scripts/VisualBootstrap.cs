@@ -35,10 +35,11 @@ public static class VisualBootstrap
 
     static readonly Vector3[] SecondRoutePoints =
     {
-        new Vector3(-18f, 0f, 14f),
-        new Vector3(  0f, 0f, 14f),
-        new Vector3(  0f, 0f, 10f),
-        new Vector3( 14f, 0f, 10f),
+        new Vector3(-18f, 0f, -18f),
+        new Vector3(  8f, 0f, -18f),
+        new Vector3(  8f, 0f,   4f),
+        new Vector3( 14f, 0f,   4f),
+        new Vector3( 14f, 0f,  10f),
     };
 
     static void EnsureSecondRoute()

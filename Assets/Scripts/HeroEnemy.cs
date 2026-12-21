@@ -71,7 +71,7 @@ public class HeroEnemy : MonoBehaviour
     float beamTimer;
 
     /// <summary>调试：在场景里画出勇者的当前路径（按空格开关）。</summary>
-    public static bool DebugPath = true;
+    public static bool DebugPath = false;
     LineRenderer pathLine;
 
     void Awake()

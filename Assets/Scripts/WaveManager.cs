@@ -82,7 +82,9 @@ public class WaveManager : MonoBehaviour
     [Header("引用（留空会自动在场景里找）")]
     public GameObject enemyPrefab;
     public PathRoute route;
-    [Tooltip("第二条路线（可选，分组交替从这里出怪）")] public PathRoute route2;
+    [Tooltip("第二条路线（可选，每波随机挑一条）")] public PathRoute route2;
+
+    PathRoute waveRoute;
     public Nest nest;
 
     [Header("难度总开关")]
@@ -203,6 +205,7 @@ public class WaveManager : MonoBehaviour
 
             currentWave = w;
             Wave cfg = waves[w];
+            waveRoute = (route2 != null && Random.value < 0.5f) ? route2 : route;
 
             bool last = w == waves.Count - 1;
             Announcement = "第 " + (w + 1) + " 波" + (last ? "  Boss 来袭" : "  来袭");
@@ -221,7 +224,7 @@ public class WaveManager : MonoBehaviour
                     {
                         if (!GameManager.Ok) yield break;
 
-                        SpawnOne(cfg, grp, w, g);
+                        SpawnOne(cfg, grp, w);
 
                         if (grp.interval > 0f) yield return new WaitForSeconds(grp.interval);
                         else yield return null;
@@ -267,9 +270,9 @@ public class WaveManager : MonoBehaviour
         if (GameManager.I != null) GameManager.I.Win();
     }
 
-    void SpawnOne(Wave cfg, Group grp, int waveIndex, int groupIndex)
+    void SpawnOne(Wave cfg, Group grp, int waveIndex)
     {
-        PathRoute useRoute = (route2 != null && groupIndex % 2 == 1) ? route2 : route;
+        PathRoute useRoute = waveRoute != null ? waveRoute : route;
         Vector3 pos = useRoute.GetPoint(0);
         GameObject go = Instantiate(enemyPrefab, pos, Quaternion.identity);
 
