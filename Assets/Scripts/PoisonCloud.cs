@@ -7,7 +7,7 @@ using UnityEngine;
 public class PoisonCloud : MonoBehaviour
 {
     [Tooltip("毒雾半径（米）")] public float radius = 4f;
-    [Tooltip("持续秒数")] public float duration = 10f;
+    [Tooltip("持续秒数")] public float duration = 15f;
     [Tooltip("每隔多久结算一次")] public float tickInterval = 1f;
     [Tooltip("每次结算扣最大生命的比例")] public float percentPerTick = 0.05f;
 

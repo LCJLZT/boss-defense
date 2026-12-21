@@ -401,7 +401,7 @@ public class GameHUD : MonoBehaviour
         }
 
         if (GUI.Button(new Rect(x, y, bw, bh),
-                       "剧毒药水：范围 10 秒，每秒 -5% 生命（按 4 使用）       " + shop.poisonCost + " 鬼币", shopButtonStyle))
+                       "剧毒药水：范围 15 秒，每秒 -5% 生命（按 4 使用）       " + shop.poisonCost + " 鬼币", shopButtonStyle))
             shop.BuyPoison();
         y += bh + 10f;
 

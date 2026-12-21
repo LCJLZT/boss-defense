@@ -44,6 +44,9 @@ public class PlacementSystem : MonoBehaviour
 
     LineRenderer ring;
     float minionRange = 4f;
+
+    Minion inspectTarget;
+    LineRenderer inspectRing;
     static Material wallMaterial;
 
     void Awake()
@@ -85,6 +88,8 @@ public class PlacementSystem : MonoBehaviour
         }
 
         if (InputCompat.GetKeyDown(KeyCode.Alpha4)) TryUsePoison();
+
+        UpdateInspectRing();
         if (InputCompat.GetKeyDown(KeyCode.Alpha2)) Selected = 1;
         if (InputCompat.GetKeyDown(KeyCode.Alpha3)) Selected = 2;
         if (InputCompat.GetKeyDown(KeyCode.Escape)) Selected = -1;
@@ -119,15 +124,18 @@ public class PlacementSystem : MonoBehaviour
             return;
         }
 
-        // 左键点到一只怪兽 → 开始拖动
+        // 左键点到一只怪兽 → 选中（显示攻击范围）并开始拖动
         if (InputCompat.GetMouseButtonDown(0))
         {
             Minion under = FindMinionUnderMouse();
             if (under != null)
             {
+                inspectTarget = under;
                 BeginDrag(under);
                 return;
             }
+
+            inspectTarget = null;
         }
 
         if (Selected < 0) return;
@@ -224,6 +232,7 @@ public class PlacementSystem : MonoBehaviour
 
         var cloud = go.AddComponent<PoisonCloud>();
         cloud.radius = 4f;
+        cloud.duration = 15f;
 
         SpriteArt.TryAttach(go.transform, "poison", 0.04f, cloud.radius * 2f, true);
 
@@ -369,6 +378,45 @@ public class PlacementSystem : MonoBehaviour
 
         Fx.Play(SfxId.Place);
         Say("召唤 " + Balance.MonsterName(kind) + " Lv." + lvl + "  -" + minionCost.ToString("F0"));
+    }
+
+    // ------------------------------------------------------------ 选中查看攻击范围
+
+    void UpdateInspectRing()
+    {
+        if (inspectTarget == null || inspectTarget.IsDead)
+        {
+            inspectTarget = null;
+            if (inspectRing != null) inspectRing.enabled = false;
+            return;
+        }
+
+        if (inspectRing == null)
+        {
+            var go = new GameObject("InspectRing");
+            inspectRing = go.AddComponent<LineRenderer>();
+            inspectRing.useWorldSpace = true;
+            inspectRing.loop = true;
+            inspectRing.positionCount = 48;
+            inspectRing.startWidth = 0.07f;
+            inspectRing.endWidth = 0.07f;
+            inspectRing.material = VisualUtil.LineMaterial();
+            inspectRing.startColor = new Color(0.55f, 0.9f, 1f, 0.9f);
+            inspectRing.endColor = new Color(0.55f, 0.9f, 1f, 0.9f);
+            inspectRing.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            inspectRing.receiveShadows = false;
+        }
+
+        inspectRing.enabled = true;
+
+        Vector3 c = inspectTarget.transform.position;
+        float r = Mathf.Max(0.5f, inspectTarget.range);
+
+        for (int i = 0; i < inspectRing.positionCount; i++)
+        {
+            float a = i * Mathf.PI * 2f / inspectRing.positionCount;
+            inspectRing.SetPosition(i, new Vector3(c.x + Mathf.Cos(a) * r, 0.09f, c.z + Mathf.Sin(a) * r));
+        }
     }
 
     // ------------------------------------------------------------ 拖动
