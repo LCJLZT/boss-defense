@@ -239,7 +239,7 @@ public static class BossDefenseBuilder
         Material zoneMat = MakeMaterial("SpawnZone", new Color(0.13f, 0.20f, 0.20f));
 
         Vector2 center = new Vector2(21.8f, 1.5f);
-        Vector2 size = new Vector2(13f, 26f);
+        Vector2 size = new Vector2(7.8f, 26f);
 
         GameObject zone = CreatePrimitive("SpawnZone", PrimitiveType.Cube,
                                           new Vector3(center.x, 0.02f, center.y),

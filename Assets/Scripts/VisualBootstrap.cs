@@ -278,7 +278,7 @@ public static class VisualBootstrap
         Renderer renderer = zone.GetComponent<Renderer>();
         if (renderer == null) return;
 
-        const int cols = 5;
+        const int cols = 3;
         const int rows = 10;
         const float step = 2.6f;                 // 每格间距：给 2.6 米高的怪兽留空间
         Vector2 want = new Vector2(21.8f, 1.5f); // 巢穴右下方，互不遮挡

@@ -9,8 +9,8 @@ public class MonsterZone : MonoBehaviour
     public static MonsterZone I;
 
     [Tooltip("区域中心（世界坐标 XZ）")] public Vector2 center = new Vector2(21.8f, 1.5f);
-    [Tooltip("区域大小（宽、深）")] public Vector2 size = new Vector2(13f, 26f);
-    [Tooltip("列数 / 行数")] public int cols = 5;
+    [Tooltip("区域大小（宽、深）")] public Vector2 size = new Vector2(7.8f, 26f);
+    [Tooltip("列数 / 行数")] public int cols = 3;
     public int rows = 10;
 
     void Awake()
