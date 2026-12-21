@@ -107,7 +107,7 @@ public class Minion : MonoBehaviour
         {
             string key = "monster_" + Balance.MonsterKey(kind);
             bool ok = SpriteArt.TryAttachModel(transform, key, 0f, 1f);
-            if (!ok) ok = SpriteArt.TryAttach(transform, key, 0.6f, 1.3f);
+            if (!ok) ok = SpriteArt.TryAttach(transform, key, 0.9f, 2.0f);
 
             if (ok)
             {

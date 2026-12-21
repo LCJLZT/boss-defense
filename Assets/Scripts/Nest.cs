@@ -19,6 +19,9 @@ public class Nest : MonoBehaviour
     /// <summary>下一级要多少鬼币。</summary>
     public int UpgradeCost => 40 + (level - 1) * 40;
 
+    /// <summary>等级（外部读取用）。</summary>
+    public int Level => level;
+
     [Header("受击反馈")]
     [Tooltip("留空则用自己，填子物体会更自然（不缩放碰撞体）")] public Transform visual;
     public float flashTime = 0.18f;

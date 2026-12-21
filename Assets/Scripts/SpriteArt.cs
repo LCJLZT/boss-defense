@@ -13,6 +13,12 @@ public static class SpriteArt
         Texture2D tex = Resources.Load<Texture2D>("Art/" + resourceName);
         if (tex == null) return false;
 
+        // 让图片更锐利：不做 mip 模糊，边缘夹紧
+        tex.filterMode = FilterMode.Bilinear;
+        tex.wrapMode = TextureWrapMode.Clamp;
+        tex.anisoLevel = 4;
+        tex.mipMapBias = -2f;
+
         var go = new GameObject("Art");
         go.transform.SetParent(root, false);
         go.transform.localPosition = new Vector3(0f, height, 0f);
