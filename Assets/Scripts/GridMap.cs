@@ -75,12 +75,6 @@ public class GridMap : MonoBehaviour
             max = Vector3.Max(max, p);
         }
 
-        float margin = corridorHalfWidth + cellSize * 2f;
-        Origin = new Vector3(min.x - margin, 0f, min.z - margin);
-
-        Width = Mathf.Max(3, Mathf.CeilToInt((max.x - min.x + margin * 2f) / cellSize));
-        Height = Mathf.Max(3, Mathf.CeilToInt((max.z - min.z + margin * 2f) / cellSize));
-
         // 自动找第二条路线（没有也不影响）
         if (route2 == null)
         {
@@ -120,6 +114,13 @@ public class GridMap : MonoBehaviour
             min = Vector3.Min(min, new Vector3(zc3.x - zs3.x * 0.5f, 0f, zc3.z - zs3.z * 0.5f));
             max = Vector3.Max(max, new Vector3(zc3.x + zs3.x * 0.5f, 0f, zc3.z + zs3.z * 0.5f));
         }
+
+        // 所有范围（主路 + 第二条路 + 生成区）都算完了再定 Origin / Width / Height
+        float margin = corridorHalfWidth + cellSize * 2f;
+        Origin = new Vector3(min.x - margin, 0f, min.z - margin);
+
+        Width = Mathf.Max(3, Mathf.CeilToInt((max.x - min.x + margin * 2f) / cellSize));
+        Height = Mathf.Max(3, Mathf.CeilToInt((max.z - min.z + margin * 2f) / cellSize));
 
         blocked = new bool[Width, Height];
         reserved = new bool[Width, Height];
