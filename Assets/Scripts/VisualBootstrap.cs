@@ -289,9 +289,9 @@ public static class VisualBootstrap
 
             // 固定 2 列 × 4 行（8 格），并放在巢穴右下方，绝不和巢穴重叠。
             // 这样即使场景里的旧生成区没被重建，启动时也会被纠正过来。
-            const int cols = 2;
-            const int rows = 4;
-            Vector2 want = new Vector2(19f, 3.5f);
+            const int cols = 4;
+            const int rows = 6;
+            Vector2 want = new Vector2(19f, 2.5f);
 
             int i0 = Mathf.RoundToInt((want.x - cols * cell * 0.5f - grid.Origin.x) / cell);
             int j0 = Mathf.RoundToInt((want.y - rows * cell * 0.5f - grid.Origin.z) / cell);
