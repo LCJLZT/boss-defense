@@ -976,7 +976,10 @@ public class BossDuel : MonoBehaviour
             ShadowLabel(V(226f, 500f, 240f, 42f), "能量 " + me.energy + " / " + me.maxEnergy, energyStyle, 2.5f);
         }
 
+        Color deckOld = smallStyle.normal.textColor;
+        smallStyle.normal.textColor = new Color(0.06f, 0.04f, 0.02f, 1f);
         GUI.Label(V(44f, 548f, 256f, 38f), "牌库 " + me.deck.Count + "   弃牌 " + me.discard.Count, smallStyle);
+        smallStyle.normal.textColor = deckOld;
         GUI.Label(V(572f, 540f, 384f, 38f), "刀盾狗 · 牌库 " + foe.deck.Count + "   弃牌 " + foe.discard.Count, smallStyle);
 
         Vector2 vp = new Vector2((Event.current.mousePosition.x - gox) / k, (Event.current.mousePosition.y - goy) / k);
