@@ -101,6 +101,8 @@ public class BossDuel : MonoBehaviour
     GUIStyle turnStyle, hintStyle;
     Font uiFont;
     Font animeFont;
+    Font titleFont;
+    Font bodyFont;
     float lastK = -1f;
     float gk = 1f, gox, goy;
 
@@ -169,19 +171,22 @@ public class BossDuel : MonoBehaviour
         if (playerCards != null) return;
 
         playerCards = new List<CardDef>();
-        playerCards.Add(new CardDef { name = "龙爪斩", desc = "造成 30 点伤害。\n敌人破防时伤害 ×1.5。", cost = 1, dmg = 30, art = 0 });
-        playerCards.Add(new CardDef { name = "龙息", desc = "造成 45 点伤害，\n施加 2 层燃烧。", cost = 2, dmg = 45, burn = 2, art = 1 });
-        playerCards.Add(new CardDef { name = "龙卷风", desc = "造成 35 点伤害，\n敌人破防 2 回合。", cost = 2, dmg = 35, vuln = 2, art = 2 });
-        playerCards.Add(new CardDef { name = "咆哮", desc = "回复 45 生命，\n眩晕敌人 1 回合。", cost = 2, heal = 45, stun = 1, selfCast = true, art = 3 });
-        playerCards.Add(new CardDef { name = "龙鳞护体", desc = "获得 35 点护盾。", cost = 1, shield = 35, selfCast = true, art = 4 });
-        playerCards.Add(new CardDef { name = "奶龙冲撞", desc = "造成 18 点伤害。", cost = 1, dmg = 18, art = 0 });
+        const string H = "<color=#B33A0A><b>";
+        const string E = "</b></color>";
+
+        playerCards.Add(new CardDef { name = "龙爪斩", desc = "造成 " + H + "30" + E + " 点伤害。\n敌人破防时伤害 " + H + "×1.5" + E + "。", cost = 1, dmg = 30, art = 0 });
+        playerCards.Add(new CardDef { name = "龙息", desc = "造成 " + H + "45" + E + " 点伤害，\n施加 " + H + "2" + E + " 层燃烧。", cost = 2, dmg = 45, burn = 2, art = 1 });
+        playerCards.Add(new CardDef { name = "龙卷风", desc = "造成 " + H + "35" + E + " 点伤害，\n敌人破防 " + H + "2" + E + " 回合。", cost = 2, dmg = 35, vuln = 2, art = 2 });
+        playerCards.Add(new CardDef { name = "咆哮", desc = "回复 " + H + "45" + E + " 生命，\n眩晕敌人 " + H + "1" + E + " 回合。", cost = 2, heal = 45, stun = 1, selfCast = true, art = 3 });
+        playerCards.Add(new CardDef { name = "龙鳞护体", desc = "获得 " + H + "35" + E + " 点护盾。", cost = 1, shield = 35, selfCast = true, art = 4 });
+        playerCards.Add(new CardDef { name = "奶龙冲撞", desc = "造成 " + H + "18" + E + " 点伤害。", cost = 1, dmg = 18, art = 0 });
 
         enemyCards = new List<CardDef>();
-        enemyCards.Add(new CardDef { name = "盾击", desc = "造成 26 点伤害，\n眩晕敌人 1 回合。", cost = 2, dmg = 26, stun = 1, art = 4 });
-        enemyCards.Add(new CardDef { name = "飞盾", desc = "造成 28 点伤害。", cost = 1, dmg = 28, art = 4 });
-        enemyCards.Add(new CardDef { name = "连斩", desc = "造成 2 次 18 点伤害。", cost = 2, dmg = 18, hits = 2, art = 0 });
-        enemyCards.Add(new CardDef { name = "战吼", desc = "回复 40 生命，\n2 回合内伤害 +8。", cost = 1, heal = 40, strength = 8, selfCast = true, art = 3 });
-        enemyCards.Add(new CardDef { name = "举盾", desc = "获得 30 点护盾。", cost = 1, shield = 30, selfCast = true, art = 4 });
+        enemyCards.Add(new CardDef { name = "盾击", desc = "造成 " + H + "26" + E + " 点伤害，\n眩晕敌人 " + H + "1" + E + " 回合。", cost = 2, dmg = 26, stun = 1, art = 4 });
+        enemyCards.Add(new CardDef { name = "飞盾", desc = "造成 " + H + "28" + E + " 点伤害。", cost = 1, dmg = 28, art = 4 });
+        enemyCards.Add(new CardDef { name = "连斩", desc = "造成 " + H + "2" + E + " 次 " + H + "18" + E + " 点伤害。", cost = 2, dmg = 18, hits = 2, art = 0 });
+        enemyCards.Add(new CardDef { name = "战吼", desc = "回复 " + H + "40" + E + " 生命，\n" + H + "2" + E + " 回合内伤害 " + H + "+8" + E + "。", cost = 1, heal = 40, strength = 8, selfCast = true, art = 3 });
+        enemyCards.Add(new CardDef { name = "举盾", desc = "获得 " + H + "30" + E + " 点护盾。", cost = 1, shield = 30, selfCast = true, art = 4 });
     }
 
     // ---------- 规则 ----------
@@ -706,19 +711,34 @@ public class BossDuel : MonoBehaviour
         lastK = k;
 
         uiFont = VisualUtil.UIFont();
-        if (animeFont == null)
+
+        if (titleFont == null)
         {
             try
             {
-                animeFont = Font.CreateDynamicFontFromOSFont(
-                    new[] { "YouYuan", "幼圆", "Microsoft YaHei", "微软雅黑", "SimHei" }, 48);
+                titleFont = Font.CreateDynamicFontFromOSFont(
+                    new[] { "STHupo", "华文琥珀", "YouYuan", "幼圆", "Microsoft YaHei UI", "Microsoft YaHei" }, 48);
             }
             catch
             {
-                animeFont = null;
+                titleFont = null;
             }
         }
-        if (animeFont != null) uiFont = animeFont;
+
+        if (bodyFont == null)
+        {
+            try
+            {
+                bodyFont = Font.CreateDynamicFontFromOSFont(
+                    new[] { "Microsoft YaHei UI", "Microsoft YaHei", "微软雅黑", "SimHei", "黑体" }, 32);
+            }
+            catch
+            {
+                bodyFont = null;
+            }
+        }
+
+        if (titleFont != null) uiFont = titleFont;
 
         if (bgTex == null)
         {
@@ -780,19 +800,40 @@ public class BossDuel : MonoBehaviour
             barFillStyle.normal.background = barFill;
         }
 
-        nameStyle = MakeText(34, FontStyle.Bold, new Color(1f, 0.96f, 0.86f), TextAnchor.MiddleLeft, k);
-        smallStyle = MakeText(18, FontStyle.Normal, new Color(0.95f, 0.92f, 1f), TextAnchor.MiddleLeft, k);
-        bigBannerStyle = MakeText(72, FontStyle.Bold, new Color(1f, 0.90f, 0.55f), TextAnchor.MiddleCenter, k);
-        floatStyle = MakeText(40, FontStyle.Bold, Color.white, TextAnchor.MiddleCenter, k);
-        cardNameStyle = MakeText(22, FontStyle.Bold, new Color(0.28f, 0.14f, 0.06f), TextAnchor.MiddleCenter, k);
-        cardDescStyle = MakeText(15, FontStyle.Normal, new Color(0.34f, 0.20f, 0.10f), TextAnchor.UpperCenter, k);
-        costNumStyle = MakeText(27, FontStyle.Bold, new Color(0.24f, 0.11f, 0.03f), TextAnchor.MiddleCenter, k);
-        barTextStyle = MakeText(19, FontStyle.Bold, Color.white, TextAnchor.MiddleCenter, k);
-        btnTextStyle = MakeText(26, FontStyle.Bold, new Color(0.28f, 0.14f, 0.06f), TextAnchor.MiddleCenter, k);
-        statusStyle = MakeText(18, FontStyle.Bold, new Color(1f, 0.86f, 0.62f), TextAnchor.MiddleLeft, k);
-        energyStyle = MakeText(23, FontStyle.Bold, new Color(1f, 0.90f, 0.70f), TextAnchor.MiddleLeft, k);
-        turnStyle = MakeText(21, FontStyle.Bold, new Color(1f, 0.96f, 0.88f), TextAnchor.MiddleCenter, k);
-        hintStyle = MakeText(15, FontStyle.Normal, new Color(0.92f, 0.88f, 0.98f, 0.85f), TextAnchor.MiddleCenter, k);
+        nameStyle = MakeText(36, FontStyle.Bold, new Color(1f, 0.98f, 0.90f), TextAnchor.MiddleLeft, k);
+        smallStyle = MakeText(19, FontStyle.Normal, new Color(0.97f, 0.94f, 1f), TextAnchor.MiddleLeft, k);
+        bigBannerStyle = MakeText(68, FontStyle.Bold, new Color(1f, 0.92f, 0.60f), TextAnchor.MiddleCenter, k);
+        floatStyle = MakeText(42, FontStyle.Bold, Color.white, TextAnchor.MiddleCenter, k);
+        cardNameStyle = MakeText(24, FontStyle.Bold, new Color(0.24f, 0.10f, 0.03f), TextAnchor.MiddleCenter, k);
+        cardDescStyle = MakeText(17, FontStyle.Normal, new Color(0.20f, 0.09f, 0.03f), TextAnchor.UpperCenter, k);
+        costNumStyle = MakeText(28, FontStyle.Bold, new Color(0.22f, 0.09f, 0.02f), TextAnchor.MiddleCenter, k);
+        barTextStyle = MakeText(20, FontStyle.Bold, Color.white, TextAnchor.MiddleCenter, k);
+        btnTextStyle = MakeText(27, FontStyle.Bold, new Color(0.24f, 0.10f, 0.03f), TextAnchor.MiddleCenter, k);
+        statusStyle = MakeText(19, FontStyle.Bold, new Color(1f, 0.88f, 0.66f), TextAnchor.MiddleLeft, k);
+        energyStyle = MakeText(24, FontStyle.Bold, new Color(1f, 0.92f, 0.74f), TextAnchor.MiddleLeft, k);
+        turnStyle = MakeText(22, FontStyle.Bold, new Color(1f, 0.98f, 0.92f), TextAnchor.MiddleCenter, k);
+        hintStyle = MakeText(16, FontStyle.Normal, new Color(0.95f, 0.90f, 1f, 0.88f), TextAnchor.MiddleCenter, k);
+
+        // 标题类用华文琥珀（圆润卡通），正文用微软雅黑
+        Font tf = titleFont != null ? titleFont : uiFont;
+        Font bf = bodyFont != null ? bodyFont : uiFont;
+        if (tf != null)
+        {
+            nameStyle.font = tf;
+            cardNameStyle.font = tf;
+            bigBannerStyle.font = tf;
+            btnTextStyle.font = tf;
+        }
+        if (bf != null)
+        {
+            smallStyle.font = bf;
+            cardDescStyle.font = bf;
+            statusStyle.font = bf;
+            energyStyle.font = bf;
+            turnStyle.font = bf;
+            hintStyle.font = bf;
+        }
+        cardDescStyle.richText = true;
     }
 
     void OnGUI()
