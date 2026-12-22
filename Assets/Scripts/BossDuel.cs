@@ -42,6 +42,19 @@ public class BossDuel : MonoBehaviour
     Quaternion playerBaseRot = Quaternion.identity;
     Quaternion enemyBaseRot = Quaternion.identity;
 
+    // 场景氛围
+    Color savedAmbient;
+    bool savedFog;
+    FogMode savedFogMode;
+    float savedFogDensity;
+    Color savedFogColor;
+    Light[] savedSuns;
+    float[] savedSunIntensity;
+    Color[] savedSunColor;
+
+    Transform[] embers;
+    float[] emberPhase;
+
     // 竞技场本地坐标（只用 XZ）
     Vector2 playerPos = new Vector2(-4.2f, 0.6f);
     Vector2 enemyPos = new Vector2(4.2f, 0.6f);
@@ -104,24 +117,34 @@ public class BossDuel : MonoBehaviour
             savedBg = cam.backgroundColor;
 
             cam.orthographic = false;
-            cam.fieldOfView = 55f;
-            cam.transform.position = arena + new Vector3(0f, 13.5f, -15.5f);
+            cam.fieldOfView = 46f;
+            cam.transform.position = arena + new Vector3(0f, 8.6f, -10.6f);
             cam.transform.rotation = Quaternion.LookRotation(
-                arena + new Vector3(0f, 1.6f, 0f) - cam.transform.position, Vector3.up);
+                arena + new Vector3(0f, 2.0f, 0f) - cam.transform.position, Vector3.up);
             cam.backgroundColor = new Color(0.03f, 0.02f, 0.05f);
         }
 
         if (GameManager.I != null) GameManager.I.EnterDuel();
 
+        ApplyDuelMood();
         BuildArena();
+        BuildEmbers();
 
         // 奶龙直接显示 3D 模型（FBX：Assets/Resources/Models/nailong3d.fbx）
         playerRoot = BuildNailong(arena + new Vector3(playerPos.x, 0f, playerPos.y));
         enemyRoot = BuildDog(arena + new Vector3(enemyPos.x, 0f, enemyPos.y));
 
         // FBX 导入时根节点带有坐标轴转换旋转，转向时必须基于它叠加，不能直接覆盖
-        if (playerRoot != null) playerBaseRot = playerRoot.rotation;
-        if (enemyRoot != null) enemyBaseRot = enemyRoot.rotation;
+        if (playerRoot != null)
+        {
+            playerBaseRot = playerRoot.rotation;
+            playerRoot.localScale *= 1.35f;
+        }
+        if (enemyRoot != null)
+        {
+            enemyBaseRot = enemyRoot.rotation;
+            enemyRoot.localScale *= 1.35f;
+        }
 
         Fx.Play(SfxId.WaveStart);
         Fx.Text(arena + new Vector3(0f, 6f, 0f), "隐藏彩蛋 · 魔王殿对决", new Color(1f, 0.85f, 0.35f), 26f, 2f);
@@ -157,6 +180,105 @@ public class BossDuel : MonoBehaviour
 
         VisualUtil.SetColor(m, tint);
         return m;
+    }
+
+    void ApplyDuelMood()
+    {
+        savedAmbient = RenderSettings.ambientLight;
+        savedFog = RenderSettings.fog;
+        savedFogMode = RenderSettings.fogMode;
+        savedFogDensity = RenderSettings.fogDensity;
+        savedFogColor = RenderSettings.fogColor;
+
+        Light[] all = Object.FindObjectsOfType<Light>();
+        int n = 0;
+        for (int i = 0; i < all.Length; i++)
+            if (all[i] != null && all[i].type == LightType.Directional) n++;
+
+        savedSuns = new Light[n];
+        savedSunIntensity = new float[n];
+        savedSunColor = new Color[n];
+
+        int idx = 0;
+        for (int i = 0; i < all.Length; i++)
+        {
+            Light l = all[i];
+            if (l == null || l.type != LightType.Directional) continue;
+            savedSuns[idx] = l;
+            savedSunIntensity[idx] = l.intensity;
+            savedSunColor[idx] = l.color;
+            l.intensity *= 0.30f;
+            l.color = new Color(1f, 0.82f, 0.66f);
+            idx++;
+        }
+
+        RenderSettings.ambientLight = new Color(0.16f, 0.12f, 0.22f);
+        RenderSettings.fog = true;
+        RenderSettings.fogMode = FogMode.ExponentialSquared;
+        RenderSettings.fogDensity = 0.012f;
+        RenderSettings.fogColor = new Color(0.07f, 0.04f, 0.10f);
+    }
+
+    void RestoreMood()
+    {
+        RenderSettings.ambientLight = savedAmbient;
+        RenderSettings.fog = savedFog;
+        RenderSettings.fogMode = savedFogMode;
+        RenderSettings.fogDensity = savedFogDensity;
+        RenderSettings.fogColor = savedFogColor;
+
+        if (savedSuns != null)
+        {
+            for (int i = 0; i < savedSuns.Length; i++)
+            {
+                if (savedSuns[i] == null) continue;
+                savedSuns[i].intensity = savedSunIntensity[i];
+                savedSuns[i].color = savedSunColor[i];
+            }
+        }
+    }
+
+    void BuildEmbers()
+    {
+        var root = new GameObject("Embers");
+        root.transform.position = arena;
+
+        Material m = Mat(new Color(1f, 0.52f, 0.15f));
+        var rnd = new System.Random(7);
+        int count = 26;
+        emberPhase = new float[count];
+        this.embers = new Transform[count];
+
+        for (int i = 0; i < count; i++)
+        {
+            float a = (float)rnd.NextDouble() * Mathf.PI * 2f;
+            float r = 2.5f + (float)rnd.NextDouble() * 12f;
+            float y = 0.4f + (float)rnd.NextDouble() * 7f;
+
+            GameObject go = Prim(PrimitiveType.Sphere, "Ember", root.transform,
+                                 new Vector3(Mathf.Cos(a) * r, y, Mathf.Sin(a) * r),
+                                 new Vector3(0.11f, 0.11f, 0.11f), m, Vector3.zero);
+
+            this.embers[i] = go.transform;
+            emberPhase[i] = (float)rnd.NextDouble() * 6f;
+        }
+    }
+
+    void UpdateEmbers(float dt)
+    {
+        if (embers == null) return;
+
+        for (int i = 0; i < embers.Length; i++)
+        {
+            Transform tr = embers[i];
+            if (tr == null) continue;
+
+            Vector3 p = tr.localPosition;
+            p.y += 0.55f * dt;
+            if (p.y > 8.2f) p.y = 0.3f;
+            p.x += Mathf.Sin(Time.time * 0.9f + emberPhase[i]) * 0.25f * dt;
+            tr.localPosition = p;
+        }
     }
 
     void BuildArena()
@@ -487,6 +609,8 @@ public class BossDuel : MonoBehaviour
 
         float dt = Time.deltaTime;
 
+        UpdateEmbers(dt);
+
         for (int i = 0; i < 4; i++)
         {
             if (playerCd[i] > 0f) playerCd[i] -= dt;
@@ -529,15 +653,15 @@ public class BossDuel : MonoBehaviour
 
         Vector2 to = playerPos - enemyPos;
         float dist = to.magnitude;
-        if (dist <= 2.0f) return;
+        if (dist <= 3.0f) return;
 
         float spd = EnemySpeed * (enemyHaste > 0f ? 1.5f : 1f);
         enemyPos += to.normalized * (spd * dt);
         enemyPos = ClampArena(enemyPos);
 
         Vector2 back = playerPos - enemyPos;
-        if (back.magnitude < 2.0f)
-            enemyPos = playerPos - back.normalized * 2.0f;
+        if (back.magnitude < 3.0f)
+            enemyPos = playerPos - back.normalized * 3.0f;
     }
 
     static Vector2 ClampArena(Vector2 p)
@@ -1018,6 +1142,8 @@ public class BossDuel : MonoBehaviour
             cam.backgroundColor = savedBg;
         }
 
+        RestoreMood();
+
         if (victory)
         {
             if (bossHero != null) bossHero.TakeDamage(bossHero.maxHp * 99f);
@@ -1041,6 +1167,12 @@ public class BossDuel : MonoBehaviour
 
         float w = Screen.width;
         float h = Screen.height;
+
+        // 暗角
+        Fill(new Rect(0f, 0f, w, 64f), new Color(0f, 0f, 0f, 0.35f));
+        Fill(new Rect(0f, h - 64f, w, 64f), new Color(0f, 0f, 0f, 0.35f));
+        Fill(new Rect(0f, 0f, 64f, h), new Color(0f, 0f, 0f, 0.30f));
+        Fill(new Rect(w - 64f, 0f, 64f, h), new Color(0f, 0f, 0f, 0.30f));
 
         // ---- 顶部：双方血条面板
         float pw = Mathf.Min(660f, w * 0.42f);
