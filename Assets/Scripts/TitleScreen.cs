@@ -9,6 +9,7 @@ public class TitleScreen : MonoBehaviour
     GUIStyle titleStyle;
     GUIStyle subStyle;
     GUIStyle hintStyle;
+    GUIStyle eggHintStyle;
     GUIStyle buttonStyle;
     Texture2D bg;
     Texture2D logo;
@@ -55,6 +56,9 @@ public class TitleScreen : MonoBehaviour
             fontStyle = FontStyle.Normal
         };
         hintStyle.normal.textColor = new Color(1f, 1f, 1f, 0.9f);
+
+        eggHintStyle = new GUIStyle(hintStyle);
+        eggHintStyle.normal.textColor = new Color(1f, 0.88f, 0.42f);
 
         if (btn != null)
         {
@@ -128,13 +132,17 @@ public class TitleScreen : MonoBehaviour
         float oy = (h - ih) * 0.5f;
         Rect eggZone = new Rect(ox + 0.32f * iw, oy + 0.56f * ih, 0.23f * iw, 0.23f * ih);
 
-        Vector2 mp = Event.current.mousePosition;
-        if (eggZone.Contains(mp))
-        {
-            GUI.Label(new Rect(eggZone.x - 30f, eggZone.y - 44f, eggZone.width + 60f, 34f),
-                      "隐藏彩蛋哟～", hintStyle);
-        }
+        // 奶龙头顶常驻提示（代码绘制的文字，上下轻轻浮动）
+        float bob = Mathf.Sin(Time.unscaledTime * 2.4f) * 6f;
+        Rect tipRect = new Rect(eggZone.x - 40f, eggZone.y - 46f + bob, eggZone.width + 80f, 36f);
 
+        Color oldColor = eggHintStyle.normal.textColor;
+        eggHintStyle.normal.textColor = new Color(0f, 0f, 0f, 0.8f);
+        GUI.Label(new Rect(tipRect.x + 2f, tipRect.y + 2f, tipRect.width, tipRect.height), "隐藏彩蛋哟～", eggHintStyle);
+        eggHintStyle.normal.textColor = oldColor;
+        GUI.Label(tipRect, "隐藏彩蛋哟～", eggHintStyle);
+
+        Vector2 mp = Event.current.mousePosition;
         if (Event.current.type == EventType.MouseDown && Event.current.button == 0 && eggZone.Contains(mp))
         {
             Fx.Play(SfxId.HiddenEgg);
