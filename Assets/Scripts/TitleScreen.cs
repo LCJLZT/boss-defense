@@ -114,11 +114,21 @@ public class TitleScreen : MonoBehaviour
             GUI.Label(new Rect(0f, h * 0.06f + h * 0.145f, w, h * 0.07f), "这次我是 Boss", subStyle);
         }
 
-        // 开始按钮（下方草地）
+        // 开始按钮 + 隐藏关卡（下方草地）
         float bw = 300f * k;
         float bh = 74f * k;
-        if (GUI.Button(new Rect((w - bw) * 0.5f, h * 0.80f, bw, bh), "开始游戏", buttonStyle))
+        float bw2 = 230f * k;
+        float bh2 = 62f * k;
+        float gap = 18f * k;
+        float total = bw + gap + bw2;
+        float bx = (w - total) * 0.5f;
+        float rowY = h * 0.80f;
+
+        if (GUI.Button(new Rect(bx, rowY, bw, bh), "开始游戏", buttonStyle))
             gm.StartGame();
+
+        if (GUI.Button(new Rect(bx + bw + gap, rowY + (bh - bh2) * 0.5f, bw2, bh2), "隐藏关卡", buttonStyle))
+            BossDuel.Begin(null);
 
         GUI.Label(new Rect(0f, h * 0.905f, w, h * 0.06f),
                   "按任意键开始    ·    按 1 召唤怪兽  ·  鼠标拖动移动 / 合成", hintStyle);

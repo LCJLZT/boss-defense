@@ -67,7 +67,7 @@ public class BossDuel : MonoBehaviour
 
     public static bool Begin(HeroEnemy boss)
     {
-        if (triggered || boss == null) return false;
+        if (triggered) return false;
 
         triggered = true;
 

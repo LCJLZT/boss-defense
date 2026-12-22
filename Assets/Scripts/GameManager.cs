@@ -36,7 +36,11 @@ public class GameManager : MonoBehaviour
     /// <summary>彩蛋对决：暂停塔防玩法。</summary>
     public void EnterDuel()
     {
-        if (State == "playing") State = "duel";
+        if (State == "playing" || State == "menu")
+        {
+            State = "duel";
+            Time.timeScale = 1f;
+        }
     }
 
     /// <summary>彩蛋对决结束，回到塔防。</summary>
