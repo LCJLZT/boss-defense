@@ -1106,10 +1106,10 @@ public class BossDuel : MonoBehaviour
         else
             Fill(r, new Color(0.93f, 0.88f, 0.75f, 1f));
 
-        float artX = r.x + r.width * 0.105f;
-        float artY = r.y + r.height * 0.158f;
-        float artW = r.width * 0.79f;
-        float artH = r.height * 0.385f;
+        float artX = r.x + r.width * 0.086f;
+        float artY = r.y + r.height * 0.233f;
+        float artW = r.width * 0.828f;
+        float artH = r.height * 0.333f;
 
         if (cardFrameTex == null)
         {
@@ -1124,6 +1124,8 @@ public class BossDuel : MonoBehaviour
                             icon, ScaleMode.ScaleToFit, true);
         }
 
+        if (!playable) Fill(r, new Color(0.05f, 0.04f, 0.10f, 0.34f));
+
         Texture2D txt = (cardTxt != null && c.id >= 0 && c.id < cardTxt.Length) ? cardTxt[c.id] : null;
         if (txt != null)
         {
@@ -1137,13 +1139,11 @@ public class BossDuel : MonoBehaviour
                       c.desc, cardDescStyle);
         }
 
-        float orb = r.width * 0.26f;
+        float orb = r.width * 0.23f;
         Rect orbRect = new Rect(r.x - orb * 0.16f, r.y - orb * 0.14f, orb, orb);
         if (costTex != null) GUI.DrawTexture(orbRect, costTex, ScaleMode.ScaleToFit, true);
         else Fill(orbRect, new Color(0.95f, 0.8f, 0.4f, 1f));
         GUI.Label(orbRect, c.cost.ToString(), costNumStyle);
-
-        if (!playable) Fill(r, new Color(0.05f, 0.04f, 0.10f, 0.55f));
 
         if (hovered) Outline(r, new Color(1f, 0.85f, 0.4f, 0.95f), Mathf.Max(2f, r.width * 0.012f));
     }
