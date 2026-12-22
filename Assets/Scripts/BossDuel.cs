@@ -32,8 +32,8 @@ public class BossDuel : MonoBehaviour
 
     readonly Vector3 arena = new Vector3(200f, 0f, 200f);
 
-    SpriteRenderer playerSr;
-    SpriteRenderer enemySr;
+    Transform playerRoot;
+    Transform enemyRoot;
 
     // 竞技场本地坐标（只用 XZ）
     Vector2 playerPos = new Vector2(-4.2f, 0.6f);
@@ -108,10 +108,8 @@ public class BossDuel : MonoBehaviour
 
         BuildArena();
 
-        playerSr = MakeCharacter("NailongBoss", "Art/mowang_px",
-                                 arena + new Vector3(playerPos.x, 0f, playerPos.y), 3.2f, 10);
-        enemySr = MakeCharacter("DogWarrior", "Art/dog_px",
-                                arena + new Vector3(enemyPos.x, 0f, enemyPos.y), 3.0f, 10);
+        playerRoot = BuildNailong(arena + new Vector3(playerPos.x, 0f, playerPos.y));
+        enemyRoot = BuildDog(arena + new Vector3(enemyPos.x, 0f, enemyPos.y));
 
         Fx.Play(SfxId.WaveStart);
         Fx.Text(arena + new Vector3(0f, 6f, 0f), "隐藏彩蛋 · 魔王殿对决", new Color(1f, 0.85f, 0.35f), 26f, 2f);
@@ -263,9 +261,126 @@ public class BossDuel : MonoBehaviour
         return sr;
     }
 
-    SpriteRenderer MakeCharacter(string name, string resource, Vector3 pos, float worldWidth, int order)
+    static Material Mat(Color c)
     {
-        return MakeSpriteAt(name, resource, pos, worldWidth, order, new Vector2(0.5f, 0.06f));
+        Shader shader = VisualUtil.LitShader();
+        if (shader == null) return null;
+
+        var m = new Material(shader);
+        VisualUtil.SetColor(m, c);
+        return m;
+    }
+
+    static GameObject Prim(PrimitiveType type, string name, Transform parent,
+                           Vector3 pos, Vector3 scale, Material mat, Vector3 euler)
+    {
+        GameObject go = GameObject.CreatePrimitive(type);
+        go.name = name;
+        go.transform.SetParent(parent, false);
+        go.transform.localPosition = pos;
+        go.transform.localScale = scale;
+        go.transform.localRotation = Quaternion.Euler(euler);
+
+        Collider col = go.GetComponent<Collider>();
+        if (col != null) Object.Destroy(col);
+
+        if (mat != null) go.GetComponent<Renderer>().sharedMaterial = mat;
+        return go;
+    }
+
+    static void ShadowDisc(Transform parent, float radius)
+    {
+        Prim(PrimitiveType.Cylinder, "Shadow", parent, new Vector3(0f, 0.03f, 0f),
+             new Vector3(radius, 0.01f, radius), Mat(new Color(0.02f, 0.02f, 0.03f)), Vector3.zero);
+    }
+
+    // 3D 奶龙魔王（正面朝 -Z）
+    Transform BuildNailong(Vector3 pos)
+    {
+        var root = new GameObject("NailongBoss");
+        root.transform.position = pos;
+
+        Material yellow = Mat(new Color(1f, 0.80f, 0.20f));
+        Material cream  = Mat(new Color(1f, 0.95f, 0.74f));
+        Material red    = Mat(new Color(0.62f, 0.10f, 0.16f));
+        Material dark   = Mat(new Color(0.12f, 0.09f, 0.08f));
+        Material brown  = Mat(new Color(0.45f, 0.28f, 0.12f));
+        Material steel  = Mat(new Color(0.62f, 0.64f, 0.70f));
+        Material white  = Mat(Color.white);
+
+        Transform t = root.transform;
+
+        Prim(PrimitiveType.Sphere, "Body", t, new Vector3(0f, 1.55f, 0f), new Vector3(2.5f, 2.3f, 2.1f), yellow, Vector3.zero);
+        Prim(PrimitiveType.Sphere, "Belly", t, new Vector3(0f, 1.28f, -0.72f), new Vector3(1.55f, 1.45f, 0.9f), cream, Vector3.zero);
+
+        Prim(PrimitiveType.Sphere, "EyeL", t, new Vector3(-0.55f, 1.95f, -1.00f), new Vector3(0.34f, 0.40f, 0.22f), dark, Vector3.zero);
+        Prim(PrimitiveType.Sphere, "EyeR", t, new Vector3( 0.55f, 1.95f, -1.00f), new Vector3(0.34f, 0.40f, 0.22f), dark, Vector3.zero);
+        Prim(PrimitiveType.Sphere, "GlintL", t, new Vector3(-0.48f, 2.02f, -1.12f), new Vector3(0.10f, 0.10f, 0.08f), white, Vector3.zero);
+        Prim(PrimitiveType.Sphere, "GlintR", t, new Vector3( 0.62f, 2.02f, -1.12f), new Vector3(0.10f, 0.10f, 0.08f), white, Vector3.zero);
+
+        Prim(PrimitiveType.Cube, "BrowL", t, new Vector3(-0.55f, 2.28f, -1.02f), new Vector3(0.5f, 0.12f, 0.12f), dark, new Vector3(0f, 0f, 18f));
+        Prim(PrimitiveType.Cube, "BrowR", t, new Vector3( 0.55f, 2.28f, -1.02f), new Vector3(0.5f, 0.12f, 0.12f), dark, new Vector3(0f, 0f, -18f));
+        Prim(PrimitiveType.Cube, "Mouth", t, new Vector3(0f, 1.38f, -1.05f), new Vector3(0.36f, 0.10f, 0.08f), brown, Vector3.zero);
+
+        Prim(PrimitiveType.Capsule, "ArmL", t, new Vector3(-1.28f, 1.35f, 0f), new Vector3(0.55f, 0.70f, 0.55f), yellow, new Vector3(0f, 0f, 22f));
+        Prim(PrimitiveType.Capsule, "ArmR", t, new Vector3( 1.28f, 1.35f, 0f), new Vector3(0.55f, 0.70f, 0.55f), yellow, new Vector3(0f, 0f, -22f));
+        Prim(PrimitiveType.Capsule, "LegL", t, new Vector3(-0.52f, 0.38f, 0f), new Vector3(0.62f, 0.42f, 0.62f), yellow, Vector3.zero);
+        Prim(PrimitiveType.Capsule, "LegR", t, new Vector3( 0.52f, 0.38f, 0f), new Vector3(0.62f, 0.42f, 0.62f), yellow, Vector3.zero);
+
+        Prim(PrimitiveType.Cube, "Cape", t, new Vector3(0f, 1.35f, 1.02f), new Vector3(2.3f, 2.1f, 0.12f), red, new Vector3(8f, 0f, 0f));
+        Prim(PrimitiveType.Cube, "CapeL", t, new Vector3(-1.35f, 1.2f, 0.55f), new Vector3(0.55f, 1.9f, 0.12f), red, new Vector3(0f, 35f, -12f));
+        Prim(PrimitiveType.Cube, "CapeR", t, new Vector3( 1.35f, 1.2f, 0.55f), new Vector3(0.55f, 1.9f, 0.12f), red, new Vector3(0f, -35f, 12f));
+
+        Prim(PrimitiveType.Sphere, "PadL", t, new Vector3(-1.12f, 2.32f, 0f), new Vector3(0.62f, 0.42f, 0.62f), steel, Vector3.zero);
+        Prim(PrimitiveType.Sphere, "PadR", t, new Vector3( 1.12f, 2.32f, 0f), new Vector3(0.62f, 0.42f, 0.62f), steel, Vector3.zero);
+
+        Prim(PrimitiveType.Capsule, "Tail", t, new Vector3(1.0f, 0.72f, 1.15f), new Vector3(0.34f, 0.6f, 0.34f), yellow, new Vector3(-45f, 0f, -25f));
+
+        ShadowDisc(t, 1.3f);
+        return root.transform;
+    }
+
+    // 3D 刀盾狗勇士（正面朝 -Z）
+    Transform BuildDog(Vector3 pos)
+    {
+        var root = new GameObject("DogWarrior");
+        root.transform.position = pos;
+
+        Material armor = Mat(new Color(0.26f, 0.27f, 0.34f));
+        Material steel = Mat(new Color(0.60f, 0.63f, 0.70f));
+        Material dark  = Mat(new Color(0.10f, 0.10f, 0.14f));
+        Material brown = Mat(new Color(0.55f, 0.38f, 0.24f));
+        Material blade = Mat(new Color(0.86f, 0.89f, 0.95f));
+        Material gold  = Mat(new Color(0.86f, 0.70f, 0.35f));
+
+        Transform t = root.transform;
+
+        Prim(PrimitiveType.Capsule, "LegL", t, new Vector3(-0.42f, 0.42f, 0f), new Vector3(0.48f, 0.5f, 0.48f), armor, Vector3.zero);
+        Prim(PrimitiveType.Capsule, "LegR", t, new Vector3( 0.42f, 0.42f, 0f), new Vector3(0.48f, 0.5f, 0.48f), armor, Vector3.zero);
+
+        Prim(PrimitiveType.Capsule, "Body", t, new Vector3(0f, 1.3f, 0f), new Vector3(1.1f, 0.9f, 0.95f), armor, Vector3.zero);
+        Prim(PrimitiveType.Sphere, "Chest", t, new Vector3(0f, 1.55f, -0.35f), new Vector3(0.9f, 0.8f, 0.55f), steel, Vector3.zero);
+
+        Prim(PrimitiveType.Sphere, "Helmet", t, new Vector3(0f, 2.32f, 0f), new Vector3(1.08f, 1.0f, 1.05f), steel, Vector3.zero);
+        Prim(PrimitiveType.Cube, "Visor", t, new Vector3(0f, 2.30f, -0.42f), new Vector3(0.85f, 0.24f, 0.2f), dark, Vector3.zero);
+        Prim(PrimitiveType.Sphere, "EyeL", t, new Vector3(-0.22f, 2.30f, -0.52f), new Vector3(0.12f, 0.12f, 0.08f), gold, Vector3.zero);
+        Prim(PrimitiveType.Sphere, "EyeR", t, new Vector3( 0.22f, 2.30f, -0.52f), new Vector3(0.12f, 0.12f, 0.08f), gold, Vector3.zero);
+        Prim(PrimitiveType.Cube, "Crest", t, new Vector3(0f, 2.95f, 0.08f), new Vector3(0.16f, 0.5f, 0.8f), armor, new Vector3(-12f, 0f, 0f));
+
+        Prim(PrimitiveType.Sphere, "Snout", t, new Vector3(0f, 2.02f, -0.55f), new Vector3(0.45f, 0.32f, 0.4f), brown, Vector3.zero);
+        Prim(PrimitiveType.Sphere, "Nose", t, new Vector3(0f, 2.08f, -0.74f), new Vector3(0.18f, 0.14f, 0.14f), dark, Vector3.zero);
+
+        Prim(PrimitiveType.Capsule, "ArmL", t, new Vector3(-1.0f, 1.45f, 0f), new Vector3(0.36f, 0.6f, 0.36f), armor, new Vector3(0f, 0f, 18f));
+        Prim(PrimitiveType.Capsule, "ArmR", t, new Vector3( 1.0f, 1.45f, 0f), new Vector3(0.36f, 0.6f, 0.36f), armor, new Vector3(0f, 0f, -18f));
+
+        Prim(PrimitiveType.Cylinder, "Shield", t, new Vector3(-1.25f, 1.35f, -0.35f), new Vector3(0.72f, 0.12f, 0.72f), steel, new Vector3(90f, 0f, 0f));
+        Prim(PrimitiveType.Cylinder, "ShieldBoss", t, new Vector3(-1.25f, 1.35f, -0.44f), new Vector3(0.32f, 0.1f, 0.32f), gold, new Vector3(90f, 0f, 0f));
+
+        Prim(PrimitiveType.Cube, "Sword", t, new Vector3(1.2f, 2.05f, -0.35f), new Vector3(0.13f, 1.25f, 0.24f), blade, new Vector3(0f, 0f, -22f));
+        Prim(PrimitiveType.Cube, "Hilt", t, new Vector3(1.02f, 1.5f, -0.35f), new Vector3(0.34f, 0.12f, 0.16f), gold, new Vector3(0f, 0f, -22f));
+
+        ShadowDisc(t, 1.1f);
+        return root.transform;
     }
 
     // ---------------------------------------------------------- 更新
@@ -345,16 +460,18 @@ public class BossDuel : MonoBehaviour
 
     void ApplyPositions()
     {
-        if (playerSr != null)
+        float bob = Mathf.Sin(Time.time * 5f) * 0.05f;
+
+        if (playerRoot != null)
         {
-            playerSr.transform.position = arena + new Vector3(playerPos.x, 0f, playerPos.y);
-            playerSr.flipX = enemyPos.x < playerPos.x;
+            playerRoot.position = arena + new Vector3(playerPos.x, bob, playerPos.y);
+            playerRoot.rotation = Quaternion.Euler(0f, enemyPos.x > playerPos.x ? -90f : 90f, 0f);
         }
 
-        if (enemySr != null)
+        if (enemyRoot != null)
         {
-            enemySr.transform.position = arena + new Vector3(enemyPos.x, 0f, enemyPos.y);
-            enemySr.flipX = playerPos.x < enemyPos.x;
+            enemyRoot.position = arena + new Vector3(enemyPos.x, bob, enemyPos.y);
+            enemyRoot.rotation = Quaternion.Euler(0f, playerPos.x > enemyPos.x ? -90f : 90f, 0f);
         }
     }
 
@@ -398,7 +515,7 @@ public class BossDuel : MonoBehaviour
         else
             SpawnFx("Art/fx_spark", mid, 3.4f, 0.35f);
 
-        Lunge(playerSr, playerPos, enemyPos);
+        Lunge(playerRoot, playerPos, enemyPos);
         DamageEnemy(dmg);
     }
 
@@ -441,7 +558,7 @@ public class BossDuel : MonoBehaviour
             enemyCd[1] = EnemyCdTime[1];
             SpawnFx("Art/fx_slash", arena + new Vector3((playerPos.x + enemyPos.x) * 0.5f, 1.9f,
                                                         (playerPos.y + enemyPos.y) * 0.5f), 2.4f, 0.25f);
-            Lunge(enemySr, enemyPos, playerPos);
+            Lunge(enemyRoot, enemyPos, playerPos);
             HitPlayer(95f, "飞盾");
             return;
         }
@@ -452,7 +569,7 @@ public class BossDuel : MonoBehaviour
             {
                 enemyCd[0] = EnemyCdTime[0];
                 SpawnFx("Art/fx_spark", arena + new Vector3(playerPos.x, 1.6f, playerPos.y), 2.2f, 0.3f);
-                Lunge(enemySr, enemyPos, playerPos);
+                Lunge(enemyRoot, enemyPos, playerPos);
                 HitPlayer(85f, "盾击");
                 return;
             }
@@ -461,7 +578,7 @@ public class BossDuel : MonoBehaviour
             {
                 enemyCd[2] = EnemyCdTime[2];
                 SpawnFx("Art/fx_slash", arena + new Vector3(playerPos.x, 1.9f, playerPos.y), 2.8f, 0.3f);
-                Lunge(enemySr, enemyPos, playerPos);
+                Lunge(enemyRoot, enemyPos, playerPos);
                 HitPlayer(130f, "连斩");
             }
         }
@@ -486,7 +603,7 @@ public class BossDuel : MonoBehaviour
 
     // ---------------------------------------------------------- 小动画
 
-    void Lunge(SpriteRenderer target, Vector2 from, Vector2 to)
+    void Lunge(Transform target, Vector2 from, Vector2 to)
     {
         if (target == null || !gameObject.activeInHierarchy) return;
 
@@ -496,7 +613,7 @@ public class BossDuel : MonoBehaviour
         StartCoroutine(LungeRoutine(target, dir.normalized * 0.55f));
     }
 
-    IEnumerator LungeRoutine(SpriteRenderer target, Vector2 offset)
+    IEnumerator LungeRoutine(Transform target, Vector2 offset)
     {
         Vector3 basePos = target.transform.position;
         Vector3 delta = new Vector3(offset.x, 0f, offset.y);
