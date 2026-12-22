@@ -171,10 +171,10 @@ public class BossDuel : MonoBehaviour
         if (playerCards != null) return;
 
         playerCards = new List<CardDef>();
-        const string H = "<color=#B33A0A><b>";
-        const string E = "</b></color>";
+        const string H = "<color=#B33A0A>";
+        const string E = "</color>";
 
-        playerCards.Add(new CardDef { name = "龙爪斩", desc = "造成 " + H + "30" + E + " 点伤害。\n敌人破防时伤害 " + H + "×1.5" + E + "。", cost = 1, dmg = 30, art = 0 });
+        playerCards.Add(new CardDef { name = "龙爪斩", desc = "造成 " + H + "30" + E + " 点伤害。\n敌人破防时 " + H + "×1.5" + E + "。", cost = 1, dmg = 30, art = 0 });
         playerCards.Add(new CardDef { name = "龙息", desc = "造成 " + H + "45" + E + " 点伤害，\n施加 " + H + "2" + E + " 层燃烧。", cost = 2, dmg = 45, burn = 2, art = 1 });
         playerCards.Add(new CardDef { name = "龙卷风", desc = "造成 " + H + "35" + E + " 点伤害，\n敌人破防 " + H + "2" + E + " 回合。", cost = 2, dmg = 35, vuln = 2, art = 2 });
         playerCards.Add(new CardDef { name = "咆哮", desc = "回复 " + H + "45" + E + " 生命，\n眩晕敌人 " + H + "1" + E + " 回合。", cost = 2, heal = 45, stun = 1, selfCast = true, art = 3 });
@@ -670,7 +670,9 @@ public class BossDuel : MonoBehaviour
 
     Rect V(float x, float y, float w, float h)
     {
-        return new Rect(gox + x * gk, goy + y * gk, w * gk, h * gk);
+        return new Rect(
+            Mathf.Round(gox + x * gk), Mathf.Round(goy + y * gk),
+            Mathf.Round(w * gk), Mathf.Round(h * gk));
     }
 
     static void Fill(Rect r, Color c)
@@ -742,8 +744,8 @@ public class BossDuel : MonoBehaviour
 
         if (bgTex == null)
         {
-            bgTex = LoadOr("Art/duel_bg5", "Art/duel_bg4");
-            if (bgTex == null) bgTex = LoadOr("Art/duel_bg7", null);
+            bgTex = LoadOr("Art/duel_bg9", "Art/duel_bg5");
+            if (bgTex == null) bgTex = LoadOr("Art/duel_bg4", null);
         }
         if (cardFrameTex == null)
         {
@@ -808,8 +810,8 @@ public class BossDuel : MonoBehaviour
         smallStyle = MakeText(20, FontStyle.Normal, new Color(0.99f, 0.97f, 1f), TextAnchor.MiddleLeft, k);
         bigBannerStyle = MakeText(72, FontStyle.Bold, new Color(1f, 0.95f, 0.66f), TextAnchor.MiddleCenter, k);
         floatStyle = MakeText(44, FontStyle.Bold, Color.white, TextAnchor.MiddleCenter, k);
-        cardNameStyle = MakeText(26, FontStyle.Bold, new Color(0.20f, 0.08f, 0.02f), TextAnchor.MiddleCenter, k);
-        cardDescStyle = MakeText(17, FontStyle.Normal, new Color(0.16f, 0.07f, 0.02f), TextAnchor.UpperCenter, k);
+        cardNameStyle = MakeText(27, FontStyle.Bold, new Color(0.17f, 0.06f, 0.01f), TextAnchor.MiddleCenter, k);
+        cardDescStyle = MakeText(17, FontStyle.Normal, new Color(0.13f, 0.05f, 0.01f), TextAnchor.UpperCenter, k);
         costNumStyle = MakeText(30, FontStyle.Bold, new Color(0.18f, 0.07f, 0.01f), TextAnchor.MiddleCenter, k);
         barTextStyle = MakeText(22, FontStyle.Bold, Color.white, TextAnchor.MiddleCenter, k);
         btnTextStyle = MakeText(30, FontStyle.Bold, new Color(0.22f, 0.09f, 0.02f), TextAnchor.MiddleCenter, k);
@@ -824,7 +826,6 @@ public class BossDuel : MonoBehaviour
         if (tf != null)
         {
             nameStyle.font = tf;
-            cardNameStyle.font = tf;
             bigBannerStyle.font = tf;
             btnTextStyle.font = tf;
         }
@@ -1089,9 +1090,9 @@ public class BossDuel : MonoBehaviour
                             icon, ScaleMode.ScaleToFit, true);
         }
 
-        GUI.Label(new Rect(r.x + r.width * 0.08f, r.y + r.height * 0.03f, r.width * 0.84f, r.height * 0.105f),
+        GUI.Label(new Rect(r.x + r.width * 0.07f, r.y + r.height * 0.022f, r.width * 0.86f, r.height * 0.128f),
                   c.name, cardNameStyle);
-        GUI.Label(new Rect(r.x + r.width * 0.07f, r.y + r.height * 0.60f, r.width * 0.86f, r.height * 0.36f),
+        GUI.Label(new Rect(r.x + r.width * 0.07f, r.y + r.height * 0.60f, r.width * 0.86f, r.height * 0.365f),
                   c.desc, cardDescStyle);
 
         float orb = r.width * 0.26f;
