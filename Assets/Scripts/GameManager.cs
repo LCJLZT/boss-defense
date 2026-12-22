@@ -111,4 +111,13 @@ public class GameManager : MonoBehaviour
         UnityEngine.SceneManagement.SceneManager.LoadScene(
             UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex);
     }
+
+    /// <summary>隐藏彩蛋胜利后回到开始画面（重新加载场景，显示标题）。</summary>
+    public void GoToTitle()
+    {
+        skipMenuNextLoad = false;
+        Time.timeScale = 1f;
+        UnityEngine.SceneManagement.SceneManager.LoadScene(
+            UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex);
+    }
 }

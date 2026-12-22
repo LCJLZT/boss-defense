@@ -1170,8 +1170,8 @@ public class BossDuel : MonoBehaviour
 
         if (victory)
         {
-            if (bossHero != null) bossHero.TakeDamage(bossHero.maxHp * 99f);
-            if (GameManager.I != null) GameManager.I.ResumePlay();
+            // 魔王胜利：结束战斗，回到游戏开始界面
+            if (GameManager.I != null) GameManager.I.GoToTitle();
         }
         else
         {
