@@ -286,92 +286,116 @@ public class BossDuel : MonoBehaviour
         var root = new GameObject("DuelArena3D");
         root.transform.position = arena;
 
-        // 地砖
-        Material floorMat = TexMat("Art/duel_floor", Color.white, new Vector2(7f, 7f));
-        GameObject floor = GameObject.CreatePrimitive(PrimitiveType.Plane);
+        // 圆形石台（放射石板 + 同心环 + 中央法阵）
+        Material floorMat = TexMat("Art/duel_floor2", Color.white, Vector2.one);
+        GameObject floor = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
         floor.name = "Floor";
         floor.transform.SetParent(root.transform, false);
-        floor.transform.localPosition = new Vector3(0f, 0.01f, 0f);
-        floor.transform.localScale = new Vector3(2.4f, 1f, 2.4f);
+        floor.transform.localPosition = new Vector3(0f, -0.15f, 0f);
+        floor.transform.localScale = new Vector3(12.2f, 0.15f, 12.2f);
         Object.Destroy(floor.GetComponent<Collider>());
         if (floorMat != null) floor.GetComponent<Renderer>().sharedMaterial = floorMat;
 
-        // 岩浆
-        Material lavaMat = TexMat("Art/duel_lava", new Color(1f, 0.95f, 0.85f), new Vector2(9f, 9f));
+        // 台座外圈
+        Material baseMat = TexMat("Art/duel_pillar2", new Color(0.30f, 0.26f, 0.40f), new Vector2(6f, 4f));
+        GameObject floorBase = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        floorBase.name = "FloorBase";
+        floorBase.transform.SetParent(root.transform, false);
+        floorBase.transform.localPosition = new Vector3(0f, -0.85f, 0f);
+        floorBase.transform.localScale = new Vector3(13f, 0.55f, 13f);
+        Object.Destroy(floorBase.GetComponent<Collider>());
+        if (baseMat != null) floorBase.GetComponent<Renderer>().sharedMaterial = baseMat;
+
+        // 熔岩
+        Material lavaMat = TexMat("Art/duel_lava2", new Color(1f, 0.92f, 0.85f), new Vector2(5f, 5f));
         GameObject lava = GameObject.CreatePrimitive(PrimitiveType.Plane);
         lava.name = "Lava";
         lava.transform.SetParent(root.transform, false);
-        lava.transform.localPosition = new Vector3(0f, -1.7f, 0f);
-        lava.transform.localScale = new Vector3(7f, 1f, 7f);
+        lava.transform.localPosition = new Vector3(0f, -2.6f, 0f);
+        lava.transform.localScale = new Vector3(8f, 1f, 8f);
         Object.Destroy(lava.GetComponent<Collider>());
         if (lavaMat != null) lava.GetComponent<Renderer>().sharedMaterial = lavaMat;
 
-        // 环形矮墙
-        Material rimMat = TexMat("Art/duel_pillar", new Color(0.85f, 0.8f, 0.95f), Vector2.one);
-        for (int i = 0; i < 20; i++)
+        // 四个火盆
+        Material bowlMat = TexMat("Art/duel_pillar2", new Color(0.55f, 0.50f, 0.66f), Vector2.one);
+        for (int i = 0; i < 4; i++)
         {
-            float a = i * Mathf.PI * 2f / 20f;
-            GameObject block = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            block.name = "Rim";
-            block.transform.SetParent(root.transform, false);
-            block.transform.localPosition = new Vector3(Mathf.Cos(a) * 11.9f, 0.3f, Mathf.Sin(a) * 11.9f);
-            block.transform.localRotation = Quaternion.Euler(0f, -i * 18f, 0f);
-            block.transform.localScale = new Vector3(2.4f, 0.6f, 0.8f);
-            Object.Destroy(block.GetComponent<Collider>());
-            if (rimMat != null) block.GetComponent<Renderer>().sharedMaterial = rimMat;
+            float a = (i * 90f + 45f) * Mathf.Deg2Rad;
+            Vector3 p = new Vector3(Mathf.Cos(a) * 10.4f, 0.55f, Mathf.Sin(a) * 10.4f);
+
+            GameObject bowl = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            bowl.name = "Brazier";
+            bowl.transform.SetParent(root.transform, false);
+            bowl.transform.localPosition = p;
+            bowl.transform.localScale = new Vector3(0.55f, 0.55f, 0.55f);
+            Object.Destroy(bowl.GetComponent<Collider>());
+            if (bowlMat != null) bowl.GetComponent<Renderer>().sharedMaterial = bowlMat;
+
+            MakeSpriteAt("BrazierFire", "Art/fx_flame", arena + p + new Vector3(0f, 1.1f, 0f),
+                         1.5f, 9, new Vector2(0.5f, 0.15f));
+
+            var lg = new GameObject("BrazierLight");
+            lg.transform.SetParent(root.transform, false);
+            lg.transform.localPosition = p + new Vector3(0f, 1.6f, 0f);
+
+            Light l = lg.AddComponent<Light>();
+            l.type = LightType.Point;
+            l.color = new Color(1f, 0.56f, 0.24f);
+            l.intensity = 3.2f;
+            l.range = 12f;
         }
 
-        // 石柱 + 火把
-        Material pillarMat = TexMat("Art/duel_pillar", Color.white, Vector2.one);
+        // 石柱（带柱头和柱础）
+        Material pillarMat = TexMat("Art/duel_pillar2", Color.white, Vector2.one);
 
         for (int i = 0; i < 8; i++)
         {
             float a = (i + 0.5f) * Mathf.PI * 2f / 8f;
-            Vector3 p = new Vector3(Mathf.Cos(a) * 15.2f, 3.2f, Mathf.Sin(a) * 15.2f);
+            Vector3 p = new Vector3(Mathf.Cos(a) * 15.8f, 0f, Mathf.Sin(a) * 15.8f);
 
             GameObject pillar = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             pillar.name = "Pillar";
             pillar.transform.SetParent(root.transform, false);
-            pillar.transform.localPosition = p;
-            pillar.transform.localScale = new Vector3(2.2f, 3.2f, 2.2f);
+            pillar.transform.localPosition = p + new Vector3(0f, 3.4f, 0f);
+            pillar.transform.localScale = new Vector3(2.2f, 3.4f, 2.2f);
             Object.Destroy(pillar.GetComponent<Collider>());
             if (pillarMat != null) pillar.GetComponent<Renderer>().sharedMaterial = pillarMat;
 
-            if (i % 2 == 0)
-            {
-                Vector3 firePos = new Vector3(p.x, 6.9f, p.z);
-                MakeSpriteAt("Torch", "Art/fx_flame", arena + firePos, 1.6f, 8, new Vector2(0.5f, 0.15f));
+            GameObject cap = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            cap.name = "PillarCap";
+            cap.transform.SetParent(root.transform, false);
+            cap.transform.localPosition = p + new Vector3(0f, 6.95f, 0f);
+            cap.transform.localScale = new Vector3(2.9f, 0.45f, 2.9f);
+            Object.Destroy(cap.GetComponent<Collider>());
+            if (pillarMat != null) cap.GetComponent<Renderer>().sharedMaterial = pillarMat;
 
-                var lg = new GameObject("TorchLight");
-                lg.transform.SetParent(root.transform, false);
-                lg.transform.localPosition = firePos + new Vector3(0f, 0.6f, 0f);
-
-                Light l = lg.AddComponent<Light>();
-                l.type = LightType.Point;
-                l.color = new Color(1f, 0.58f, 0.25f);
-                l.intensity = 2.4f;
-                l.range = 11f;
-            }
+            GameObject foot = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            foot.name = "PillarFoot";
+            foot.transform.SetParent(root.transform, false);
+            foot.transform.localPosition = p + new Vector3(0f, 0.2f, 0f);
+            foot.transform.localScale = new Vector3(2.9f, 0.4f, 2.9f);
+            Object.Destroy(foot.GetComponent<Collider>());
+            if (pillarMat != null) foot.GetComponent<Renderer>().sharedMaterial = pillarMat;
         }
 
-        // 背景墙（扁立方体，双面都带贴图）
-        Material wallMat = TexMat("Art/duel_wall", Color.white, Vector2.one);
+        // 背景墙（帷幕 + 拱门 + 骷髅徽记）
+        Material wallMat = TexMat("Art/duel_wall2", Color.white, new Vector2(2.5f, 1f));
         GameObject wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
         wall.name = "BackWall";
         wall.transform.SetParent(root.transform, false);
-        wall.transform.localPosition = new Vector3(0f, 6.5f, 17f);
-        wall.transform.localScale = new Vector3(46f, 15f, 0.4f);
+        wall.transform.localPosition = new Vector3(0f, 8f, 20f);
+        wall.transform.localScale = new Vector3(58f, 16f, 0.6f);
         Object.Destroy(wall.GetComponent<Collider>());
         if (wallMat != null) wall.GetComponent<Renderer>().sharedMaterial = wallMat;
 
         // 整体补光
         var fill = new GameObject("DuelFill");
         fill.transform.SetParent(root.transform, false);
-        fill.transform.localPosition = new Vector3(0f, 10f, -6f);
+        fill.transform.localPosition = new Vector3(0f, 9f, -7f);
         Light fl = fill.AddComponent<Light>();
         fl.type = LightType.Point;
         fl.color = new Color(1f, 0.72f, 0.55f);
-        fl.intensity = 1.1f;
+        fl.intensity = 1.0f;
         fl.range = 26f;
     }
 
