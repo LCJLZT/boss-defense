@@ -1168,15 +1168,8 @@ public class BossDuel : MonoBehaviour
 
         RestoreMood();
 
-        if (victory)
-        {
-            // 魔王胜利：结束战斗，回到游戏开始界面
-            if (GameManager.I != null) GameManager.I.GoToTitle();
-        }
-        else
-        {
-            if (GameManager.I != null) GameManager.I.Lose();
-        }
+        // 无论胜利还是失败，战斗结束后都返回游戏开始画面
+        if (GameManager.I != null) GameManager.I.GoToTitle();
 
         Destroy(gameObject);
     }
