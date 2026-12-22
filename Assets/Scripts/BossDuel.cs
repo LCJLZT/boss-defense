@@ -719,7 +719,7 @@ public class BossDuel : MonoBehaviour
             try
             {
                 titleFont = Font.CreateDynamicFontFromOSFont(
-                    new[] { "STHupo", "华文琥珀", "YouYuan", "幼圆", "Microsoft YaHei UI", "Microsoft YaHei" }, 48);
+                    new[] { "Microsoft YaHei UI", "Microsoft YaHei", "微软雅黑", "SimHei", "黑体" }, 48);
             }
             catch
             {
@@ -744,8 +744,8 @@ public class BossDuel : MonoBehaviour
 
         if (bgTex == null)
         {
-            bgTex = LoadOr("Art/duel_bg9", "Art/duel_bg5");
-            if (bgTex == null) bgTex = LoadOr("Art/duel_bg4", null);
+            bgTex = LoadOr("Art/duel_bg10", "Art/duel_bg9");
+            if (bgTex == null) bgTex = LoadOr("Art/duel_bg5", null);
         }
         if (cardFrameTex == null)
         {
@@ -880,12 +880,12 @@ public class BossDuel : MonoBehaviour
         DrawEffects();
 
         // 顶部血条面板
-        DrawHpPanel(V(20f, 14f, 520f, 108f), me, new Color(1f, 0.82f, 0.28f));
-        DrawHpPanel(V(1060f, 14f, 520f, 108f), foe, new Color(0.86f, 0.50f, 1f));
+        DrawHpPanel(V(20f, 14f, 520f, 108f), me, new Color(1f, 0.34f, 0.46f));
+        DrawHpPanel(V(1060f, 14f, 520f, 108f), foe, new Color(0.48f, 0.56f, 1f));
 
         // 状态
-        DrawStatus(V(26f, 128f, 500f, 30f), me);
-        DrawStatus(V(1066f, 128f, 500f, 30f), foe);
+        DrawStatus(V(26f, 94f, 500f, 30f), me);
+        DrawStatus(V(1066f, 94f, 500f, 30f), foe);
 
         // 回合数
         ShadowLabel(V(640f, 20f, 320f, 36f), "第 " + turn + " 回合", turnStyle);
@@ -1017,35 +1017,34 @@ public class BossDuel : MonoBehaviour
     {
         Color old = style.normal.textColor;
         float o = Mathf.Max(1f, off * gk * 0.8f);
-        style.normal.textColor = new Color(0f, 0f, 0f, 0.88f * old.a);
+        style.normal.textColor = new Color(0f, 0f, 0f, 0.85f * old.a);
         GUI.Label(new Rect(r.x + o, r.y + o, r.width, r.height), text, style);
-        GUI.Label(new Rect(r.x - o, r.y + o, r.width, r.height), text, style);
-        GUI.Label(new Rect(r.x + o, r.y - o, r.width, r.height), text, style);
-        GUI.Label(new Rect(r.x - o, r.y - o, r.width, r.height), text, style);
         style.normal.textColor = old;
         GUI.Label(r, text, style);
     }
 
     void DrawHpPanel(Rect r, Side s, Color color)
     {
-        if (panelStyle != null) GUI.Box(r, GUIContent.none, panelStyle);
+        float pad = 6f * gk;
 
-        float pad = 26f * gk;
-        ShadowLabel(new Rect(r.x + pad, r.y + 2f * gk, r.width * 0.60f, 46f * gk), s.name, nameStyle, 3f);
-        ShadowLabel(new Rect(r.x + r.width - 200f * gk, r.y + 12f * gk, 172f * gk, 32f * gk),
+        ShadowLabel(new Rect(r.x + pad, r.y - 2f * gk, r.width * 0.62f, 44f * gk), s.name, nameStyle, 2.2f);
+        ShadowLabel(new Rect(r.x + r.width - 152f * gk, r.y + 6f * gk, 146f * gk, 30f * gk),
                     "HP " + s.hp, smallStyle, 2f);
 
-        Rect bar = new Rect(r.x + pad, r.y + 54f * gk, r.width - pad * 2f, 38f * gk);
-        if (barBgStyle != null) GUI.Box(bar, GUIContent.none, barBgStyle);
-        else Fill(bar, new Color(0.08f, 0.07f, 0.13f, 1f));
+        Rect bar = new Rect(r.x + pad, r.y + 46f * gk, r.width - pad * 2f, 34f * gk);
+        Fill(bar, new Color(0.06f, 0.05f, 0.12f, 0.92f));
+        Outline(bar, new Color(0.80f, 0.66f, 0.40f, 1f), Mathf.Max(2f, 2f * gk));
+        Outline(new Rect(bar.x + 2f * gk, bar.y + 2f * gk, bar.width - 4f * gk, bar.height - 4f * gk),
+                new Color(0.17f, 0.12f, 0.26f, 1f), Mathf.Max(1f, 1f * gk));
 
         float ratio = s.maxHp > 0 ? Mathf.Clamp01(s.hp / (float)s.maxHp) : 0f;
-        if (ratio > 0f && barFillStyle != null)
+        if (ratio > 0f)
         {
+            Rect fillRect = new Rect(bar.x + 3f * gk, bar.y + 3f * gk, (bar.width - 6f * gk) * ratio, bar.height - 6f * gk);
             Color old = GUI.color;
             GUI.color = color;
-            GUI.Box(new Rect(bar.x + 4f * gk, bar.y + 4f * gk, (bar.width - 8f * gk) * ratio, bar.height - 8f * gk),
-                    GUIContent.none, barFillStyle);
+            if (barFillStyle != null) GUI.Box(fillRect, GUIContent.none, barFillStyle);
+            else Fill(fillRect, color);
             GUI.color = old;
         }
 
