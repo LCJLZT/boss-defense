@@ -717,7 +717,7 @@ public class BossDuel : MonoBehaviour
             try
             {
                 titleFont = Font.CreateDynamicFontFromOSFont(
-                    new[] { "Microsoft YaHei UI", "Microsoft YaHei", "微软雅黑", "SimHei", "黑体" }, 48);
+                    new[] { "STHupo", "华文琥珀", "YouYuan", "幼圆", "Microsoft YaHei UI", "Microsoft YaHei" }, 48);
             }
             catch
             {
@@ -742,66 +742,65 @@ public class BossDuel : MonoBehaviour
 
         if (bgTex == null)
         {
-            bgTex = LoadOr("Art/duel_bg7", "Art/duel_bg6");
-            if (bgTex == null) bgTex = LoadOr("Art/duel_bg5", null);
+            bgTex = LoadOr("Art/duel_bg5", "Art/duel_bg4");
+            if (bgTex == null) bgTex = LoadOr("Art/duel_bg7", null);
         }
         if (cardFrameTex == null)
         {
-            cardFrameTex = LoadOr("Art/card_frame_px2", "Art/card_frame_px");
-            if (cardFrameTex == null) cardFrameTex = LoadOr("Art/card_frame", null);
+            cardFrameTex = LoadOr("Art/card_frame", "Art/card_frame_px2");
         }
         if (fxTex == null)
         {
             fxTex = new Texture2D[7];
-            fxTex[0] = LoadOr("Art/fx3_slash", "Art/fx2_slash");
-            fxTex[1] = LoadOr("Art/fx3_fire", "Art/fx2_fire");
-            fxTex[2] = LoadOr("Art/fx3_wind", "Art/fx2_wind");
-            fxTex[3] = LoadOr("Art/fx3_roar", "Art/fx2_roar");
-            fxTex[4] = LoadOr("Art/fx3_shield", "Art/fx2_shield");
-            fxTex[5] = LoadOr("Art/fx3_hit", "Art/fx2_hit");
-            fxTex[6] = LoadOr("Art/fx3_heal", "Art/fx2_heal");
+            fxTex[0] = LoadOr("Art/fx2_slash", "Art/fx3_slash");
+            fxTex[1] = LoadOr("Art/fx2_fire", "Art/fx3_fire");
+            fxTex[2] = LoadOr("Art/fx2_wind", "Art/fx3_wind");
+            fxTex[3] = LoadOr("Art/fx2_roar", "Art/fx3_roar");
+            fxTex[4] = LoadOr("Art/fx2_shield", "Art/fx3_shield");
+            fxTex[5] = LoadOr("Art/fx2_hit", "Art/fx3_hit");
+            fxTex[6] = LoadOr("Art/fx2_heal", "Art/fx3_heal");
         }
-        if (naiTex == null) naiTex = LoadOr("Art/mowang_px3", "Art/mowang3_front");
-        if (dogTex == null) dogTex = LoadOr("Art/dog_px3", "Art/dog3_front");
-        if (costTex == null) costTex = LoadOr("Art/card_cost_px", "Art/card_cost");
+        if (naiTex == null) naiTex = LoadOr("Art/mowang3_front", "Art/mowang_px3");
+        if (dogTex == null) dogTex = LoadOr("Art/dog3_front", "Art/dog_px3");
+        if (costTex == null) costTex = LoadOr("Art/card_cost", "Art/card_cost_px");
 
         if (icons == null)
         {
             icons = new Texture2D[5];
-            icons[0] = LoadOr("Art/px_icon_1", "Art/skill_1");
-            icons[1] = LoadOr("Art/px_icon_2", "Art/skill_2");
-            icons[2] = LoadOr("Art/px_icon_3", "Art/skill_3");
-            icons[3] = LoadOr("Art/px_icon_4", "Art/skill_4");
-            icons[4] = LoadOr("Art/px_icon_5", "Art/card_shield");
+            icons[0] = LoadOr("Art/skill_1", "Art/px_icon_1");
+            icons[1] = LoadOr("Art/skill_2", "Art/px_icon_2");
+            icons[2] = LoadOr("Art/skill_3", "Art/px_icon_3");
+            icons[3] = LoadOr("Art/skill_4", "Art/px_icon_4");
+            icons[4] = LoadOr("Art/card_shield", "Art/px_icon_5");
         }
 
-        Texture2D panelTex = LoadOr("Art/duel_panel_px7", "Art/duel_panel");
+        Texture2D panelTex = LoadOr("Art/duel_panel4", "Art/duel_panel_px7");
         if (panelTex != null)
         {
-            panelStyle = new GUIStyle { border = new RectOffset(14, 14, 14, 14) };
+            panelStyle = new GUIStyle { border = new RectOffset(30, 30, 30, 30) };
             panelStyle.normal.background = panelTex;
         }
 
-        Texture2D cardTex = LoadOr("Art/duel_slot_px7", "Art/duel_slot");
+        Texture2D cardTex = LoadOr("Art/duel_slot4", "Art/duel_slot_px7");
         if (cardTex != null)
         {
-            cardStyle = new GUIStyle { border = new RectOffset(14, 14, 14, 14) };
+            cardStyle = new GUIStyle { border = new RectOffset(28, 28, 28, 28) };
             cardStyle.normal.background = cardTex;
-            buttonStyle = new GUIStyle { border = new RectOffset(14, 14, 14, 14) };
+            buttonStyle = new GUIStyle { border = new RectOffset(28, 28, 28, 28) };
             buttonStyle.normal.background = cardTex;
         }
 
-        Texture2D barBg = LoadOr("Art/duel_bar_px7_bg", "Art/duel_bar_bg");
+        Texture2D barBg = LoadOr("Art/duel_bar4_bg", "Art/duel_bar_px7_bg");
         if (barBg != null)
         {
-            barBgStyle = new GUIStyle { border = new RectOffset(6, 6, 6, 6) };
+            barBgStyle = new GUIStyle { border = new RectOffset(12, 12, 12, 12) };
             barBgStyle.normal.background = barBg;
         }
 
-        Texture2D barFill = LoadOr("Art/duel_bar_px7_fill", "Art/duel_bar_fill");
+        Texture2D barFill = LoadOr("Art/duel_bar4_fill", "Art/duel_bar_px7_fill");
         if (barFill != null)
         {
-            barFillStyle = new GUIStyle { border = new RectOffset(6, 6, 6, 6) };
+            barFillStyle = new GUIStyle { border = new RectOffset(12, 12, 12, 12) };
             barFillStyle.normal.background = barFill;
         }
 
@@ -809,8 +808,8 @@ public class BossDuel : MonoBehaviour
         smallStyle = MakeText(20, FontStyle.Normal, new Color(0.99f, 0.97f, 1f), TextAnchor.MiddleLeft, k);
         bigBannerStyle = MakeText(72, FontStyle.Bold, new Color(1f, 0.95f, 0.66f), TextAnchor.MiddleCenter, k);
         floatStyle = MakeText(44, FontStyle.Bold, Color.white, TextAnchor.MiddleCenter, k);
-        cardNameStyle = MakeText(27, FontStyle.Bold, new Color(0.20f, 0.08f, 0.02f), TextAnchor.MiddleCenter, k);
-        cardDescStyle = MakeText(18, FontStyle.Normal, new Color(0.16f, 0.07f, 0.02f), TextAnchor.UpperCenter, k);
+        cardNameStyle = MakeText(26, FontStyle.Bold, new Color(0.20f, 0.08f, 0.02f), TextAnchor.MiddleCenter, k);
+        cardDescStyle = MakeText(17, FontStyle.Normal, new Color(0.16f, 0.07f, 0.02f), TextAnchor.UpperCenter, k);
         costNumStyle = MakeText(30, FontStyle.Bold, new Color(0.18f, 0.07f, 0.01f), TextAnchor.MiddleCenter, k);
         barTextStyle = MakeText(22, FontStyle.Bold, Color.white, TextAnchor.MiddleCenter, k);
         btnTextStyle = MakeText(30, FontStyle.Bold, new Color(0.22f, 0.09f, 0.02f), TextAnchor.MiddleCenter, k);
@@ -903,8 +902,8 @@ public class BossDuel : MonoBehaviour
             ShadowLabel(V(220f, 552f, 240f, 42f), "能量 " + me.energy + " / " + me.maxEnergy, energyStyle, 2.5f);
         }
 
-        ShadowLabel(V(44f, 602f, 320f, 30f), "牌库 " + me.deck.Count + "   弃牌 " + me.discard.Count, smallStyle, 2f);
-        ShadowLabel(V(640f, 590f, 320f, 30f), "刀盾狗 · 牌库 " + foe.deck.Count + "   弃牌 " + foe.discard.Count, smallStyle, 2f);
+        ShadowLabel(V(44f, 590f, 320f, 28f), "牌库 " + me.deck.Count + "   弃牌 " + me.discard.Count, smallStyle, 2f);
+        ShadowLabel(V(640f, 584f, 320f, 28f), "刀盾狗 · 牌库 " + foe.deck.Count + "   弃牌 " + foe.discard.Count, smallStyle, 2f);
 
         Vector2 vp = new Vector2((Event.current.mousePosition.x - gox) / k, (Event.current.mousePosition.y - goy) / k);
 
@@ -925,10 +924,10 @@ public class BossDuel : MonoBehaviour
         if (!ended && phase == Phase.PlayerTurn && me.hand.Count > 0)
         {
             int n = me.hand.Count;
-            const float ch = 264f;
+            const float ch = 276f;
             const float gap = 12f;
-            float cw = 198f;
-            if (n > 5) cw = Mathf.Max(120f, (1200f - (n - 1) * gap) / n);
+            float cw = 204f;
+            if (n > 5) cw = Mathf.Max(122f, (1200f - (n - 1) * gap) / n);
             float total = n * cw + (n - 1) * gap;
             float x0 = (1600f - total) * 0.5f - 20f;
             float y0 = 900f - ch - 4f;
@@ -1002,7 +1001,7 @@ public class BossDuel : MonoBehaviour
     static Texture2D TryLoadPx(string res)
     {
         Texture2D tex = Resources.Load<Texture2D>(res);
-        if (tex != null) tex.filterMode = FilterMode.Point;
+        if (tex != null) tex.filterMode = FilterMode.Bilinear;
         return tex;
     }
 
@@ -1090,9 +1089,9 @@ public class BossDuel : MonoBehaviour
                             icon, ScaleMode.ScaleToFit, true);
         }
 
-        GUI.Label(new Rect(r.x + r.width * 0.08f, r.y + r.height * 0.035f, r.width * 0.84f, r.height * 0.11f),
+        GUI.Label(new Rect(r.x + r.width * 0.08f, r.y + r.height * 0.03f, r.width * 0.84f, r.height * 0.105f),
                   c.name, cardNameStyle);
-        GUI.Label(new Rect(r.x + r.width * 0.08f, r.y + r.height * 0.575f, r.width * 0.84f, r.height * 0.38f),
+        GUI.Label(new Rect(r.x + r.width * 0.07f, r.y + r.height * 0.60f, r.width * 0.86f, r.height * 0.36f),
                   c.desc, cardDescStyle);
 
         float orb = r.width * 0.26f;
