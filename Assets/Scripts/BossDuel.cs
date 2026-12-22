@@ -3,7 +3,7 @@ using UnityEngine;
 
 /// <summary>
 /// 隐藏彩蛋：刀盾狗 Boss 走到巢穴时触发。
-/// 塔防暂停，切成像素风 2D 地牢竞技场：奶龙魔王（玩家）对决刀盾狗勇士（AI）。
+/// 塔防暂停，切成 3D 像素地牢竞技场：奶龙魔王（玩家）对决刀盾狗勇士（AI）。
 /// 双方各有 4 个技能。魔王赢 → Boss 阵亡、回到塔防继续；魔王输 → 巢穴被攻破。
 /// </summary>
 public class BossDuel : MonoBehaviour
@@ -31,12 +31,13 @@ public class BossDuel : MonoBehaviour
     Color savedBg;
 
     readonly Vector3 arena = new Vector3(200f, 0f, 200f);
-    const float GroundY = -3.0f;
 
     SpriteRenderer playerSr;
     SpriteRenderer enemySr;
-    float playerX = -4.2f;
-    float enemyX = 4.2f;
+
+    // 竞技场本地坐标（只用 XZ）
+    Vector2 playerPos = new Vector2(-4.2f, 0.6f);
+    Vector2 enemyPos = new Vector2(4.2f, 0.6f);
 
     float playerHp = 1500f;
     float playerMax = 1500f;
@@ -45,6 +46,7 @@ public class BossDuel : MonoBehaviour
 
     const float PlayerSpeed = 7f;
     const float EnemySpeed = 4.6f;
+    const float ArenaRadius = 10.6f;
 
     static readonly float[] PlayerCdTime = { 2.2f, 5f, 8f, 14f };
     static readonly float[] EnemyCdTime = { 3f, 5f, 7f, 15f };
@@ -58,6 +60,8 @@ public class BossDuel : MonoBehaviour
 
     Texture2D[] icons = new Texture2D[4];
 
+    GUIStyle panelStyle;
+    GUIStyle slotStyle;
     GUIStyle pixelName;
     GUIStyle pixelMid;
     GUIStyle pixelSmall;
@@ -92,19 +96,25 @@ public class BossDuel : MonoBehaviour
             savedFov = cam.fieldOfView;
             savedBg = cam.backgroundColor;
 
-            cam.orthographic = true;
-            cam.orthographicSize = 5.4f;
-            cam.transform.position = arena + new Vector3(0f, 0.3f, -10f);
-            cam.transform.rotation = Quaternion.identity;
+            cam.orthographic = false;
+            cam.fieldOfView = 55f;
+            cam.transform.position = arena + new Vector3(0f, 13.5f, -15.5f);
+            cam.transform.rotation = Quaternion.LookRotation(
+                arena + new Vector3(0f, 1.6f, 0f) - cam.transform.position, Vector3.up);
             cam.backgroundColor = new Color(0.03f, 0.02f, 0.05f);
         }
 
         if (GameManager.I != null) GameManager.I.EnterDuel();
 
-        BuildScene();
+        BuildArena();
+
+        playerSr = MakeCharacter("NailongBoss", "Art/mowang_px",
+                                 arena + new Vector3(playerPos.x, 0f, playerPos.y), 3.2f, 10);
+        enemySr = MakeCharacter("DogWarrior", "Art/dog_px",
+                                arena + new Vector3(enemyPos.x, 0f, enemyPos.y), 3.0f, 10);
 
         Fx.Play(SfxId.WaveStart);
-        Fx.Text(arena + new Vector3(0f, 4.6f, 0f), "隐藏彩蛋 · 魔王殿对决", new Color(1f, 0.85f, 0.35f), 26f, 2f);
+        Fx.Text(arena + new Vector3(0f, 6f, 0f), "隐藏彩蛋 · 魔王殿对决", new Color(1f, 0.85f, 0.35f), 26f, 2f);
     }
 
     void OnDestroy()
@@ -116,9 +126,124 @@ public class BossDuel : MonoBehaviour
         }
     }
 
-    // ---------------------------------------------------------- 场景
+    // ---------------------------------------------------------- 3D 场景
 
-    SpriteRenderer MakeSprite(string name, string resource, Vector3 pos, float worldWidth, int order, Vector2 pivot)
+    static Material TexMat(string resource, Color tint, Vector2 tiling)
+    {
+        Shader shader = VisualUtil.LitShader();
+        if (shader == null) return null;
+
+        var m = new Material(shader);
+        Texture2D tex = Resources.Load<Texture2D>(resource);
+        if (tex != null)
+        {
+            tex.filterMode = FilterMode.Point;
+            if (m.HasProperty("_MainTex"))
+            {
+                m.SetTexture("_MainTex", tex);
+                m.SetTextureScale("_MainTex", tiling);
+            }
+        }
+
+        VisualUtil.SetColor(m, tint);
+        return m;
+    }
+
+    void BuildArena()
+    {
+        var root = new GameObject("DuelArena3D");
+        root.transform.position = arena;
+
+        // 地砖
+        Material floorMat = TexMat("Art/duel_floor", Color.white, new Vector2(7f, 7f));
+        GameObject floor = GameObject.CreatePrimitive(PrimitiveType.Plane);
+        floor.name = "Floor";
+        floor.transform.SetParent(root.transform, false);
+        floor.transform.localPosition = new Vector3(0f, 0.01f, 0f);
+        floor.transform.localScale = new Vector3(2.4f, 1f, 2.4f);
+        Object.Destroy(floor.GetComponent<Collider>());
+        if (floorMat != null) floor.GetComponent<Renderer>().sharedMaterial = floorMat;
+
+        // 岩浆
+        Material lavaMat = TexMat("Art/duel_lava", new Color(1f, 0.95f, 0.85f), new Vector2(9f, 9f));
+        GameObject lava = GameObject.CreatePrimitive(PrimitiveType.Plane);
+        lava.name = "Lava";
+        lava.transform.SetParent(root.transform, false);
+        lava.transform.localPosition = new Vector3(0f, -1.7f, 0f);
+        lava.transform.localScale = new Vector3(7f, 1f, 7f);
+        Object.Destroy(lava.GetComponent<Collider>());
+        if (lavaMat != null) lava.GetComponent<Renderer>().sharedMaterial = lavaMat;
+
+        // 环形矮墙
+        Material rimMat = TexMat("Art/duel_pillar", new Color(0.85f, 0.8f, 0.95f), Vector2.one);
+        for (int i = 0; i < 20; i++)
+        {
+            float a = i * Mathf.PI * 2f / 20f;
+            GameObject block = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            block.name = "Rim";
+            block.transform.SetParent(root.transform, false);
+            block.transform.localPosition = new Vector3(Mathf.Cos(a) * 11.9f, 0.3f, Mathf.Sin(a) * 11.9f);
+            block.transform.localRotation = Quaternion.Euler(0f, -i * 18f, 0f);
+            block.transform.localScale = new Vector3(2.4f, 0.6f, 0.8f);
+            Object.Destroy(block.GetComponent<Collider>());
+            if (rimMat != null) block.GetComponent<Renderer>().sharedMaterial = rimMat;
+        }
+
+        // 石柱 + 火把
+        Material pillarMat = TexMat("Art/duel_pillar", Color.white, Vector2.one);
+
+        for (int i = 0; i < 8; i++)
+        {
+            float a = (i + 0.5f) * Mathf.PI * 2f / 8f;
+            Vector3 p = new Vector3(Mathf.Cos(a) * 15.2f, 3.2f, Mathf.Sin(a) * 15.2f);
+
+            GameObject pillar = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            pillar.name = "Pillar";
+            pillar.transform.SetParent(root.transform, false);
+            pillar.transform.localPosition = p;
+            pillar.transform.localScale = new Vector3(2.2f, 3.2f, 2.2f);
+            Object.Destroy(pillar.GetComponent<Collider>());
+            if (pillarMat != null) pillar.GetComponent<Renderer>().sharedMaterial = pillarMat;
+
+            if (i % 2 == 0)
+            {
+                Vector3 firePos = new Vector3(p.x, 6.9f, p.z);
+                MakeSpriteAt("Torch", "Art/fx_flame", arena + firePos, 1.6f, 8, new Vector2(0.5f, 0.15f));
+
+                var lg = new GameObject("TorchLight");
+                lg.transform.SetParent(root.transform, false);
+                lg.transform.localPosition = firePos + new Vector3(0f, 0.6f, 0f);
+
+                Light l = lg.AddComponent<Light>();
+                l.type = LightType.Point;
+                l.color = new Color(1f, 0.58f, 0.25f);
+                l.intensity = 2.4f;
+                l.range = 11f;
+            }
+        }
+
+        // 背景墙（扁立方体，双面都带贴图）
+        Material wallMat = TexMat("Art/duel_wall", Color.white, Vector2.one);
+        GameObject wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        wall.name = "BackWall";
+        wall.transform.SetParent(root.transform, false);
+        wall.transform.localPosition = new Vector3(0f, 6.5f, 17f);
+        wall.transform.localScale = new Vector3(46f, 15f, 0.4f);
+        Object.Destroy(wall.GetComponent<Collider>());
+        if (wallMat != null) wall.GetComponent<Renderer>().sharedMaterial = wallMat;
+
+        // 整体补光
+        var fill = new GameObject("DuelFill");
+        fill.transform.SetParent(root.transform, false);
+        fill.transform.localPosition = new Vector3(0f, 10f, -6f);
+        Light fl = fill.AddComponent<Light>();
+        fl.type = LightType.Point;
+        fl.color = new Color(1f, 0.72f, 0.55f);
+        fl.intensity = 1.1f;
+        fl.range = 26f;
+    }
+
+    SpriteRenderer MakeSpriteAt(string name, string resource, Vector3 pos, float worldWidth, int order, Vector2 pivot)
     {
         var go = new GameObject(name);
         go.transform.position = pos;
@@ -138,19 +263,9 @@ public class BossDuel : MonoBehaviour
         return sr;
     }
 
-    void BuildScene()
+    SpriteRenderer MakeCharacter(string name, string resource, Vector3 pos, float worldWidth, int order)
     {
-        // 背景
-        MakeSprite("DuelBg", "Art/duel_bg", arena + new Vector3(0f, 0.3f, 6f), 20f, -100, new Vector2(0.5f, 0.5f));
-
-        // 奶龙魔王（玩家，在左）
-        playerSr = MakeSprite("NailongBoss", "Art/mowang_px",
-                              arena + new Vector3(playerX, GroundY, 0f), 3.2f, 0, new Vector2(0.5f, 0.06f));
-
-        // 刀盾狗勇士（AI，在右）
-        enemySr = MakeSprite("DogWarrior", "Art/dog_px",
-                             arena + new Vector3(enemyX, GroundY, 0f), 3.0f, 0, new Vector2(0.5f, 0.06f));
-        enemySr.flipX = true;
+        return MakeSpriteAt(name, resource, pos, worldWidth, order, new Vector2(0.5f, 0.06f));
     }
 
     // ---------------------------------------------------------- 更新
@@ -179,7 +294,6 @@ public class BossDuel : MonoBehaviour
 
         MovePlayer(dt);
         MoveEnemy(dt);
-
         ApplyPositions();
 
         if (InputCompat.GetKeyDown(KeyCode.Alpha1)) TryPlayerSkill(0);
@@ -192,44 +306,55 @@ public class BossDuel : MonoBehaviour
 
     void MovePlayer(float dt)
     {
-        float dir = 0f;
-        if (InputCompat.GetKey(KeyCode.A) || InputCompat.GetKey(KeyCode.LeftArrow)) dir -= 1f;
-        if (InputCompat.GetKey(KeyCode.D) || InputCompat.GetKey(KeyCode.RightArrow)) dir += 1f;
+        Vector2 dir = Vector2.zero;
+        if (InputCompat.GetKey(KeyCode.A) || InputCompat.GetKey(KeyCode.LeftArrow)) dir.x -= 1f;
+        if (InputCompat.GetKey(KeyCode.D) || InputCompat.GetKey(KeyCode.RightArrow)) dir.x += 1f;
+        if (InputCompat.GetKey(KeyCode.W) || InputCompat.GetKey(KeyCode.UpArrow)) dir.y += 1f;
+        if (InputCompat.GetKey(KeyCode.S) || InputCompat.GetKey(KeyCode.DownArrow)) dir.y -= 1f;
 
-        if (dir == 0f) return;
+        if (dir.sqrMagnitude < 0.001f) return;
 
-        playerX = Mathf.Clamp(playerX + dir * PlayerSpeed * dt, -7.6f, 7.6f);
+        dir.Normalize();
+        playerPos += dir * (PlayerSpeed * dt);
+        playerPos = ClampArena(playerPos);
     }
 
     void MoveEnemy(float dt)
     {
         if (enemyStun > 0f) return;
 
-        float gap = playerX - enemyX;
-        if (Mathf.Abs(gap) <= 2.0f) return;
+        Vector2 to = playerPos - enemyPos;
+        float dist = to.magnitude;
+        if (dist <= 2.0f) return;
 
         float spd = EnemySpeed * (enemyHaste > 0f ? 1.5f : 1f);
+        enemyPos += to.normalized * (spd * dt);
+        enemyPos = ClampArena(enemyPos);
 
-        enemyX += Mathf.Sign(gap) * spd * dt;
-        enemyX = Mathf.Clamp(enemyX, -7.6f, 7.6f);
+        Vector2 back = playerPos - enemyPos;
+        if (back.magnitude < 2.0f)
+            enemyPos = playerPos - back.normalized * 2.0f;
+    }
 
-        // 别贴脸
-        if (Mathf.Abs(playerX - enemyX) < 2.0f)
-            enemyX = playerX - Mathf.Sign(gap) * 2.0f;
+    static Vector2 ClampArena(Vector2 p)
+    {
+        if (p.magnitude > ArenaRadius)
+            p = p.normalized * ArenaRadius;
+        return p;
     }
 
     void ApplyPositions()
     {
         if (playerSr != null)
         {
-            playerSr.transform.position = arena + new Vector3(playerX, GroundY, 0f);
-            playerSr.flipX = enemyX < playerX;
+            playerSr.transform.position = arena + new Vector3(playerPos.x, 0f, playerPos.y);
+            playerSr.flipX = enemyPos.x < playerPos.x;
         }
 
         if (enemySr != null)
         {
-            enemySr.transform.position = arena + new Vector3(enemyX, GroundY, 0f);
-            enemySr.flipX = playerX < enemyX;
+            enemySr.transform.position = arena + new Vector3(enemyPos.x, 0f, enemyPos.y);
+            enemySr.flipX = playerPos.x < enemyPos.x;
         }
     }
 
@@ -239,41 +364,41 @@ public class BossDuel : MonoBehaviour
     {
         if (ended || playerCd[idx] > 0f) return;
 
-        float dist = Mathf.Abs(playerX - enemyX);
+        float dist = Vector2.Distance(playerPos, enemyPos);
 
         if (idx == 3)
         {
-            // 4 咆哮：回血 + 眩晕
             playerHp = Mathf.Min(playerMax, playerHp + 260f);
             enemyStun = 2.2f;
             playerCd[idx] = PlayerCdTime[idx];
-            Fx.Text(arena + new Vector3(playerX, GroundY + 4.2f, 0f), "+260",
+            Fx.Text(arena + new Vector3(playerPos.x, 4.6f, playerPos.y), "+260",
                     new Color(0.5f, 1f, 0.6f), 22f);
-            SpawnFx("Art/fx_spark", arena + new Vector3(playerX, GroundY + 1.8f, -0.2f), 2.6f, 0.35f, 0f);
+            SpawnFx("Art/fx_spark", arena + new Vector3(playerPos.x, 1.8f, playerPos.y), 2.8f, 0.35f);
             return;
         }
 
         float range = idx == 0 ? 4.6f : (idx == 1 ? 9f : 6f);
         if (dist > range)
         {
-            Fx.Text(arena + new Vector3(playerX, GroundY + 4.2f, 0f), "够不着",
-                    new Color(0.75f, 0.75f, 0.75f), 16f);
+            Fx.Text(arena + new Vector3(playerPos.x, 4.6f, playerPos.y), "够不着",
+                    new Color(0.8f, 0.8f, 0.8f), 16f);
             return;
         }
 
         float dmg = idx == 0 ? 110f : (idx == 1 ? 155f : 120f);
         playerCd[idx] = PlayerCdTime[idx];
 
-        // 特效：斩 / 火 / 风
-        float midX = (playerX + enemyX) * 0.5f;
-        if (idx == 0)
-            SpawnFx("Art/fx_slash", arena + new Vector3(midX, GroundY + 1.9f, -0.2f), 2.8f, 0.25f, 0f);
-        else if (idx == 1)
-            SpawnFx("Art/fx_flame", arena + new Vector3(enemyX, GroundY + 2.0f, -0.2f), 3.0f, 0.35f, 0f);
-        else
-            SpawnFx("Art/fx_spark", arena + new Vector3(midX, GroundY + 1.6f, -0.2f), 3.4f, 0.35f, 0f);
+        Vector3 mid = arena + new Vector3((playerPos.x + enemyPos.x) * 0.5f, 1.9f,
+                                          (playerPos.y + enemyPos.y) * 0.5f);
 
-        Lunge(playerSr, enemyX > playerX ? 0.6f : -0.6f);
+        if (idx == 0)
+            SpawnFx("Art/fx_slash", mid, 2.8f, 0.25f);
+        else if (idx == 1)
+            SpawnFx("Art/fx_flame", arena + new Vector3(enemyPos.x, 2.0f, enemyPos.y), 3.0f, 0.35f);
+        else
+            SpawnFx("Art/fx_spark", mid, 3.4f, 0.35f);
+
+        Lunge(playerSr, playerPos, enemyPos);
         DamageEnemy(dmg);
     }
 
@@ -282,7 +407,7 @@ public class BossDuel : MonoBehaviour
         if (ended) return;
 
         enemyHp -= dmg;
-        Fx.Damage(arena + new Vector3(enemyX, GroundY + 3.6f, 0f), dmg, new Color(1f, 0.92f, 0.4f));
+        Fx.Damage(arena + new Vector3(enemyPos.x, 3.8f, enemyPos.y), dmg, new Color(1f, 0.92f, 0.4f));
         Fx.Shake(0.16f, 0.14f);
 
         if (enemyHp <= 0f)
@@ -298,26 +423,25 @@ public class BossDuel : MonoBehaviour
     {
         if (ended || enemyStun > 0f) return;
 
-        float dist = Mathf.Abs(playerX - enemyX);
+        float dist = Vector2.Distance(playerPos, enemyPos);
 
-        // 残血战吼
         if (enemyCd[3] <= 0f && enemyHp < enemyMax * 0.45f)
         {
             enemyCd[3] = EnemyCdTime[3];
             enemyHp = Mathf.Min(enemyMax, enemyHp + 200f);
             enemyHaste = 3f;
-            Fx.Text(arena + new Vector3(enemyX, GroundY + 4.2f, 0f), "战吼!",
+            Fx.Text(arena + new Vector3(enemyPos.x, 4.6f, enemyPos.y), "战吼!",
                     new Color(1f, 0.6f, 0.3f), 22f);
-            SpawnFx("Art/fx_spark", arena + new Vector3(enemyX, GroundY + 1.8f, -0.2f), 2.4f, 0.3f, 0f);
+            SpawnFx("Art/fx_spark", arena + new Vector3(enemyPos.x, 1.8f, enemyPos.y), 2.4f, 0.3f);
             return;
         }
 
-        // 飞盾（中距离）
         if (enemyCd[1] <= 0f && dist <= 10f && dist > 3.6f)
         {
             enemyCd[1] = EnemyCdTime[1];
-            SpawnFx("Art/fx_slash", arena + new Vector3((playerX + enemyX) * 0.5f, GroundY + 1.9f, -0.2f), 2.4f, 0.25f, 0f);
-            Lunge(enemySr, playerX > enemyX ? 0.5f : -0.5f);
+            SpawnFx("Art/fx_slash", arena + new Vector3((playerPos.x + enemyPos.x) * 0.5f, 1.9f,
+                                                        (playerPos.y + enemyPos.y) * 0.5f), 2.4f, 0.25f);
+            Lunge(enemySr, enemyPos, playerPos);
             HitPlayer(95f, "飞盾");
             return;
         }
@@ -327,8 +451,8 @@ public class BossDuel : MonoBehaviour
             if (enemyCd[0] <= 0f)
             {
                 enemyCd[0] = EnemyCdTime[0];
-                SpawnFx("Art/fx_spark", arena + new Vector3(playerX, GroundY + 1.6f, -0.2f), 2.2f, 0.3f, 0f);
-                Lunge(enemySr, playerX > enemyX ? 0.5f : -0.5f);
+                SpawnFx("Art/fx_spark", arena + new Vector3(playerPos.x, 1.6f, playerPos.y), 2.2f, 0.3f);
+                Lunge(enemySr, enemyPos, playerPos);
                 HitPlayer(85f, "盾击");
                 return;
             }
@@ -336,8 +460,8 @@ public class BossDuel : MonoBehaviour
             if (enemyCd[2] <= 0f)
             {
                 enemyCd[2] = EnemyCdTime[2];
-                SpawnFx("Art/fx_slash", arena + new Vector3(playerX, GroundY + 1.9f, -0.2f), 2.8f, 0.3f, 0f);
-                Lunge(enemySr, playerX > enemyX ? 0.5f : -0.5f);
+                SpawnFx("Art/fx_slash", arena + new Vector3(playerPos.x, 1.9f, playerPos.y), 2.8f, 0.3f);
+                Lunge(enemySr, enemyPos, playerPos);
                 HitPlayer(130f, "连斩");
             }
         }
@@ -348,8 +472,8 @@ public class BossDuel : MonoBehaviour
         if (ended) return;
 
         playerHp -= dmg;
-        Fx.Damage(arena + new Vector3(playerX, GroundY + 3.6f, 0f), dmg, new Color(1f, 0.45f, 0.4f));
-        Fx.Text(arena + new Vector3(playerX, GroundY + 4.2f, 0f), skillName,
+        Fx.Damage(arena + new Vector3(playerPos.x, 3.8f, playerPos.y), dmg, new Color(1f, 0.45f, 0.4f));
+        Fx.Text(arena + new Vector3(playerPos.x, 4.6f, playerPos.y), skillName,
                 new Color(1f, 0.7f, 0.5f), 18f);
         Fx.Shake(0.2f, 0.16f);
 
@@ -362,21 +486,26 @@ public class BossDuel : MonoBehaviour
 
     // ---------------------------------------------------------- 小动画
 
-    void Lunge(SpriteRenderer target, float dx)
+    void Lunge(SpriteRenderer target, Vector2 from, Vector2 to)
     {
-        if (target != null && gameObject.activeInHierarchy)
-            StartCoroutine(LungeRoutine(target, dx));
+        if (target == null || !gameObject.activeInHierarchy) return;
+
+        Vector2 dir = to - from;
+        if (dir.sqrMagnitude < 0.0001f) return;
+
+        StartCoroutine(LungeRoutine(target, dir.normalized * 0.55f));
     }
 
-    IEnumerator LungeRoutine(SpriteRenderer target, float dx)
+    IEnumerator LungeRoutine(SpriteRenderer target, Vector2 offset)
     {
         Vector3 basePos = target.transform.position;
+        Vector3 delta = new Vector3(offset.x, 0f, offset.y);
 
         float t = 0f;
         while (t < 0.07f)
         {
             t += Time.deltaTime;
-            target.transform.position = basePos + new Vector3(dx * (t / 0.07f), 0f, 0f);
+            target.transform.position = basePos + delta * (t / 0.07f);
             yield return null;
         }
 
@@ -384,17 +513,16 @@ public class BossDuel : MonoBehaviour
         while (t < 0.12f)
         {
             t += Time.deltaTime;
-            target.transform.position = basePos + new Vector3(dx * (1f - t / 0.12f), 0f, 0f);
+            target.transform.position = basePos + delta * (1f - t / 0.12f);
             yield return null;
         }
 
         target.transform.position = basePos;
     }
 
-    void SpawnFx(string resource, Vector3 pos, float size, float life, float rot)
+    void SpawnFx(string resource, Vector3 pos, float size, float life)
     {
-        SpriteRenderer sr = MakeSprite("Fx", resource, pos, size, 5, new Vector2(0.5f, 0.5f));
-        sr.transform.rotation = Quaternion.Euler(0f, 0f, rot);
+        SpriteRenderer sr = MakeSpriteAt("Fx", resource, pos, size, 20, new Vector2(0.5f, 0.5f));
         Destroy(sr.gameObject, life);
     }
 
@@ -408,7 +536,7 @@ public class BossDuel : MonoBehaviour
         victory = win;
         endTimer = 1.4f;
 
-        Fx.Text(arena + new Vector3(0f, 4.6f, 0f),
+        Fx.Text(arena + new Vector3(0f, 6f, 0f),
                 win ? "魔 王 胜 利 !" : "魔 王 战 败 ...",
                 win ? new Color(1f, 0.9f, 0.4f) : new Color(1f, 0.4f, 0.4f),
                 30f, 1.6f);
@@ -454,55 +582,57 @@ public class BossDuel : MonoBehaviour
         float h = Screen.height;
 
         // ---- 顶部：双方血条面板
-        float pw = Mathf.Min(640f, w * 0.42f);
-        DrawHpPanel(new Rect(24f, 20f, pw, 96f), "奶龙魔王", playerHp / playerMax, new Color(1f, 0.78f, 0.2f));
-        DrawHpPanel(new Rect(w - pw - 24f, 20f, pw, 96f), "刀盾狗勇士", enemyHp / enemyMax, new Color(0.8f, 0.4f, 0.95f));
+        float pw = Mathf.Min(660f, w * 0.42f);
+        DrawHpPanel(new Rect(24f, 20f, pw, 104f), "奶龙魔王", playerHp / playerMax, new Color(1f, 0.78f, 0.2f));
+        DrawHpPanel(new Rect(w - pw - 24f, 20f, pw, 104f), "刀盾狗勇士", enemyHp / enemyMax, new Color(0.8f, 0.4f, 0.95f));
 
         // ---- 底部：四个技能槽
-        const float slot = 150f;
-        const float gap = 18f;
+        const float slot = 156f;
+        const float gap = 20f;
         float total = slot * 4f + gap * 3f;
         float bx = (w - total) * 0.5f;
-        float by = h - slot - 26f;
+        float by = h - slot - 30f;
 
         for (int i = 0; i < 4; i++)
         {
             Rect r = new Rect(bx + i * (slot + gap), by, slot, slot);
-            PixelFrame(r);
+            DrawPanel(r, slotStyle);
 
-            GUI.Label(new Rect(r.x + 10f, r.y + 6f, 34f, 28f), (i + 1).ToString(), pixelMid);
+            ShadowLabel(new Rect(r.x + 14f, r.y + 10f, 40f, 30f), (i + 1).ToString(), pixelMid);
 
             if (icons[i] != null)
-                GUI.DrawTexture(new Rect(r.x + slot - 58f, r.y + 8f, 48f, 48f), icons[i], ScaleMode.ScaleToFit, true);
+            {
+                Rect iconRect = new Rect(r.x + slot - 66f, r.y + 14f, 54f, 54f);
+                Fill(new Rect(iconRect.x - 3f, iconRect.y - 3f, iconRect.width + 6f, iconRect.height + 6f),
+                     new Color(0.04f, 0.03f, 0.08f, 0.9f));
+                GUI.DrawTexture(iconRect, icons[i], ScaleMode.ScaleToFit, true);
+            }
 
-            GUI.Label(new Rect(r.x, r.y + slot * 0.5f - 4f, slot, 30f), PlayerSkillNames[i], pixelSmall);
+            ShadowLabel(new Rect(r.x, r.y + slot * 0.5f - 2f, slot, 30f), PlayerSkillNames[i], pixelSmall);
 
             float cd = playerCd[i];
             float cdK = Mathf.Clamp01(cd / PlayerCdTime[i]);
 
-            Rect bar = new Rect(r.x + 10f, r.y + slot - 28f, slot - 20f, 14f);
-            Fill(bar, new Color(0.12f, 0.12f, 0.16f, 1f));
-            Fill(new Rect(bar.x + 2f, bar.y + 2f, (bar.width - 4f) * Mathf.Clamp01(1f - cdK), bar.height - 4f),
-                 cd > 0f ? new Color(0.35f, 0.65f, 0.85f, 1f) : new Color(0.45f, 0.9f, 1f, 1f));
+            Rect bar = new Rect(r.x + 14f, r.y + slot - 36f, slot - 28f, 16f);
+            Fill(bar, new Color(0.08f, 0.07f, 0.12f, 1f));
+            Fill(new Rect(bar.x, bar.y, bar.width, 2f), new Color(0.32f, 0.28f, 0.45f, 1f));
+            Fill(new Rect(bar.x + 2f, bar.y + 3f, (bar.width - 4f) * Mathf.Clamp01(1f - cdK), bar.height - 6f),
+                 cd > 0f ? new Color(0.32f, 0.58f, 0.85f, 1f) : new Color(0.45f, 0.9f, 1f, 1f));
 
             if (cd > 0f)
-                GUI.Label(new Rect(r.x, r.y + slot - 54f, slot, 22f), cd.ToString("F1"), pixelSmall);
+                ShadowLabel(new Rect(r.x, r.y + slot - 62f, slot, 22f), cd.ToString("F1"), pixelSmall);
         }
 
         // ---- 操作提示
-        GUI.Label(new Rect(0f, h - 24f, w, 22f),
-                  "A / D 移动   ·   1 龙爪斩   2 龙息   3 龙卷风   4 咆哮", pixelSmall);
+        ShadowLabel(new Rect(0f, h - 24f, w, 22f),
+                    "WASD 移动   ·   1 龙爪斩   2 龙息   3 龙卷风   4 咆哮", pixelSmall);
 
         if (ended)
         {
             Fill(new Rect(0f, h * 0.5f - 52f, w, 104f), new Color(0f, 0f, 0f, 0.55f));
             string msg = victory ? "魔 王 胜 利 !" : "魔 王 战 败 ...";
 
-            var style = new GUIStyle(pixelMid)
-            {
-                fontSize = 44,
-                alignment = TextAnchor.MiddleCenter
-            };
+            var style = new GUIStyle(pixelMid) { fontSize = 44 };
             style.normal.textColor = victory ? new Color(1f, 0.9f, 0.4f) : new Color(1f, 0.45f, 0.45f);
 
             GUI.Label(new Rect(0f, h * 0.5f - 38f, w, 76f), msg, style);
@@ -511,9 +641,50 @@ public class BossDuel : MonoBehaviour
 
     void DrawHpPanel(Rect r, string name, float v01, Color color)
     {
-        PixelFrame(r);
-        GUI.Label(new Rect(r.x + 18f, r.y + 6f, r.width - 36f, 34f), name, pixelName);
-        PixelBar(new Rect(r.x + 18f, r.y + 50f, r.width - 36f, 30f), v01, color);
+        DrawPanel(r, panelStyle);
+
+        ShadowLabel(new Rect(r.x + 20f, r.y + 8f, r.width - 40f, 36f), name, pixelName);
+
+        Rect bar = new Rect(r.x + 20f, r.y + 56f, r.width - 40f, 34f);
+        Fill(new Rect(bar.x - 2f, bar.y - 2f, bar.width + 4f, bar.height + 4f), new Color(0.55f, 0.44f, 0.26f, 1f));
+        Fill(bar, new Color(0.07f, 0.06f, 0.11f, 1f));
+
+        const int cells = 26;
+        float cw = (bar.width - 6f) / cells;
+        int lit = Mathf.Clamp(Mathf.RoundToInt(Mathf.Clamp01(v01) * cells), 0, cells);
+
+        for (int i = 0; i < lit; i++)
+        {
+            float x = bar.x + 3f + i * cw;
+
+            Fill(new Rect(x, bar.y + 3f, cw - 2f, (bar.height - 6f) * 0.55f), color);
+            Fill(new Rect(x, bar.y + 3f + (bar.height - 6f) * 0.55f, cw - 2f, (bar.height - 6f) * 0.45f),
+                 color * 0.72f);
+            Fill(new Rect(x, bar.y + 3f, cw - 2f, 3f), color * 1.15f);
+        }
+    }
+
+    void DrawPanel(Rect r, GUIStyle style)
+    {
+        if (style != null)
+        {
+            GUI.Label(r, GUIContent.none, style);
+        }
+        else
+        {
+            PixelFrame(r);
+        }
+    }
+
+    void ShadowLabel(Rect r, string text, GUIStyle style)
+    {
+        Color old = style.normal.textColor;
+
+        style.normal.textColor = new Color(0f, 0f, 0f, 0.85f);
+        GUI.Label(new Rect(r.x + 2f, r.y + 2f, r.width, r.height), text, style);
+
+        style.normal.textColor = old;
+        GUI.Label(r, text, style);
     }
 
     void EnsureStyles()
@@ -553,6 +724,20 @@ public class BossDuel : MonoBehaviour
             pixelSmall.font = font;
         }
 
+        Texture2D panelTex = Resources.Load<Texture2D>("Art/duel_panel");
+        if (panelTex != null)
+        {
+            panelStyle = new GUIStyle { border = new RectOffset(24, 24, 24, 24) };
+            panelStyle.normal.background = panelTex;
+        }
+
+        Texture2D slotTex = Resources.Load<Texture2D>("Art/duel_slot");
+        if (slotTex != null)
+        {
+            slotStyle = new GUIStyle { border = new RectOffset(24, 24, 24, 24) };
+            slotStyle.normal.background = slotTex;
+        }
+
         for (int i = 0; i < 4; i++)
         {
             icons[i] = Resources.Load<Texture2D>("Art/icon_" + (i + 1));
@@ -578,18 +763,5 @@ public class BossDuel : MonoBehaviour
         Fill(new Rect(r.x, r.y + r.height - t, r.width, t), b);
         Fill(new Rect(r.x, r.y, t, r.height), b);
         Fill(new Rect(r.x + r.width - t, r.y, t, r.height), b);
-        Fill(new Rect(r.x + t, r.y + t, r.width - t * 2f, 2f), new Color(0.35f, 0.3f, 0.45f, 1f));
-    }
-
-    static void PixelBar(Rect r, float v01, Color col)
-    {
-        Fill(new Rect(r.x, r.y, r.width, r.height), new Color(0.1f, 0.08f, 0.07f, 1f));
-
-        const int cells = 24;
-        float cw = (r.width - 6f) / cells;
-        int lit = Mathf.Clamp(Mathf.RoundToInt(Mathf.Clamp01(v01) * cells), 0, cells);
-
-        for (int i = 0; i < lit; i++)
-            Fill(new Rect(r.x + 3f + i * cw, r.y + 3f, cw - 2f, r.height - 6f), col);
     }
 }
