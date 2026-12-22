@@ -821,19 +821,19 @@ public class BossDuel : MonoBehaviour
             barFillStyle.normal.background = barFill;
         }
 
-        nameStyle = MakeText(38, FontStyle.Bold, new Color(1f, 1f, 1f), TextAnchor.MiddleLeft, k);
-        smallStyle = MakeText(20, FontStyle.Normal, new Color(0.99f, 0.97f, 1f), TextAnchor.MiddleLeft, k);
-        bigBannerStyle = MakeText(72, FontStyle.Bold, new Color(1f, 0.95f, 0.66f), TextAnchor.MiddleCenter, k);
-        floatStyle = MakeText(44, FontStyle.Bold, Color.white, TextAnchor.MiddleCenter, k);
-        cardNameStyle = MakeText(27, FontStyle.Bold, new Color(0.17f, 0.06f, 0.01f), TextAnchor.MiddleCenter, k);
-        cardDescStyle = MakeText(17, FontStyle.Normal, new Color(0.13f, 0.05f, 0.01f), TextAnchor.UpperCenter, k);
-        costNumStyle = MakeText(30, FontStyle.Bold, new Color(0.18f, 0.07f, 0.01f), TextAnchor.MiddleCenter, k);
-        barTextStyle = MakeText(22, FontStyle.Bold, Color.white, TextAnchor.MiddleCenter, k);
-        btnTextStyle = MakeText(30, FontStyle.Bold, new Color(0.22f, 0.09f, 0.02f), TextAnchor.MiddleCenter, k);
-        statusStyle = MakeText(20, FontStyle.Bold, new Color(1f, 0.92f, 0.72f), TextAnchor.MiddleLeft, k);
-        energyStyle = MakeText(26, FontStyle.Bold, new Color(1f, 0.96f, 0.82f), TextAnchor.MiddleLeft, k);
-        turnStyle = MakeText(24, FontStyle.Bold, new Color(1f, 1f, 0.96f), TextAnchor.MiddleCenter, k);
-        hintStyle = MakeText(17, FontStyle.Normal, new Color(0.98f, 0.95f, 1f, 0.95f), TextAnchor.MiddleCenter, k);
+        nameStyle = MakeText(40, FontStyle.Bold, new Color(1f, 1f, 1f), TextAnchor.MiddleLeft, k);
+        smallStyle = MakeText(21, FontStyle.Normal, new Color(0.99f, 0.97f, 1f), TextAnchor.MiddleLeft, k);
+        bigBannerStyle = MakeText(76, FontStyle.Bold, new Color(1f, 0.95f, 0.66f), TextAnchor.MiddleCenter, k);
+        floatStyle = MakeText(46, FontStyle.Bold, Color.white, TextAnchor.MiddleCenter, k);
+        cardNameStyle = MakeText(30, FontStyle.Bold, new Color(0.17f, 0.06f, 0.01f), TextAnchor.MiddleCenter, k);
+        cardDescStyle = MakeText(19, FontStyle.Normal, new Color(0.13f, 0.05f, 0.01f), TextAnchor.UpperCenter, k);
+        costNumStyle = MakeText(32, FontStyle.Bold, new Color(0.18f, 0.07f, 0.01f), TextAnchor.MiddleCenter, k);
+        barTextStyle = MakeText(23, FontStyle.Bold, Color.white, TextAnchor.MiddleCenter, k);
+        btnTextStyle = MakeText(32, FontStyle.Bold, new Color(0.22f, 0.09f, 0.02f), TextAnchor.MiddleCenter, k);
+        statusStyle = MakeText(21, FontStyle.Bold, new Color(1f, 0.92f, 0.72f), TextAnchor.MiddleLeft, k);
+        energyStyle = MakeText(27, FontStyle.Bold, new Color(1f, 0.96f, 0.82f), TextAnchor.MiddleLeft, k);
+        turnStyle = MakeText(26, FontStyle.Bold, new Color(1f, 1f, 0.96f), TextAnchor.MiddleCenter, k);
+        hintStyle = MakeText(18, FontStyle.Normal, new Color(0.98f, 0.95f, 1f, 0.95f), TextAnchor.MiddleCenter, k);
 
         // 标题类用华文琥珀（圆润卡通），正文用微软雅黑
         Font tf = titleFont != null ? titleFont : uiFont;
@@ -883,14 +883,14 @@ public class BossDuel : MonoBehaviour
         float dogH = 360f * (dogTex != null ? dogTex.height / (float)dogTex.width : 0.9f);
 
         if (naiTex != null)
-            GUI.DrawTexture(V(56f, 546f - naiH + bob, 360f, naiH), naiTex, ScaleMode.ScaleToFit, true);
+            GUI.DrawTexture(V(56f, 500f - naiH + bob, 360f, naiH), naiTex, ScaleMode.ScaleToFit, true);
         if (dogTex != null)
-            GUI.DrawTexture(V(1184f, 546f - dogH - bob, 360f, dogH), dogTex, ScaleMode.ScaleToFit, true);
+            GUI.DrawTexture(V(1184f, 500f - dogH - bob, 360f, dogH), dogTex, ScaleMode.ScaleToFit, true);
 
         if (me.hitFlash > 0f)
-            Fill(V(56f, 546f - naiH + bob, 360f, naiH), new Color(1f, 0.25f, 0.2f, Mathf.Clamp01(me.hitFlash * 1.3f)));
+            Fill(V(56f, 500f - naiH + bob, 360f, naiH), new Color(1f, 0.25f, 0.2f, Mathf.Clamp01(me.hitFlash * 1.3f)));
         if (foe.hitFlash > 0f)
-            Fill(V(1184f, 546f - dogH - bob, 360f, dogH), new Color(1f, 0.25f, 0.2f, Mathf.Clamp01(foe.hitFlash * 1.3f)));
+            Fill(V(1184f, 500f - dogH - bob, 360f, dogH), new Color(1f, 0.25f, 0.2f, Mathf.Clamp01(foe.hitFlash * 1.3f)));
 
         DrawEffects();
 
@@ -912,21 +912,21 @@ public class BossDuel : MonoBehaviour
             {
                 Color old = GUI.color;
                 GUI.color = i < me.energy ? Color.white : new Color(1f, 1f, 1f, 0.22f);
-                if (costTex != null) GUI.DrawTexture(V(44f + i * 54f, 548f, 48f, 48f), costTex, ScaleMode.ScaleToFit, true);
+                if (costTex != null) GUI.DrawTexture(V(44f + i * 56f, 506f, 48f, 48f), costTex, ScaleMode.ScaleToFit, true);
                 GUI.color = old;
             }
-            ShadowLabel(V(220f, 552f, 240f, 42f), "能量 " + me.energy + " / " + me.maxEnergy, energyStyle, 2.5f);
+            ShadowLabel(V(226f, 510f, 240f, 42f), "能量 " + me.energy + " / " + me.maxEnergy, energyStyle, 2.5f);
         }
 
-        ShadowLabel(V(44f, 590f, 320f, 28f), "牌库 " + me.deck.Count + "   弃牌 " + me.discard.Count, smallStyle, 2f);
-        ShadowLabel(V(640f, 584f, 320f, 28f), "刀盾狗 · 牌库 " + foe.deck.Count + "   弃牌 " + foe.discard.Count, smallStyle, 2f);
+        ShadowLabel(V(44f, 558f, 320f, 28f), "牌库 " + me.deck.Count + "   弃牌 " + me.discard.Count, smallStyle, 2f);
+        ShadowLabel(V(640f, 550f, 320f, 28f), "刀盾狗 · 牌库 " + foe.deck.Count + "   弃牌 " + foe.discard.Count, smallStyle, 2f);
 
         Vector2 vp = new Vector2((Event.current.mousePosition.x - gox) / k, (Event.current.mousePosition.y - goy) / k);
 
         // 结束回合按钮
         if (phase == Phase.PlayerTurn && !ended)
         {
-            Rect br = V(1312f, 542f, 264f, 76f);
+            Rect br = V(1298f, 504f, 280f, 80f);
             bool over = br.Contains(Event.current.mousePosition);
             if (buttonStyle != null) GUI.Box(br, GUIContent.none, buttonStyle);
             else if (cardStyle != null) GUI.Box(br, GUIContent.none, cardStyle);
@@ -950,10 +950,10 @@ public class BossDuel : MonoBehaviour
         if (!ended && phase == Phase.PlayerTurn && me.hand.Count > 0)
         {
             int n = me.hand.Count;
-            const float ch = 276f;
-            const float gap = 12f;
-            float cw = 204f;
-            if (n > 5) cw = Mathf.Max(122f, (1200f - (n - 1) * gap) / n);
+            const float ch = 310f;
+            const float gap = 10f;
+            float cw = 230f;
+            if (n > 5) cw = Mathf.Max(124f, (1200f - (n - 1) * gap) / n);
             float total = n * cw + (n - 1) * gap;
             float x0 = (1600f - total) * 0.5f - 20f;
             float y0 = 900f - ch - 4f;
@@ -980,12 +980,12 @@ public class BossDuel : MonoBehaviour
             if (Event.current.type == EventType.MouseDown && Event.current.button == 0)
             {
                 if (hover >= 0) TryPlayCard(hover);
-                else if (V(1312f, 542f, 264f, 76f).Contains(Event.current.mousePosition)) EndPlayerTurn();
+                else if (V(1298f, 504f, 280f, 80f).Contains(Event.current.mousePosition)) EndPlayerTurn();
             }
         }
         else if (phase == Phase.PlayerTurn && !ended && Event.current.type == EventType.MouseDown && Event.current.button == 0)
         {
-            if (V(1312f, 542f, 264f, 76f).Contains(Event.current.mousePosition)) EndPlayerTurn();
+            if (V(1298f, 504f, 280f, 80f).Contains(Event.current.mousePosition)) EndPlayerTurn();
         }
 
         // 打出的牌（中央展示）
@@ -1055,7 +1055,7 @@ public class BossDuel : MonoBehaviour
         Texture2D nameTex = (s == me) ? nameMeTex : nameFoeTex;
         if (nameTex != null)
         {
-            float nh = 46f * gk;
+            float nh = 54f * gk;
             float nw = nh * nameTex.width / nameTex.height;
             GUI.DrawTexture(new Rect(r.x + pad, r.y - 4f * gk, nw, nh), nameTex, ScaleMode.ScaleToFit, true);
         }
