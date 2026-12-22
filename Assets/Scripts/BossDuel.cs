@@ -112,9 +112,8 @@ public class BossDuel : MonoBehaviour
 
         BuildArena();
 
-        playerRoot = BuildNailongBillboard(arena + new Vector3(playerPos.x, 0f, playerPos.y));
-        if (playerRoot == null)
-            playerRoot = BuildNailong(arena + new Vector3(playerPos.x, 0f, playerPos.y));
+        // 奶龙直接显示 3D 模型（FBX：Assets/Resources/Models/nailong3d.fbx）
+        playerRoot = BuildNailong(arena + new Vector3(playerPos.x, 0f, playerPos.y));
 
         enemyRoot = BuildDog(arena + new Vector3(enemyPos.x, 0f, enemyPos.y));
 
