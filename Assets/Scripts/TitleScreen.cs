@@ -16,6 +16,67 @@ public class TitleScreen : MonoBehaviour
     Texture2D btn, btnHover, btnDown;
     int styledForHeight;
 
+    bool eggLoading;
+    float eggLoadTime;
+    const float EggLoadDuration = 1.6f;
+
+    void DrawLoading(int w, int h, float k)
+    {
+        Color old = GUI.color;
+
+        // 全屏遮罩
+        GUI.color = new Color(0.04f, 0.03f, 0.08f, 0.94f);
+        GUI.DrawTexture(new Rect(0f, 0f, w, h), Texture2D.whiteTexture);
+        GUI.color = old;
+
+        Font font = VisualUtil.UIFont();
+
+        var style = new GUIStyle(GUI.skin.label)
+        {
+            fontSize = Mathf.RoundToInt(44 * k),
+            fontStyle = FontStyle.Bold,
+            alignment = TextAnchor.MiddleCenter
+        };
+        if (font != null) style.font = font;
+        style.normal.textColor = new Color(1f, 0.88f, 0.42f);
+
+        // 标题（阴影 + 本体）
+        int dots = Mathf.FloorToInt(Time.unscaledTime * 3f) % 4;
+        string tip = "正在进入隐藏关卡" + new string('·', dots);
+
+        float ty = h * 0.40f;
+        style.normal.textColor = new Color(0f, 0f, 0f, 0.85f);
+        GUI.Label(new Rect(3f, ty + 3f, w, 70f), tip, style);
+        style.normal.textColor = new Color(1f, 0.88f, 0.42f);
+        GUI.Label(new Rect(0f, ty, w, 70f), tip, style);
+
+        // 副标题
+        var sub = new GUIStyle(style)
+        {
+            fontSize = Mathf.RoundToInt(20 * k),
+            fontStyle = FontStyle.Normal
+        };
+        sub.normal.textColor = new Color(0.85f, 0.82f, 0.95f, 0.95f);
+        GUI.Label(new Rect(0f, ty + 74f * k, w, 34f), "奶龙魔王 · 刀盾狗勇士", sub);
+
+        // 进度条
+        float bw = Mathf.Min(w * 0.34f, 520f * k);
+        float bh = 20f * k;
+        float bx = (w - bw) * 0.5f;
+        float by = ty + 122f * k;
+
+        GUI.color = new Color(0.14f, 0.12f, 0.22f, 1f);
+        GUI.DrawTexture(new Rect(bx - 3f, by - 3f, bw + 6f, bh + 6f), Texture2D.whiteTexture);
+        GUI.color = new Color(0.06f, 0.05f, 0.10f, 1f);
+        GUI.DrawTexture(new Rect(bx, by, bw, bh), Texture2D.whiteTexture);
+
+        float ratio = Mathf.Clamp01(eggLoadTime / EggLoadDuration);
+        GUI.color = new Color(1f, 0.78f, 0.28f, 1f);
+        GUI.DrawTexture(new Rect(bx + 2f, by + 2f, (bw - 4f) * ratio, bh - 4f), Texture2D.whiteTexture);
+
+        GUI.color = old;
+    }
+
     void EnsureStyles(int w, int h)
     {
         if (titleStyle != null && styledForHeight == h) return;
@@ -91,6 +152,18 @@ public class TitleScreen : MonoBehaviour
         if (font != null) buttonStyle.font = font;
     }
 
+    void Update()
+    {
+        if (!eggLoading) return;
+
+        eggLoadTime += Time.unscaledDeltaTime;
+        if (eggLoadTime >= EggLoadDuration)
+        {
+            eggLoading = false;
+            BossDuel.Begin(null);
+        }
+    }
+
     void OnGUI()
     {
         GameManager gm = GameManager.I;
@@ -101,6 +174,12 @@ public class TitleScreen : MonoBehaviour
         EnsureStyles(w, h);
 
         float k = Mathf.Max(0.5f, Mathf.Min(w / 1600f, h / 900f));
+
+        if (eggLoading)
+        {
+            DrawLoading(w, h, k);
+            return;
+        }
 
         if (bg != null)
             GUI.DrawTexture(new Rect(0f, 0f, w, h), bg, ScaleMode.ScaleAndCrop);
@@ -148,7 +227,8 @@ public class TitleScreen : MonoBehaviour
         if (Event.current.type == EventType.MouseDown && Event.current.button == 0 && eggZone.Contains(mp))
         {
             Fx.Play(SfxId.HiddenEgg);
-            BossDuel.Begin(null);
+            eggLoading = true;
+            eggLoadTime = 0f;
         }
 
         GUI.Label(new Rect(0f, h * 0.905f, w, h * 0.06f),
