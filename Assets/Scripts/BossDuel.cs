@@ -35,6 +35,10 @@ public class BossDuel : MonoBehaviour
     Transform playerRoot;
     Transform enemyRoot;
 
+    SpriteRenderer playerSprite;
+    Sprite spriteFront, spriteSide, spriteBack;
+    float playerFrontTimer;
+
     // 竞技场本地坐标（只用 XZ）
     Vector2 playerPos = new Vector2(-4.2f, 0.6f);
     Vector2 enemyPos = new Vector2(4.2f, 0.6f);
@@ -108,7 +112,10 @@ public class BossDuel : MonoBehaviour
 
         BuildArena();
 
-        playerRoot = BuildNailong(arena + new Vector3(playerPos.x, 0f, playerPos.y));
+        playerRoot = BuildNailongBillboard(arena + new Vector3(playerPos.x, 0f, playerPos.y));
+        if (playerRoot == null)
+            playerRoot = BuildNailong(arena + new Vector3(playerPos.x, 0f, playerPos.y));
+
         enemyRoot = BuildDog(arena + new Vector3(enemyPos.x, 0f, enemyPos.y));
 
         Fx.Play(SfxId.WaveStart);
@@ -315,6 +322,37 @@ public class BossDuel : MonoBehaviour
         go.transform.position = pos;
         PrepareModel(go);
         return go.transform;
+    }
+
+    // 奶龙用三视图广告牌（正面 / 侧面 / 背面），效果最接近原图
+    Transform BuildNailongBillboard(Vector3 pos)
+    {
+        spriteFront = MakeBillboardSprite("Art/mowang3_front", 3.0f);
+        spriteSide = MakeBillboardSprite("Art/mowang3_side", 3.0f);
+        spriteBack = MakeBillboardSprite("Art/mowang3_back", 3.0f);
+
+        if (spriteSide == null) return null;
+
+        var root = new GameObject("NailongBoss");
+        root.transform.position = pos;
+
+        var art = new GameObject("Art");
+        art.transform.SetParent(root.transform, false);
+
+        playerSprite = art.AddComponent<SpriteRenderer>();
+        playerSprite.sprite = spriteSide;
+        playerSprite.sortingOrder = 10;
+
+        return root.transform;
+    }
+
+    static Sprite MakeBillboardSprite(string resource, float worldHeight)
+    {
+        Texture2D tex = Resources.Load<Texture2D>(resource);
+        if (tex == null) return null;
+
+        float ppu = tex.height / Mathf.Max(0.1f, worldHeight);
+        return Sprite.Create(tex, new Rect(0f, 0f, tex.width, tex.height), new Vector2(0.5f, 0f), ppu);
     }
 
     // 3D 奶龙魔王（正面朝 -Z）
@@ -534,6 +572,7 @@ public class BossDuel : MonoBehaviour
             playerHp = Mathf.Min(playerMax, playerHp + 260f);
             enemyStun = 2.2f;
             playerCd[idx] = PlayerCdTime[idx];
+            playerFrontTimer = 0.7f;
             Fx.Text(arena + new Vector3(playerPos.x, 4.6f, playerPos.y), "+260",
                     new Color(0.5f, 1f, 0.6f), 22f);
             Vector3 pc = arena + new Vector3(playerPos.x, 0f, playerPos.y);
