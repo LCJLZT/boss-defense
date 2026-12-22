@@ -144,16 +144,16 @@ public class BossDuel : MonoBehaviour
         me = new Side { name = "奶龙魔王", maxHp = 260, hp = 260, maxEnergy = 3 };
         foe = new Side { name = "刀盾狗勇士", maxHp = 260, hp = 260, maxEnergy = 3 };
 
-        for (int i = 0; i < 4; i++) me.deck.Add(playerCards[0]);   // 龙爪斩
-        for (int i = 0; i < 2; i++) me.deck.Add(playerCards[1]);   // 龙息
-        for (int i = 0; i < 2; i++) me.deck.Add(playerCards[2]);   // 龙卷风
-        for (int i = 0; i < 2; i++) me.deck.Add(playerCards[3]);   // 咆哮
-        for (int i = 0; i < 2; i++) me.deck.Add(playerCards[4]);   // 龙鳞护体
-        for (int i = 0; i < 2; i++) me.deck.Add(playerCards[5]);   // 奶龙冲撞
-        for (int i = 0; i < 2; i++) me.deck.Add(playerCards[6]);   // 龙尾扫击
-        for (int i = 0; i < 2; i++) me.deck.Add(playerCards[7]);   // 龙鳞反击
-        me.deck.Add(playerCards[8]);                              // 龙威震荡
-        me.deck.Add(playerCards[9]);                              // 龙之吐纳
+        for (int i = 0; i < 40; i++) me.deck.Add(playerCards[0]);  // 龙爪斩
+        for (int i = 0; i < 20; i++) me.deck.Add(playerCards[1]);  // 龙息
+        for (int i = 0; i < 20; i++) me.deck.Add(playerCards[2]);  // 龙卷风
+        for (int i = 0; i < 20; i++) me.deck.Add(playerCards[3]);  // 咆哮
+        for (int i = 0; i < 20; i++) me.deck.Add(playerCards[4]);  // 龙鳞护体
+        for (int i = 0; i < 20; i++) me.deck.Add(playerCards[5]);  // 奶龙冲撞
+        for (int i = 0; i < 20; i++) me.deck.Add(playerCards[6]);  // 龙尾扫击
+        for (int i = 0; i < 20; i++) me.deck.Add(playerCards[7]);  // 龙鳞反击
+        for (int i = 0; i < 10; i++) me.deck.Add(playerCards[8]);  // 龙威震荡
+        for (int i = 0; i < 10; i++) me.deck.Add(playerCards[9]);  // 龙之吐纳
 
         for (int i = 0; i < 2; i++) foe.deck.Add(enemyCards[0]);   // 盾击
         for (int i = 0; i < 3; i++) foe.deck.Add(enemyCards[1]);   // 飞盾
@@ -980,7 +980,6 @@ public class BossDuel : MonoBehaviour
         smallStyle.normal.textColor = new Color(0.06f, 0.04f, 0.02f, 1f);
         GUI.Label(V(44f, 548f, 256f, 38f), "牌库 " + me.deck.Count + "   弃牌 " + me.discard.Count, smallStyle);
         smallStyle.normal.textColor = deckOld;
-        GUI.Label(V(572f, 540f, 384f, 38f), "刀盾狗 · 牌库 " + foe.deck.Count + "   弃牌 " + foe.discard.Count, smallStyle);
 
         Vector2 vp = new Vector2((Event.current.mousePosition.x - gox) / k, (Event.current.mousePosition.y - goy) / k);
 
