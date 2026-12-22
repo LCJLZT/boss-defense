@@ -549,7 +549,25 @@ public class BossDuel : MonoBehaviour
         if (playerRoot != null)
         {
             playerRoot.position = arena + new Vector3(playerPos.x, bob, playerPos.y);
-            playerRoot.rotation = Quaternion.Euler(0f, enemyPos.x > playerPos.x ? 90f : -90f, 0f);
+
+            if (playerSprite != null)
+            {
+                if (playerFrontTimer > 0f)
+                {
+                    playerFrontTimer -= Time.deltaTime;
+                    playerSprite.sprite = spriteFront;
+                    playerSprite.flipX = false;
+                }
+                else
+                {
+                    playerSprite.sprite = spriteSide;
+                    playerSprite.flipX = enemyPos.x < playerPos.x;
+                }
+            }
+            else
+            {
+                playerRoot.rotation = Quaternion.Euler(0f, enemyPos.x > playerPos.x ? 90f : -90f, 0f);
+            }
         }
 
         if (enemyRoot != null)
