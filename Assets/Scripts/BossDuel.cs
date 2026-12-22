@@ -1055,9 +1055,9 @@ public class BossDuel : MonoBehaviour
         Texture2D nameTex = (s == me) ? nameMeTex : nameFoeTex;
         if (nameTex != null)
         {
-            float nh = 54f * gk;
+            float nh = 50f * gk;
             float nw = nh * nameTex.width / nameTex.height;
-            GUI.DrawTexture(new Rect(r.x + pad, r.y - 4f * gk, nw, nh), nameTex, ScaleMode.ScaleToFit, true);
+            GUI.DrawTexture(new Rect(r.x + pad, r.y - 8f * gk, nw, nh), nameTex, ScaleMode.ScaleToFit, true);
         }
         else
         {
