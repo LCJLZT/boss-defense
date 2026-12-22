@@ -283,6 +283,9 @@ public class HeroEnemy : MonoBehaviour
 
     void Arrive()
     {
+        // 隐藏彩蛋：刀盾狗 Boss 走到巢穴时触发 3D 魔王对决
+        if (kind == HeroKind.Boss && BossDuel.CanStart && BossDuel.Begin(this)) return;
+
         if (nest != null) nest.TakeDamage(arriveDamage);
         Die(false);
     }

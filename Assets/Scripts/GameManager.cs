@@ -33,6 +33,18 @@ public class GameManager : MonoBehaviour
         Time.timeScale = State == "playing" ? 1f : 0f;
     }
 
+    /// <summary>彩蛋对决：暂停塔防玩法。</summary>
+    public void EnterDuel()
+    {
+        if (State == "playing") State = "duel";
+    }
+
+    /// <summary>彩蛋对决结束，回到塔防。</summary>
+    public void ResumePlay()
+    {
+        if (State == "duel") State = "playing";
+    }
+
     /// <summary>在开始画面上点了「开始游戏」。</summary>
     public void StartGame()
     {

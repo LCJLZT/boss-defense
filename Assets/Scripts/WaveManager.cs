@@ -201,7 +201,7 @@ public class WaveManager : MonoBehaviour
 
         for (int w = 0; w < waves.Count; w++)
         {
-            if (!GameManager.Ok) yield break;
+            if (!Running) yield break;
 
             currentWave = w;
             Wave cfg = waves[w];
@@ -222,7 +222,7 @@ public class WaveManager : MonoBehaviour
 
                     for (int i = 0; i < grp.count; i++)
                     {
-                        if (!GameManager.Ok) yield break;
+                        if (!Running) yield break;
 
                         SpawnOne(cfg, grp, w);
 
@@ -237,7 +237,7 @@ public class WaveManager : MonoBehaviour
             // 等这一波敌人清空（被击杀 或 到达巢穴）
             while (aliveCount > 0)
             {
-                if (!GameManager.Ok) yield break;
+                if (!Running) yield break;
                 yield return null;
             }
 
@@ -249,7 +249,7 @@ public class WaveManager : MonoBehaviour
                     ShopSystem.I.Begin(w + 1);
                     while (ShopSystem.I.IsOpen)
                     {
-                        if (!GameManager.Ok) yield break;
+                        if (!Running) yield break;
                         yield return null;
                     }
                 }
@@ -258,7 +258,7 @@ public class WaveManager : MonoBehaviour
                     NextWaveCountdown = interWaveDelay;
                     while (NextWaveCountdown > 0f)
                     {
-                        if (!GameManager.Ok) yield break;
+                        if (!Running) yield break;
                         NextWaveCountdown -= Time.deltaTime;
                         yield return null;
                     }
