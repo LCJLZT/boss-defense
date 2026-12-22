@@ -114,21 +114,32 @@ public class TitleScreen : MonoBehaviour
             GUI.Label(new Rect(0f, h * 0.06f + h * 0.145f, w, h * 0.07f), "这次我是 Boss", subStyle);
         }
 
-        // 开始按钮 + 隐藏关卡（下方草地）
+        // 开始按钮（下方草地）
         float bw = 300f * k;
         float bh = 74f * k;
-        float bw2 = 230f * k;
-        float bh2 = 62f * k;
-        float gap = 18f * k;
-        float total = bw + gap + bw2;
-        float bx = (w - total) * 0.5f;
-        float rowY = h * 0.80f;
-
-        if (GUI.Button(new Rect(bx, rowY, bw, bh), "开始游戏", buttonStyle))
+        if (GUI.Button(new Rect((w - bw) * 0.5f, h * 0.80f, bw, bh), "开始游戏", buttonStyle))
             gm.StartGame();
 
-        if (GUI.Button(new Rect(bx + bw + gap, rowY + (bh - bh2) * 0.5f, bw2, bh2), "隐藏关卡", buttonStyle))
+        // 点击标题图里的奶龙 → 隐藏彩蛋（背景按 ScaleAndCrop 铺满，这里换算成屏幕坐标）
+        float s = Mathf.Max(w / 1600f, h / 900f);
+        float iw = 1600f * s;
+        float ih = 900f * s;
+        float ox = (w - iw) * 0.5f;
+        float oy = (h - ih) * 0.5f;
+        Rect eggZone = new Rect(ox + 0.32f * iw, oy + 0.56f * ih, 0.23f * iw, 0.23f * ih);
+
+        Vector2 mp = Event.current.mousePosition;
+        if (eggZone.Contains(mp))
+        {
+            GUI.Label(new Rect(eggZone.x - 30f, eggZone.y - 44f, eggZone.width + 60f, 34f),
+                      "隐藏彩蛋哟～", hintStyle);
+        }
+
+        if (Event.current.type == EventType.MouseDown && Event.current.button == 0 && eggZone.Contains(mp))
+        {
+            Fx.Play(SfxId.HiddenEgg);
             BossDuel.Begin(null);
+        }
 
         GUI.Label(new Rect(0f, h * 0.905f, w, h * 0.06f),
                   "按任意键开始    ·    按 1 召唤怪兽  ·  鼠标拖动移动 / 合成", hintStyle);
