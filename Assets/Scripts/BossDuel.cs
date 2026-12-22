@@ -717,7 +717,7 @@ public class BossDuel : MonoBehaviour
             try
             {
                 titleFont = Font.CreateDynamicFontFromOSFont(
-                    new[] { "STHupo", "华文琥珀", "YouYuan", "幼圆", "Microsoft YaHei UI", "Microsoft YaHei" }, 48);
+                    new[] { "SimHei", "黑体", "Microsoft YaHei UI", "Microsoft YaHei" }, 48);
             }
             catch
             {
@@ -730,7 +730,7 @@ public class BossDuel : MonoBehaviour
             try
             {
                 bodyFont = Font.CreateDynamicFontFromOSFont(
-                    new[] { "Microsoft YaHei UI", "Microsoft YaHei", "微软雅黑", "SimHei", "黑体" }, 32);
+                    new[] { "SimHei", "黑体", "Microsoft YaHei UI", "Microsoft YaHei" }, 32);
             }
             catch
             {
@@ -741,59 +741,56 @@ public class BossDuel : MonoBehaviour
         if (titleFont != null) uiFont = titleFont;
 
         if (bgTex == null)
-        {
-            bgTex = Resources.Load<Texture2D>("Art/duel_bg5");
-            if (bgTex == null) bgTex = Resources.Load<Texture2D>("Art/duel_bg4");
-            if (bgTex == null) bgTex = Resources.Load<Texture2D>("Art/duel_bg3");
-        }
-        if (cardFrameTex == null) cardFrameTex = Resources.Load<Texture2D>("Art/card_frame");
+            bgTex = LoadOr("Art/duel_bg6", "Art/duel_bg5");
+        if (cardFrameTex == null)
+            cardFrameTex = LoadOr("Art/card_frame_px", "Art/card_frame");
         if (fxTex == null)
         {
             fxTex = new Texture2D[7];
-            fxTex[0] = Resources.Load<Texture2D>("Art/fx2_slash");
-            fxTex[1] = Resources.Load<Texture2D>("Art/fx2_fire");
-            fxTex[2] = Resources.Load<Texture2D>("Art/fx2_wind");
-            fxTex[3] = Resources.Load<Texture2D>("Art/fx2_roar");
-            fxTex[4] = Resources.Load<Texture2D>("Art/fx2_shield");
-            fxTex[5] = Resources.Load<Texture2D>("Art/fx2_hit");
-            fxTex[6] = Resources.Load<Texture2D>("Art/fx2_heal");
+            fxTex[0] = LoadOr("Art/fx3_slash", "Art/fx2_slash");
+            fxTex[1] = LoadOr("Art/fx3_fire", "Art/fx2_fire");
+            fxTex[2] = LoadOr("Art/fx3_wind", "Art/fx2_wind");
+            fxTex[3] = LoadOr("Art/fx3_roar", "Art/fx2_roar");
+            fxTex[4] = LoadOr("Art/fx3_shield", "Art/fx2_shield");
+            fxTex[5] = LoadOr("Art/fx3_hit", "Art/fx2_hit");
+            fxTex[6] = LoadOr("Art/fx3_heal", "Art/fx2_heal");
         }
-        if (naiTex == null) naiTex = Resources.Load<Texture2D>("Art/mowang3_front");
-        if (dogTex == null) dogTex = Resources.Load<Texture2D>("Art/dog3_front");
-        if (costTex == null) costTex = Resources.Load<Texture2D>("Art/card_cost");
+        if (naiTex == null) naiTex = LoadOr("Art/mowang_px3", "Art/mowang3_front");
+        if (dogTex == null) dogTex = LoadOr("Art/dog_px3", "Art/dog3_front");
+        if (costTex == null) costTex = LoadOr("Art/card_cost_px", "Art/card_cost");
 
         if (icons == null)
         {
             icons = new Texture2D[5];
-            icons[0] = Resources.Load<Texture2D>("Art/skill_1");
-            icons[1] = Resources.Load<Texture2D>("Art/skill_2");
-            icons[2] = Resources.Load<Texture2D>("Art/skill_3");
-            icons[3] = Resources.Load<Texture2D>("Art/skill_4");
-            icons[4] = Resources.Load<Texture2D>("Art/card_shield");
+            icons[0] = LoadOr("Art/px_icon_1", "Art/skill_1");
+            icons[1] = LoadOr("Art/px_icon_2", "Art/skill_2");
+            icons[2] = LoadOr("Art/px_icon_3", "Art/skill_3");
+            icons[3] = LoadOr("Art/px_icon_4", "Art/skill_4");
+            icons[4] = LoadOr("Art/px_icon_5", "Art/card_shield");
         }
 
-        Texture2D panelTex = Resources.Load<Texture2D>("Art/duel_panel4");
+        Texture2D panelTex = LoadOr("Art/duel_panel", "Art/duel_panel4");
         if (panelTex != null)
         {
-            panelStyle = new GUIStyle { border = new RectOffset(34, 34, 34, 34) };
+            panelStyle = new GUIStyle { border = new RectOffset(22, 22, 22, 22) };
             panelStyle.normal.background = panelTex;
         }
 
-        Texture2D cardTex = Resources.Load<Texture2D>("Art/duel_slot4");
+        Texture2D cardTex = LoadOr("Art/duel_slot", "Art/duel_slot4");
         if (cardTex != null)
         {
-            cardStyle = new GUIStyle { border = new RectOffset(30, 30, 30, 30) };
+            cardStyle = new GUIStyle { border = new RectOffset(22, 22, 22, 22) };
             cardStyle.normal.background = cardTex;
         }
 
-        Texture2D barBg = Resources.Load<Texture2D>("Art/duel_bar4_bg");
+        Texture2D barBg = LoadOr("Art/duel_bar_bg", "Art/duel_bar4_bg");
         if (barBg != null)
         {
             barBgStyle = new GUIStyle { border = new RectOffset(12, 12, 12, 12) };
             barBgStyle.normal.background = barBg;
         }
 
-        Texture2D barFill = Resources.Load<Texture2D>("Art/duel_bar4_fill");
+        Texture2D barFill = LoadOr("Art/duel_bar_fill", "Art/duel_bar4_fill");
         if (barFill != null)
         {
             barFillStyle = new GUIStyle { border = new RectOffset(12, 12, 12, 12) };
@@ -994,6 +991,20 @@ public class BossDuel : MonoBehaviour
         // 顶部提示
         if (phase == Phase.PlayerTurn && !ended)
             ShadowLabel(V(520f, 92f, 560f, 26f), "点击卡牌出牌 · 数字键 1~5 · E 结束回合", hintStyle, 1.6f);
+    }
+
+    static Texture2D TryLoadPx(string res)
+    {
+        Texture2D tex = Resources.Load<Texture2D>(res);
+        if (tex != null) tex.filterMode = FilterMode.Point;
+        return tex;
+    }
+
+    static Texture2D LoadOr(string a, string b)
+    {
+        Texture2D tex = TryLoadPx(a);
+        if (tex == null && !string.IsNullOrEmpty(b)) tex = TryLoadPx(b);
+        return tex;
     }
 
     void ShadowLabel(Rect r, string text, GUIStyle style, float off = 2f)
