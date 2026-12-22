@@ -39,6 +39,7 @@ public class BossDuel : MonoBehaviour
         public int strength;
         public int art;
         public bool selfCast;
+        public int id;
     }
 
     class Side
@@ -95,6 +96,8 @@ public class BossDuel : MonoBehaviour
     Texture2D bgTex, naiTex, dogTex, costTex, cardFrameTex;
     Texture2D[] icons;
     Texture2D[] fxTex;
+    Texture2D nameMeTex, nameFoeTex, btnEndTex;
+    Texture2D[] cardTxt;
     GUIStyle panelStyle, cardStyle, buttonStyle, barBgStyle, barFillStyle;
     GUIStyle nameStyle, smallStyle, bigBannerStyle, floatStyle;
     GUIStyle cardNameStyle, cardDescStyle, costNumStyle, barTextStyle, btnTextStyle, statusStyle, energyStyle;
@@ -187,6 +190,9 @@ public class BossDuel : MonoBehaviour
         enemyCards.Add(new CardDef { name = "连斩", desc = "造成 " + H + "2" + E + " 次 " + H + "18" + E + " 点伤害。", cost = 2, dmg = 18, hits = 2, art = 0 });
         enemyCards.Add(new CardDef { name = "战吼", desc = "回复 " + H + "40" + E + " 生命，\n" + H + "2" + E + " 回合内伤害 " + H + "+8" + E + "。", cost = 1, heal = 40, strength = 8, selfCast = true, art = 3 });
         enemyCards.Add(new CardDef { name = "举盾", desc = "获得 " + H + "30" + E + " 点护盾。", cost = 1, shield = 30, selfCast = true, art = 4 });
+
+        for (int i = 0; i < playerCards.Count; i++) playerCards[i].id = i;
+        for (int i = 0; i < enemyCards.Count; i++) enemyCards[i].id = 6 + i;
     }
 
     // ---------- 规则 ----------
@@ -762,6 +768,15 @@ public class BossDuel : MonoBehaviour
             fxTex[5] = LoadOr("Art/fx2_hit", "Art/fx3_hit");
             fxTex[6] = LoadOr("Art/fx2_heal", "Art/fx3_heal");
         }
+        if (nameMeTex == null) nameMeTex = LoadOr("Art/ui_name_me", null);
+        if (nameFoeTex == null) nameFoeTex = LoadOr("Art/ui_name_foe", null);
+        if (btnEndTex == null) btnEndTex = LoadOr("Art/ui_btn_end", null);
+        if (cardTxt == null)
+        {
+            cardTxt = new Texture2D[11];
+            for (int i = 0; i < 11; i++)
+                cardTxt[i] = LoadOr("Art/cardtxt_" + i, null);
+        }
         if (naiTex == null) naiTex = LoadOr("Art/mowang3_front", "Art/mowang_px3");
         if (dogTex == null) dogTex = LoadOr("Art/dog3_front", "Art/dog_px3");
         if (costTex == null) costTex = LoadOr("Art/card_cost", "Art/card_cost_px");
@@ -917,7 +932,17 @@ public class BossDuel : MonoBehaviour
             else if (cardStyle != null) GUI.Box(br, GUIContent.none, cardStyle);
             else Fill(br, new Color(0.9f, 0.84f, 0.7f, 1f));
             if (over) Fill(br, new Color(1f, 0.90f, 0.5f, 0.18f));
-            GUI.Label(br, "结束回合 (E)", btnTextStyle);
+            if (btnEndTex != null)
+            {
+                float th = br.height * 0.62f;
+                float tw = th * btnEndTex.width / btnEndTex.height;
+                GUI.DrawTexture(new Rect(br.center.x - tw * 0.5f, br.center.y - th * 0.5f, tw, th),
+                                btnEndTex, ScaleMode.ScaleToFit, true);
+            }
+            else
+            {
+                GUI.Label(br, "结束回合 (E)", btnTextStyle);
+            }
         }
 
         // 手牌
@@ -1027,7 +1052,17 @@ public class BossDuel : MonoBehaviour
     {
         float pad = 6f * gk;
 
-        ShadowLabel(new Rect(r.x + pad, r.y - 2f * gk, r.width * 0.62f, 44f * gk), s.name, nameStyle, 2.2f);
+        Texture2D nameTex = (s == me) ? nameMeTex : nameFoeTex;
+        if (nameTex != null)
+        {
+            float nh = 46f * gk;
+            float nw = nh * nameTex.width / nameTex.height;
+            GUI.DrawTexture(new Rect(r.x + pad, r.y - 4f * gk, nw, nh), nameTex, ScaleMode.ScaleToFit, true);
+        }
+        else
+        {
+            ShadowLabel(new Rect(r.x + pad, r.y - 2f * gk, r.width * 0.62f, 44f * gk), s.name, nameStyle, 2.2f);
+        }
         ShadowLabel(new Rect(r.x + r.width - 152f * gk, r.y + 6f * gk, 146f * gk, 30f * gk),
                     "HP " + s.hp, smallStyle, 2f);
 
@@ -1089,10 +1124,18 @@ public class BossDuel : MonoBehaviour
                             icon, ScaleMode.ScaleToFit, true);
         }
 
-        GUI.Label(new Rect(r.x + r.width * 0.07f, r.y + r.height * 0.022f, r.width * 0.86f, r.height * 0.128f),
-                  c.name, cardNameStyle);
-        GUI.Label(new Rect(r.x + r.width * 0.07f, r.y + r.height * 0.60f, r.width * 0.86f, r.height * 0.365f),
-                  c.desc, cardDescStyle);
+        Texture2D txt = (cardTxt != null && c.id >= 0 && c.id < cardTxt.Length) ? cardTxt[c.id] : null;
+        if (txt != null)
+        {
+            GUI.DrawTexture(r, txt, ScaleMode.StretchToFill, true);
+        }
+        else
+        {
+            GUI.Label(new Rect(r.x + r.width * 0.07f, r.y + r.height * 0.022f, r.width * 0.86f, r.height * 0.128f),
+                      c.name, cardNameStyle);
+            GUI.Label(new Rect(r.x + r.width * 0.07f, r.y + r.height * 0.60f, r.width * 0.86f, r.height * 0.365f),
+                      c.desc, cardDescStyle);
+        }
 
         float orb = r.width * 0.26f;
         Rect orbRect = new Rect(r.x - orb * 0.16f, r.y - orb * 0.14f, orb, orb);
