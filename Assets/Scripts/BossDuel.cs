@@ -37,6 +37,9 @@ public class BossDuel : MonoBehaviour
         public int vuln;
         public int stun;
         public int strength;
+        public int draw;
+        public int energy;
+        public int weak;
         public int art;
         public bool selfCast;
         public int id;
@@ -48,7 +51,7 @@ public class BossDuel : MonoBehaviour
         public int hp, maxHp;
         public int shield;
         public int energy, maxEnergy = 3;
-        public int burn, vuln, stun;
+        public int burn, vuln, stun, weak;
         public int strength, strengthTurns;
         public float hitFlash;
         public List<CardDef> deck = new List<CardDef>();
@@ -147,12 +150,19 @@ public class BossDuel : MonoBehaviour
         for (int i = 0; i < 2; i++) me.deck.Add(playerCards[3]);   // 咆哮
         for (int i = 0; i < 2; i++) me.deck.Add(playerCards[4]);   // 龙鳞护体
         for (int i = 0; i < 2; i++) me.deck.Add(playerCards[5]);   // 奶龙冲撞
+        for (int i = 0; i < 2; i++) me.deck.Add(playerCards[6]);   // 龙尾扫击
+        for (int i = 0; i < 2; i++) me.deck.Add(playerCards[7]);   // 龙鳞反击
+        me.deck.Add(playerCards[8]);                              // 龙威震荡
+        me.deck.Add(playerCards[9]);                              // 龙之吐纳
 
         for (int i = 0; i < 2; i++) foe.deck.Add(enemyCards[0]);   // 盾击
         for (int i = 0; i < 3; i++) foe.deck.Add(enemyCards[1]);   // 飞盾
         for (int i = 0; i < 2; i++) foe.deck.Add(enemyCards[2]);   // 连斩
         for (int i = 0; i < 2; i++) foe.deck.Add(enemyCards[3]);   // 战吼
-        for (int i = 0; i < 3; i++) foe.deck.Add(enemyCards[4]);   // 举盾
+        for (int i = 0; i < 2; i++) foe.deck.Add(enemyCards[4]);   // 举盾
+        for (int i = 0; i < 3; i++) foe.deck.Add(enemyCards[5]);   // 恶犬扑咬
+        for (int i = 0; i < 2; i++) foe.deck.Add(enemyCards[6]);   // 盾墙
+        for (int i = 0; i < 2; i++) foe.deck.Add(enemyCards[7]);   // 威吓
 
         Shuffle(me.deck);
         Shuffle(foe.deck);
@@ -200,6 +210,10 @@ public class BossDuel : MonoBehaviour
         playerCards.Add(new CardDef { name = "咆哮", desc = "回复 " + H + "45" + E + " 生命，\n眩晕敌人 " + H + "1" + E + " 回合。", cost = 2, heal = 45, stun = 1, selfCast = true, art = 3 });
         playerCards.Add(new CardDef { name = "龙鳞护体", desc = "获得 " + H + "35" + E + " 点护盾。", cost = 1, shield = 35, selfCast = true, art = 4 });
         playerCards.Add(new CardDef { name = "奶龙冲撞", desc = "造成 " + H + "18" + E + " 点伤害。", cost = 1, dmg = 18, art = 0 });
+        playerCards.Add(new CardDef { name = "龙尾扫击", desc = "造成 " + H + "14" + E + " 点伤害，\n抽 " + H + "1" + E + " 张牌。", cost = 1, dmg = 14, draw = 1, art = 2 });
+        playerCards.Add(new CardDef { name = "龙鳞反击", desc = "获得 " + H + "18" + E + " 点护盾，\n抽 " + H + "1" + E + " 张牌。", cost = 1, shield = 18, draw = 1, selfCast = true, art = 4 });
+        playerCards.Add(new CardDef { name = "龙威震荡", desc = "造成 " + H + "22" + E + " 点伤害，\n敌人虚弱 " + H + "2" + E + " 回合。", cost = 2, dmg = 22, weak = 2, art = 3 });
+        playerCards.Add(new CardDef { name = "龙之吐纳", desc = "获得 " + H + "1" + E + " 点能量，\n抽 " + H + "1" + E + " 张牌。", cost = 0, energy = 1, draw = 1, selfCast = true, art = 3 });
 
         enemyCards = new List<CardDef>();
         enemyCards.Add(new CardDef { name = "盾击", desc = "造成 " + H + "26" + E + " 点伤害，\n眩晕敌人 " + H + "1" + E + " 回合。", cost = 2, dmg = 26, stun = 1, art = 4 });
@@ -207,9 +221,12 @@ public class BossDuel : MonoBehaviour
         enemyCards.Add(new CardDef { name = "连斩", desc = "造成 " + H + "2" + E + " 次 " + H + "18" + E + " 点伤害。", cost = 2, dmg = 18, hits = 2, art = 0 });
         enemyCards.Add(new CardDef { name = "战吼", desc = "回复 " + H + "40" + E + " 生命，\n" + H + "2" + E + " 回合内伤害 " + H + "+8" + E + "。", cost = 1, heal = 40, strength = 8, selfCast = true, art = 3 });
         enemyCards.Add(new CardDef { name = "举盾", desc = "获得 " + H + "30" + E + " 点护盾。", cost = 1, shield = 30, selfCast = true, art = 4 });
+        enemyCards.Add(new CardDef { name = "恶犬扑咬", desc = "造成 " + H + "22" + E + " 点伤害。", cost = 1, dmg = 22, art = 0 });
+        enemyCards.Add(new CardDef { name = "盾墙", desc = "获得 " + H + "22" + E + " 点护盾，\n抽 " + H + "1" + E + " 张牌。", cost = 1, shield = 22, draw = 1, selfCast = true, art = 4 });
+        enemyCards.Add(new CardDef { name = "威吓", desc = "使敌人虚弱 " + H + "2" + E + " 回合。", cost = 1, weak = 2, art = 3 });
 
         for (int i = 0; i < playerCards.Count; i++) playerCards[i].id = i;
-        for (int i = 0; i < enemyCards.Count; i++) enemyCards[i].id = 6 + i;
+        for (int i = 0; i < enemyCards.Count; i++) enemyCards[i].id = playerCards.Count + i;
     }
 
     // ---------- 规则 ----------
@@ -361,6 +378,7 @@ public class BossDuel : MonoBehaviour
             {
                 int dmg = c.dmg;
                 if (src.strengthTurns > 0) dmg += src.strength;
+                if (src.weak > 0) dmg = Mathf.RoundToInt(dmg * 0.75f);
                 if (dst.vuln > 0) dmg = Mathf.RoundToInt(dmg * 1.5f);
                 Hit(dst, dmg);
                 AddFloat("-" + dmg, tx + (i - (hits - 1) * 0.5f) * 52f, ty, new Color(1f, 0.86f, 0.3f), 42f);
@@ -403,6 +421,24 @@ public class BossDuel : MonoBehaviour
             src.strength = c.strength;
             src.strengthTurns = 2;
             AddFloat("攻击 +" + c.strength, fromPlayer ? 230f : 1320f, ty, new Color(1f, 0.72f, 0.42f), 28f);
+        }
+
+        if (c.weak > 0)
+        {
+            dst.weak = Mathf.Max(dst.weak, c.weak);
+            AddFloat("虚弱 " + dst.weak, tx, ty - 54f, new Color(0.72f, 0.62f, 1f), 28f);
+        }
+
+        if (c.draw > 0)
+        {
+            Draw(src, c.draw);
+            AddFloat("抽 " + c.draw + " 张", fromPlayer ? 230f : 1320f, ty + 56f, new Color(0.75f, 0.9f, 1f), 26f);
+        }
+
+        if (c.energy > 0)
+        {
+            src.energy += c.energy;
+            AddFloat("能量 +" + c.energy, fromPlayer ? 230f : 1320f, ty + 56f, new Color(1f, 0.9f, 0.4f), 28f);
         }
     }
 
@@ -457,6 +493,7 @@ public class BossDuel : MonoBehaviour
         me.hand.Clear();
 
         if (me.vuln > 0) me.vuln--;
+        if (me.weak > 0) me.weak--;
         if (me.strengthTurns > 0)
         {
             me.strengthTurns--;
@@ -527,6 +564,7 @@ public class BossDuel : MonoBehaviour
         foe.hand.Clear();
 
         if (foe.vuln > 0) foe.vuln--;
+        if (foe.weak > 0) foe.weak--;
         if (foe.strengthTurns > 0)
         {
             foe.strengthTurns--;
@@ -577,6 +615,7 @@ public class BossDuel : MonoBehaviour
             me.discard.AddRange(me.hand);
             me.hand.Clear();
             if (me.vuln > 0) me.vuln--;
+            if (me.weak > 0) me.weak--;
             if (me.strengthTurns > 0)
             {
                 me.strengthTurns--;
@@ -791,8 +830,8 @@ public class BossDuel : MonoBehaviour
         if (btnEndTex == null) btnEndTex = LoadOr("Art/ui_btn_end", null);
         if (cardTxt == null)
         {
-            cardTxt = new Texture2D[11];
-            for (int i = 0; i < 11; i++)
+            cardTxt = new Texture2D[18];
+            for (int i = 0; i < 18; i++)
                 cardTxt[i] = LoadOr("Art/cardtxt_" + i, null);
         }
         if (naiTex == null) naiTex = LoadOr("Art/mowang3_front", "Art/mowang_px3");
@@ -841,7 +880,8 @@ public class BossDuel : MonoBehaviour
 
         nameStyle = MakeText(40, FontStyle.Bold, new Color(1f, 1f, 1f), TextAnchor.MiddleLeft, k);
         smallStyle = MakeText(21, FontStyle.Normal, new Color(0.99f, 0.97f, 1f), TextAnchor.MiddleLeft, k);
-        bigBannerStyle = MakeText(76, FontStyle.Bold, new Color(1f, 0.95f, 0.66f), TextAnchor.MiddleCenter, k);
+        bigBannerStyle = MakeText(72, FontStyle.Bold, new Color(1f, 0.95f, 0.66f), TextAnchor.MiddleCenter, k);
+        bigBannerStyle.clipping = TextClipping.Overflow;
         floatStyle = MakeText(46, FontStyle.Bold, Color.white, TextAnchor.MiddleCenter, k);
         cardNameStyle = MakeText(30, FontStyle.Bold, new Color(0.17f, 0.06f, 0.01f), TextAnchor.MiddleCenter, k);
         cardDescStyle = MakeText(19, FontStyle.Normal, new Color(0.13f, 0.05f, 0.01f), TextAnchor.UpperCenter, k);
@@ -936,8 +976,10 @@ public class BossDuel : MonoBehaviour
             ShadowLabel(V(226f, 510f, 240f, 42f), "能量 " + me.energy + " / " + me.maxEnergy, energyStyle, 2.5f);
         }
 
-        ShadowLabel(V(44f, 558f, 320f, 28f), "牌库 " + me.deck.Count + "   弃牌 " + me.discard.Count, smallStyle, 2f);
-        ShadowLabel(V(640f, 550f, 320f, 28f), "刀盾狗 · 牌库 " + foe.deck.Count + "   弃牌 " + foe.discard.Count, smallStyle, 2f);
+        Fill(V(38f, 552f, 250f, 30f), new Color(0.05f, 0.03f, 0.10f, 0.55f));
+        ShadowLabel(V(48f, 554f, 240f, 26f), "牌库 " + me.deck.Count + "   弃牌 " + me.discard.Count, smallStyle, 2f);
+        Fill(V(566f, 544f, 388f, 30f), new Color(0.05f, 0.03f, 0.10f, 0.55f));
+        ShadowLabel(V(576f, 546f, 370f, 26f), "刀盾狗 · 牌库 " + foe.deck.Count + "   弃牌 " + foe.discard.Count, smallStyle, 2f);
 
         Vector2 vp = new Vector2((Event.current.mousePosition.x - gox) / k, (Event.current.mousePosition.y - goy) / k);
 
@@ -1033,10 +1075,10 @@ public class BossDuel : MonoBehaviour
             Color main = new Color(1f, 0.90f, 0.55f, alpha);
 
             bigBannerStyle.normal.textColor = shadow;
-            GUI.Label(V(405f, 402f, 800f, 92f), bannerText, bigBannerStyle);
-            GUI.Label(V(397f, 393f, 800f, 92f), bannerText, bigBannerStyle);
+            GUI.Label(V(304f, 374f, 1040f, 150f), bannerText, bigBannerStyle);
+            GUI.Label(V(397f, 364f, 1040f, 150f), bannerText, bigBannerStyle);
             bigBannerStyle.normal.textColor = main;
-            GUI.Label(V(400f, 396f, 800f, 92f), bannerText, bigBannerStyle);
+            GUI.Label(V(300f, 368f, 1040f, 150f), bannerText, bigBannerStyle);
             bigBannerStyle.normal.textColor = old;
         }
 
@@ -1109,6 +1151,7 @@ public class BossDuel : MonoBehaviour
         string st = "";
         if (s.shield > 0) st += "护盾 " + s.shield + "   ";
         if (s.vuln > 0) st += "破防 " + s.vuln + "   ";
+        if (s.weak > 0) st += "虚弱 " + s.weak + "   ";
         if (s.burn > 0) st += "燃烧 " + s.burn + "   ";
         if (s.stun > 0) st += "眩晕 " + s.stun + "   ";
         if (s.strengthTurns > 0) st += "攻击 +" + s.strength + " (" + s.strengthTurns + " 回合)";
