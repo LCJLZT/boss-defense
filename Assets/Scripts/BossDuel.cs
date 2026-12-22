@@ -598,6 +598,10 @@ public class BossDuel : MonoBehaviour
             enemyStun = 2.2f;
             playerCd[idx] = PlayerCdTime[idx];
             playerFrontTimer = 0.7f;
+
+            Fx.Play(SfxId.NailongSay);
+            Fx.Play(SfxId.DuelRoar);
+
             Fx.Text(arena + new Vector3(playerPos.x, 4.6f, playerPos.y), "+260",
                     new Color(0.5f, 1f, 0.6f), 22f);
             Vector3 pc = arena + new Vector3(playerPos.x, 0f, playerPos.y);
@@ -617,6 +621,11 @@ public class BossDuel : MonoBehaviour
 
         float dmg = idx == 0 ? 110f : (idx == 1 ? 155f : 120f);
         playerCd[idx] = PlayerCdTime[idx];
+
+        Fx.Play(SfxId.NailongSay);
+        if (idx == 0) Fx.Play(SfxId.DuelSlash);
+        else if (idx == 1) Fx.Play(SfxId.DuelFire);
+        else Fx.Play(SfxId.DuelWind);
 
         Vector3 mid = arena + new Vector3((playerPos.x + enemyPos.x) * 0.5f, 1.9f,
                                           (playerPos.y + enemyPos.y) * 0.5f);
@@ -674,6 +683,10 @@ public class BossDuel : MonoBehaviour
             enemyCd[3] = EnemyCdTime[3];
             enemyHp = Mathf.Min(enemyMax, enemyHp + 200f);
             enemyHaste = 3f;
+
+            Fx.Play(SfxId.DogSay);
+            Fx.Play(SfxId.DuelTaunt);
+
             Fx.Text(arena + new Vector3(enemyPos.x, 4.6f, enemyPos.y), "战吼!",
                     new Color(1f, 0.6f, 0.3f), 22f);
             Vector3 ec = arena + new Vector3(enemyPos.x, 0f, enemyPos.y);
@@ -685,6 +698,10 @@ public class BossDuel : MonoBehaviour
         if (enemyCd[1] <= 0f && dist <= 10f && dist > 3.6f)
         {
             enemyCd[1] = EnemyCdTime[1];
+
+            Fx.Play(SfxId.DogSay);
+            Fx.Play(SfxId.DuelShield);
+
             SpawnFireball(arena + new Vector3(enemyPos.x, 1.5f, enemyPos.y),
                           arena + new Vector3(playerPos.x, 1.5f, playerPos.y),
                           new Color(0.8f, 0.85f, 0.95f), 0.2f, 0.5f);
@@ -698,6 +715,10 @@ public class BossDuel : MonoBehaviour
             if (enemyCd[0] <= 0f)
             {
                 enemyCd[0] = EnemyCdTime[0];
+
+                Fx.Play(SfxId.DogSay);
+                Fx.Play(SfxId.DuelShield);
+
                 SpawnRing(arena + new Vector3(playerPos.x, 0.9f, playerPos.y), 0.4f, 1.8f, new Color(0.85f, 0.88f, 0.96f), 0.25f);
                 SpawnFlash(arena + new Vector3(playerPos.x, 1.4f, playerPos.y), new Color(0.85f, 0.88f, 0.96f), 0.22f);
                 Lunge(enemyRoot, enemyPos, playerPos);
@@ -708,6 +729,10 @@ public class BossDuel : MonoBehaviour
             if (enemyCd[2] <= 0f)
             {
                 enemyCd[2] = EnemyCdTime[2];
+
+                Fx.Play(SfxId.DogSay);
+                Fx.Play(SfxId.DuelCombo);
+
                 Vector3 dToP = arena + new Vector3(playerPos.x - enemyPos.x, 0f, playerPos.y - enemyPos.y);
                 if (dToP.sqrMagnitude < 0.0001f) dToP = Vector3.right;
                 dToP.Normalize();

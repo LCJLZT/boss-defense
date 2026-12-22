@@ -8,7 +8,18 @@ public enum SfxId
     WaveStart = 3,
     Win = 4,
     Lose = 5,
-    MinionDie = 6
+    MinionDie = 6,
+
+    // 彩蛋魔王对决
+    DuelSlash = 7,
+    DuelFire = 8,
+    DuelWind = 9,
+    DuelRoar = 10,
+    DuelShield = 11,
+    DuelCombo = 12,
+    DuelTaunt = 13,
+    NailongSay = 14,
+    DogSay = 15
 }
 
 /// <summary>
@@ -98,6 +109,20 @@ public static class Fx
         arr[(int)SfxId.Win] = MakeChord("fx_win", 0.65f, new[] { 523f, 659f, 784f }, 0.20f);
         arr[(int)SfxId.Lose] = MakeTone("fx_lose", 0.65f, 320f, 85f, 0.30f, 0.10f);
         arr[(int)SfxId.MinionDie] = MakeTone("fx_miniondie", 0.24f, 440f, 120f, 0.30f, 0.15f);
+
+        // 彩蛋魔王对决的音效
+        arr[(int)SfxId.DuelSlash] = MakeTone("fx_duel_slash", 0.16f, 1500f, 500f, 0.36f, 0.40f);
+        arr[(int)SfxId.DuelFire] = MakeTone("fx_duel_fire", 0.50f, 220f, 80f, 0.42f, 0.50f);
+        arr[(int)SfxId.DuelWind] = MakeTone("fx_duel_wind", 0.55f, 180f, 720f, 0.32f, 0.32f);
+        arr[(int)SfxId.DuelRoar] = MakeTone("fx_duel_roar", 0.60f, 150f, 70f, 0.46f, 0.60f);
+        arr[(int)SfxId.DuelShield] = MakeTone("fx_duel_shield", 0.18f, 2200f, 1400f, 0.30f, 0.50f);
+        arr[(int)SfxId.DuelCombo] = MakeTone("fx_duel_combo", 0.20f, 900f, 300f, 0.30f, 0.36f);
+        arr[(int)SfxId.DuelTaunt] = MakeTone("fx_duel_taunt", 0.45f, 300f, 900f, 0.30f, 0.40f);
+
+        // 语音（Resources/Audio 下的 wav）
+        arr[(int)SfxId.NailongSay] = Resources.Load<AudioClip>("Audio/nailong_say");
+        arr[(int)SfxId.DogSay] = Resources.Load<AudioClip>("Audio/dog_say");
+
         return arr;
     }
 
