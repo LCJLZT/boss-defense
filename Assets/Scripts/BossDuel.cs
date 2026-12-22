@@ -336,6 +336,15 @@ public class BossDuel : MonoBehaviour
 
         Prim(PrimitiveType.Capsule, "Tail", t, new Vector3(1.0f, 0.72f, 1.15f), new Vector3(0.34f, 0.6f, 0.34f), yellow, new Vector3(-45f, 0f, -25f));
 
+        // 角 / 腮红 / 披风金边
+        Material pink = Mat(new Color(1f, 0.55f, 0.5f));
+        Material goldTrim = Mat(new Color(0.87f, 0.72f, 0.36f));
+        Prim(PrimitiveType.Capsule, "HornL", t, new Vector3(-0.52f, 2.58f, 0.12f), new Vector3(0.22f, 0.34f, 0.22f), red, new Vector3(0f, 0f, 25f));
+        Prim(PrimitiveType.Capsule, "HornR", t, new Vector3( 0.52f, 2.58f, 0.12f), new Vector3(0.22f, 0.34f, 0.22f), red, new Vector3(0f, 0f, -25f));
+        Prim(PrimitiveType.Sphere, "CheekL", t, new Vector3(-0.92f, 1.55f, -0.82f), new Vector3(0.36f, 0.24f, 0.16f), pink, Vector3.zero);
+        Prim(PrimitiveType.Sphere, "CheekR", t, new Vector3( 0.92f, 1.55f, -0.82f), new Vector3(0.36f, 0.24f, 0.16f), pink, Vector3.zero);
+        Prim(PrimitiveType.Cube, "CapeTrim", t, new Vector3(0f, 2.34f, 0.98f), new Vector3(2.45f, 0.16f, 0.16f), goldTrim, Vector3.zero);
+
         ShadowDisc(t, 1.3f);
         return root.transform;
     }
@@ -378,6 +387,14 @@ public class BossDuel : MonoBehaviour
 
         Prim(PrimitiveType.Cube, "Sword", t, new Vector3(1.2f, 2.05f, -0.35f), new Vector3(0.13f, 1.25f, 0.24f), blade, new Vector3(0f, 0f, -22f));
         Prim(PrimitiveType.Cube, "Hilt", t, new Vector3(1.02f, 1.5f, -0.35f), new Vector3(0.34f, 0.12f, 0.16f), gold, new Vector3(0f, 0f, -22f));
+
+        // 羽饰 / 腰带 / 护肩 / 披风
+        Material plume = Mat(new Color(0.75f, 0.12f, 0.16f));
+        Prim(PrimitiveType.Capsule, "Plume", t, new Vector3(0f, 3.12f, 0.24f), new Vector3(0.18f, 0.36f, 0.18f), plume, new Vector3(28f, 0f, 0f));
+        Prim(PrimitiveType.Cylinder, "Belt", t, new Vector3(0f, 0.95f, 0f), new Vector3(0.92f, 0.05f, 0.82f), gold, Vector3.zero);
+        Prim(PrimitiveType.Sphere, "PadL", t, new Vector3(-0.72f, 1.92f, 0f), new Vector3(0.46f, 0.3f, 0.46f), steel, Vector3.zero);
+        Prim(PrimitiveType.Sphere, "PadR", t, new Vector3( 0.72f, 1.92f, 0f), new Vector3(0.46f, 0.3f, 0.46f), steel, Vector3.zero);
+        Prim(PrimitiveType.Cube, "Tabard", t, new Vector3(0f, 0.95f, -0.52f), new Vector3(0.5f, 0.9f, 0.1f), plume, Vector3.zero);
 
         ShadowDisc(t, 1.1f);
         return root.transform;
@@ -490,7 +507,10 @@ public class BossDuel : MonoBehaviour
             playerCd[idx] = PlayerCdTime[idx];
             Fx.Text(arena + new Vector3(playerPos.x, 4.6f, playerPos.y), "+260",
                     new Color(0.5f, 1f, 0.6f), 22f);
-            SpawnFx("Art/fx_spark", arena + new Vector3(playerPos.x, 1.8f, playerPos.y), 2.8f, 0.35f);
+            Vector3 pc = arena + new Vector3(playerPos.x, 0f, playerPos.y);
+            SpawnRing(pc, 0.6f, 4.6f, new Color(1f, 0.85f, 0.4f), 0.45f);
+            SpawnRing(pc, 0.4f, 3.0f, new Color(1f, 0.96f, 0.7f), 0.35f);
+            SpawnFlash(pc + Vector3.up * 1.2f, new Color(1f, 0.8f, 0.35f), 0.3f);
             return;
         }
 
@@ -508,12 +528,26 @@ public class BossDuel : MonoBehaviour
         Vector3 mid = arena + new Vector3((playerPos.x + enemyPos.x) * 0.5f, 1.9f,
                                           (playerPos.y + enemyPos.y) * 0.5f);
 
+        Vector3 fromW = arena + new Vector3(playerPos.x, 1.7f, playerPos.y);
+        Vector3 toW = arena + new Vector3(enemyPos.x, 1.7f, enemyPos.y);
+        Vector3 dirW = toW - fromW;
+        dirW.y = 0f;
+        if (dirW.sqrMagnitude < 0.0001f) dirW = Vector3.forward;
+        dirW.Normalize();
+
         if (idx == 0)
-            SpawnFx("Art/fx_slash", mid, 2.8f, 0.25f);
+        {
+            SpawnSlash(fromW + dirW * 1.3f, dirW, new Color(1f, 0.86f, 0.5f), 2.8f, 0.2f);
+            SpawnRing(toW, 0.5f, 1.8f, new Color(1f, 0.75f, 0.3f), 0.22f);
+        }
         else if (idx == 1)
-            SpawnFx("Art/fx_flame", arena + new Vector3(enemyPos.x, 2.0f, enemyPos.y), 3.0f, 0.35f);
+        {
+            SpawnFireball(fromW + Vector3.up * 0.4f, toW, new Color(1f, 0.55f, 0.15f), 0.22f, 0.6f);
+        }
         else
-            SpawnFx("Art/fx_spark", mid, 3.4f, 0.35f);
+        {
+            SpawnTornado(toW, new Color(0.55f, 0.85f, 1f), 0.75f);
+        }
 
         Lunge(playerRoot, playerPos, enemyPos);
         DamageEnemy(dmg);
@@ -549,15 +583,18 @@ public class BossDuel : MonoBehaviour
             enemyHaste = 3f;
             Fx.Text(arena + new Vector3(enemyPos.x, 4.6f, enemyPos.y), "战吼!",
                     new Color(1f, 0.6f, 0.3f), 22f);
-            SpawnFx("Art/fx_spark", arena + new Vector3(enemyPos.x, 1.8f, enemyPos.y), 2.4f, 0.3f);
+            Vector3 ec = arena + new Vector3(enemyPos.x, 0f, enemyPos.y);
+            SpawnRing(ec, 0.5f, 3.8f, new Color(1f, 0.55f, 0.3f), 0.4f);
+            SpawnFlash(ec + Vector3.up * 1.2f, new Color(1f, 0.6f, 0.3f), 0.28f);
             return;
         }
 
         if (enemyCd[1] <= 0f && dist <= 10f && dist > 3.6f)
         {
             enemyCd[1] = EnemyCdTime[1];
-            SpawnFx("Art/fx_slash", arena + new Vector3((playerPos.x + enemyPos.x) * 0.5f, 1.9f,
-                                                        (playerPos.y + enemyPos.y) * 0.5f), 2.4f, 0.25f);
+            SpawnFireball(arena + new Vector3(enemyPos.x, 1.5f, enemyPos.y),
+                          arena + new Vector3(playerPos.x, 1.5f, playerPos.y),
+                          new Color(0.8f, 0.85f, 0.95f), 0.2f, 0.5f);
             Lunge(enemyRoot, enemyPos, playerPos);
             HitPlayer(95f, "飞盾");
             return;
@@ -568,7 +605,8 @@ public class BossDuel : MonoBehaviour
             if (enemyCd[0] <= 0f)
             {
                 enemyCd[0] = EnemyCdTime[0];
-                SpawnFx("Art/fx_spark", arena + new Vector3(playerPos.x, 1.6f, playerPos.y), 2.2f, 0.3f);
+                SpawnRing(arena + new Vector3(playerPos.x, 0.9f, playerPos.y), 0.4f, 1.8f, new Color(0.85f, 0.88f, 0.96f), 0.25f);
+                SpawnFlash(arena + new Vector3(playerPos.x, 1.4f, playerPos.y), new Color(0.85f, 0.88f, 0.96f), 0.22f);
                 Lunge(enemyRoot, enemyPos, playerPos);
                 HitPlayer(85f, "盾击");
                 return;
@@ -577,7 +615,11 @@ public class BossDuel : MonoBehaviour
             if (enemyCd[2] <= 0f)
             {
                 enemyCd[2] = EnemyCdTime[2];
-                SpawnFx("Art/fx_slash", arena + new Vector3(playerPos.x, 1.9f, playerPos.y), 2.8f, 0.3f);
+                Vector3 dToP = arena + new Vector3(playerPos.x - enemyPos.x, 0f, playerPos.y - enemyPos.y);
+                if (dToP.sqrMagnitude < 0.0001f) dToP = Vector3.right;
+                dToP.Normalize();
+                SpawnSlash(arena + new Vector3(playerPos.x, 1.3f, playerPos.y) - dToP, dToP, new Color(0.92f, 0.95f, 1f), 2.4f, 0.18f);
+                SpawnSlash(arena + new Vector3(playerPos.x, 2.1f, playerPos.y) - dToP, dToP, new Color(1f, 0.85f, 0.5f), 2.2f, 0.22f);
                 Lunge(enemyRoot, enemyPos, playerPos);
                 HitPlayer(130f, "连斩");
             }
@@ -641,6 +683,190 @@ public class BossDuel : MonoBehaviour
     {
         SpriteRenderer sr = MakeSpriteAt("Fx", resource, pos, size, 20, new Vector2(0.5f, 0.5f));
         Destroy(sr.gameObject, life);
+    }
+
+    // ---------------------------------------------------------- 技能特效
+
+    void SpawnRing(Vector3 center, float from, float to, Color color, float time)
+    {
+        StartCoroutine(RingRoutine(center, from, to, color, time));
+    }
+
+    IEnumerator RingRoutine(Vector3 center, float from, float to, Color color, float time)
+    {
+        var go = new GameObject("RingFx");
+        var lr = go.AddComponent<LineRenderer>();
+        lr.useWorldSpace = true;
+        lr.loop = true;
+        lr.positionCount = 40;
+        lr.startWidth = 0.14f;
+        lr.endWidth = 0.14f;
+        lr.material = VisualUtil.LineMaterial();
+        lr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        lr.receiveShadows = false;
+
+        float t = 0f;
+        while (t < time)
+        {
+            t += Time.deltaTime;
+            float k = Mathf.Clamp01(t / time);
+            float r = Mathf.Lerp(from, to, k);
+
+            for (int i = 0; i < 40; i++)
+            {
+                float a = i * Mathf.PI * 2f / 40f;
+                lr.SetPosition(i, new Vector3(center.x + Mathf.Cos(a) * r, 0.1f, center.z + Mathf.Sin(a) * r));
+            }
+
+            Color c = color;
+            c.a = 1f - k;
+            lr.startColor = c;
+            lr.endColor = c;
+
+            float w = Mathf.Lerp(0.16f, 0.04f, k);
+            lr.startWidth = w;
+            lr.endWidth = w;
+
+            yield return null;
+        }
+
+        Destroy(go);
+    }
+
+    void SpawnSlash(Vector3 center, Vector3 dir, Color color, float length, float time)
+    {
+        StartCoroutine(SlashRoutine(center, dir, color, length, time));
+    }
+
+    IEnumerator SlashRoutine(Vector3 center, Vector3 dir, Color color, float length, float time)
+    {
+        var root = new GameObject("SlashFx");
+        root.transform.position = center;
+        root.transform.rotation = Quaternion.LookRotation(dir, Vector3.up);
+
+        Material m = Mat(color);
+        var blades = new GameObject[3];
+
+        for (int i = 0; i < 3; i++)
+        {
+            blades[i] = Prim(PrimitiveType.Cube, "Blade", root.transform,
+                new Vector3((i - 1) * 0.28f, (i - 1) * 0.22f, length * 0.5f),
+                new Vector3(0.08f, 0.08f, length),
+                m,
+                new Vector3(0f, (i - 1) * 14f, 55f));
+        }
+
+        float t = 0f;
+        while (t < time)
+        {
+            t += Time.deltaTime;
+            float k = Mathf.Clamp01(t / time);
+
+            float s = Mathf.Lerp(0.4f, 1f, k);
+            root.transform.localScale = new Vector3(s, s, s);
+            root.transform.position = center + dir * (k * 0.4f);
+
+            yield return null;
+        }
+
+        Destroy(root);
+    }
+
+    void SpawnFlash(Vector3 pos, Color color, float time)
+    {
+        StartCoroutine(FlashRoutine(pos, color, time));
+    }
+
+    IEnumerator FlashRoutine(Vector3 pos, Color color, float time)
+    {
+        GameObject go = Prim(PrimitiveType.Sphere, "Flash", null, pos,
+                             new Vector3(0.4f, 0.4f, 0.4f), Mat(color), Vector3.zero);
+
+        float t = 0f;
+        while (t < time)
+        {
+            t += Time.deltaTime;
+            float k = Mathf.Clamp01(t / time);
+            float s = Mathf.Lerp(0.4f, 3.4f, k);
+            go.transform.localScale = new Vector3(s, s, s);
+            yield return null;
+        }
+
+        Destroy(go);
+    }
+
+    void SpawnFireball(Vector3 from, Vector3 to, Color color, float time, float size)
+    {
+        StartCoroutine(FireballRoutine(from, to, color, time, size));
+    }
+
+    IEnumerator FireballRoutine(Vector3 from, Vector3 to, Color color, float time, float size)
+    {
+        GameObject go = Prim(PrimitiveType.Sphere, "Fireball", null, from,
+                             new Vector3(size, size, size), Mat(color), Vector3.zero);
+
+        var lg = new GameObject("FireLight");
+        lg.transform.position = from;
+        Light l = lg.AddComponent<Light>();
+        l.type = LightType.Point;
+        l.color = color;
+        l.intensity = 3f;
+        l.range = 6f;
+
+        float t = 0f;
+        while (t < time)
+        {
+            t += Time.deltaTime;
+            float k = Mathf.Clamp01(t / time);
+            Vector3 p = Vector3.Lerp(from, to, k);
+            go.transform.position = p;
+            lg.transform.position = p;
+            yield return null;
+        }
+
+        Destroy(go);
+        Destroy(lg);
+
+        SpawnRing(to, 0.4f, 2.2f, color, 0.32f);
+        SpawnFlash(to, color, 0.3f);
+    }
+
+    void SpawnTornado(Vector3 center, Color color, float time)
+    {
+        StartCoroutine(TornadoRoutine(center, color, time));
+    }
+
+    IEnumerator TornadoRoutine(Vector3 center, Color color, float time)
+    {
+        const int n = 10;
+        var orbs = new GameObject[n];
+        Material m = Mat(color);
+
+        for (int i = 0; i < n; i++)
+            orbs[i] = Prim(PrimitiveType.Sphere, "Twist", null, center, new Vector3(0.36f, 0.36f, 0.36f), m, Vector3.zero);
+
+        float t = 0f;
+        while (t < time)
+        {
+            t += Time.deltaTime;
+            float k = Mathf.Clamp01(t / time);
+
+            for (int i = 0; i < n; i++)
+            {
+                float a = i * Mathf.PI * 2f / n + t * 11f;
+                float r = Mathf.Lerp(2.6f, 0.4f, Mathf.PingPong(k * 2f, 1f));
+                float h = Mathf.Lerp(0.2f, 2.8f, Mathf.Repeat(i / (float)n + k, 1f));
+
+                orbs[i].transform.position = center + new Vector3(Mathf.Cos(a) * r, h, Mathf.Sin(a) * r);
+            }
+
+            yield return null;
+        }
+
+        for (int i = 0; i < n; i++)
+            if (orbs[i] != null) Destroy(orbs[i]);
+
+        SpawnRing(center, 0.4f, 2.6f, color, 0.28f);
     }
 
     // ---------------------------------------------------------- 结束
