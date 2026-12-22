@@ -83,6 +83,9 @@ public class BossDuel : MonoBehaviour
     GUIStyle panelStyle;
     GUIStyle slotStyle;
     GUIStyle barFillStyle;
+    GUIStyle slotKeyStyle;
+    GUIStyle slotNameStyle;
+    GUIStyle slotCdStyle;
     Texture2D barBg;
     GUIStyle pixelName;
     GUIStyle pixelMid;
@@ -119,10 +122,10 @@ public class BossDuel : MonoBehaviour
             savedBg = cam.backgroundColor;
 
             cam.orthographic = false;
-            cam.fieldOfView = 46f;
-            cam.transform.position = arena + new Vector3(0f, 8.6f, -10.6f);
+            cam.fieldOfView = 48f;
+            cam.transform.position = arena + new Vector3(0f, 7.4f, -9.4f);
             cam.transform.rotation = Quaternion.LookRotation(
-                arena + new Vector3(0f, 2.0f, 0f) - cam.transform.position, Vector3.up);
+                arena + new Vector3(0f, 2.3f, 0f) - cam.transform.position, Vector3.up);
             cam.backgroundColor = new Color(0.03f, 0.02f, 0.05f);
         }
 
@@ -209,16 +212,16 @@ public class BossDuel : MonoBehaviour
             savedSuns[idx] = l;
             savedSunIntensity[idx] = l.intensity;
             savedSunColor[idx] = l.color;
-            l.intensity *= 0.30f;
-            l.color = new Color(1f, 0.82f, 0.66f);
+            l.intensity *= 0.48f;
+            l.color = new Color(1f, 0.86f, 0.72f);
             idx++;
         }
 
-        RenderSettings.ambientLight = new Color(0.16f, 0.12f, 0.22f);
+        RenderSettings.ambientLight = new Color(0.26f, 0.22f, 0.36f);
         RenderSettings.fog = true;
         RenderSettings.fogMode = FogMode.ExponentialSquared;
-        RenderSettings.fogDensity = 0.012f;
-        RenderSettings.fogColor = new Color(0.07f, 0.04f, 0.10f);
+        RenderSettings.fogDensity = 0.007f;
+        RenderSettings.fogColor = new Color(0.10f, 0.07f, 0.16f);
     }
 
     void RestoreMood()
@@ -294,7 +297,7 @@ public class BossDuel : MonoBehaviour
         floor.name = "Floor";
         floor.transform.SetParent(root.transform, false);
         floor.transform.localPosition = new Vector3(0f, -0.15f, 0f);
-        floor.transform.localScale = new Vector3(12.2f, 0.15f, 12.2f);
+        floor.transform.localScale = new Vector3(11.4f, 0.15f, 11.4f);
         Object.Destroy(floor.GetComponent<Collider>());
         if (floorMat != null) floor.GetComponent<Renderer>().sharedMaterial = floorMat;
 
@@ -304,7 +307,7 @@ public class BossDuel : MonoBehaviour
         floorBase.name = "FloorBase";
         floorBase.transform.SetParent(root.transform, false);
         floorBase.transform.localPosition = new Vector3(0f, -0.85f, 0f);
-        floorBase.transform.localScale = new Vector3(13f, 0.55f, 13f);
+        floorBase.transform.localScale = new Vector3(12.2f, 0.55f, 12.2f);
         Object.Destroy(floorBase.GetComponent<Collider>());
         if (baseMat != null) floorBase.GetComponent<Renderer>().sharedMaterial = baseMat;
 
@@ -323,7 +326,7 @@ public class BossDuel : MonoBehaviour
         for (int i = 0; i < 4; i++)
         {
             float a = (i * 90f + 45f) * Mathf.Deg2Rad;
-            Vector3 p = new Vector3(Mathf.Cos(a) * 10.4f, 0.55f, Mathf.Sin(a) * 10.4f);
+            Vector3 p = new Vector3(Mathf.Cos(a) * 9.6f, 0.55f, Mathf.Sin(a) * 9.6f);
 
             GameObject bowl = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             bowl.name = "Brazier";
@@ -353,20 +356,20 @@ public class BossDuel : MonoBehaviour
         for (int i = 0; i < 8; i++)
         {
             float a = (i + 0.5f) * Mathf.PI * 2f / 8f;
-            Vector3 p = new Vector3(Mathf.Cos(a) * 15.8f, 0f, Mathf.Sin(a) * 15.8f);
+            Vector3 p = new Vector3(Mathf.Cos(a) * 14.0f, 0f, Mathf.Sin(a) * 14.0f);
 
             GameObject pillar = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             pillar.name = "Pillar";
             pillar.transform.SetParent(root.transform, false);
-            pillar.transform.localPosition = p + new Vector3(0f, 3.4f, 0f);
-            pillar.transform.localScale = new Vector3(2.2f, 3.4f, 2.2f);
+            pillar.transform.localPosition = p + new Vector3(0f, 3.9f, 0f);
+            pillar.transform.localScale = new Vector3(2.0f, 3.9f, 2.0f);
             Object.Destroy(pillar.GetComponent<Collider>());
             if (pillarMat != null) pillar.GetComponent<Renderer>().sharedMaterial = pillarMat;
 
             GameObject cap = GameObject.CreatePrimitive(PrimitiveType.Cube);
             cap.name = "PillarCap";
             cap.transform.SetParent(root.transform, false);
-            cap.transform.localPosition = p + new Vector3(0f, 6.95f, 0f);
+            cap.transform.localPosition = p + new Vector3(0f, 7.95f, 0f);
             cap.transform.localScale = new Vector3(2.9f, 0.45f, 2.9f);
             Object.Destroy(cap.GetComponent<Collider>());
             if (pillarMat != null) cap.GetComponent<Renderer>().sharedMaterial = pillarMat;
@@ -385,8 +388,8 @@ public class BossDuel : MonoBehaviour
         GameObject wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
         wall.name = "BackWall";
         wall.transform.SetParent(root.transform, false);
-        wall.transform.localPosition = new Vector3(0f, 8f, 20f);
-        wall.transform.localScale = new Vector3(58f, 16f, 0.6f);
+        wall.transform.localPosition = new Vector3(0f, 7.5f, 16.5f);
+        wall.transform.localScale = new Vector3(48f, 15f, 0.6f);
         Object.Destroy(wall.GetComponent<Collider>());
         if (wallMat != null) wall.GetComponent<Renderer>().sharedMaterial = wallMat;
 
@@ -397,7 +400,7 @@ public class BossDuel : MonoBehaviour
         Light fl = fill.AddComponent<Light>();
         fl.type = LightType.Point;
         fl.color = new Color(1f, 0.72f, 0.55f);
-        fl.intensity = 1.0f;
+        fl.intensity = 1.35f;
         fl.range = 26f;
     }
 
@@ -1210,17 +1213,17 @@ public class BossDuel : MonoBehaviour
             Rect r = new Rect(bx + i * (slot + gap), by, slot, slot);
             DrawPanel(r, slotStyle);
 
-            ShadowLabel(new Rect(r.x + 14f, r.y + 10f, 40f, 30f), (i + 1).ToString(), pixelMid);
+            GUI.Label(new Rect(r.x + 14f, r.y + 10f, 40f, 30f), (i + 1).ToString(), slotKeyStyle);
 
             if (icons[i] != null)
             {
                 Rect iconRect = new Rect(r.x + slot - 66f, r.y + 14f, 54f, 54f);
                 Fill(new Rect(iconRect.x - 3f, iconRect.y - 3f, iconRect.width + 6f, iconRect.height + 6f),
-                     new Color(0.04f, 0.03f, 0.08f, 0.9f));
+                     new Color(0.18f, 0.12f, 0.08f, 0.55f));
                 GUI.DrawTexture(iconRect, icons[i], ScaleMode.ScaleToFit, true);
             }
 
-            ShadowLabel(new Rect(r.x, r.y + slot * 0.5f - 2f, slot, 30f), PlayerSkillNames[i], pixelSmall);
+            GUI.Label(new Rect(r.x, r.y + slot * 0.5f - 2f, slot, 30f), PlayerSkillNames[i], slotNameStyle);
 
             float cd = playerCd[i];
             float cdK = Mathf.Clamp01(cd / PlayerCdTime[i]);
@@ -1229,7 +1232,7 @@ public class BossDuel : MonoBehaviour
             DrawBar(bar, 1f - cdK, cd > 0f ? new Color(0.45f, 0.70f, 1f) : new Color(0.50f, 0.95f, 1f));
 
             if (cd > 0f)
-                ShadowLabel(new Rect(r.x, r.y + slot - 62f, slot, 22f), cd.ToString("F1"), pixelSmall);
+                GUI.Label(new Rect(r.x, r.y + slot - 62f, slot, 22f), cd.ToString("F1"), slotCdStyle);
         }
 
         // ---- 操作提示
@@ -1347,27 +1350,34 @@ public class BossDuel : MonoBehaviour
             pixelSmall.font = font;
         }
 
-        Texture2D panelTex = Resources.Load<Texture2D>("Art/duel_panel3");
+        Texture2D panelTex = Resources.Load<Texture2D>("Art/ui_hud_panel");
         if (panelTex != null)
         {
-            panelStyle = new GUIStyle { border = new RectOffset(30, 30, 30, 30) };
+            panelStyle = new GUIStyle { border = new RectOffset(26, 26, 26, 26) };
             panelStyle.normal.background = panelTex;
         }
 
-        Texture2D slotTex = Resources.Load<Texture2D>("Art/duel_slot3");
+        Texture2D slotTex = Resources.Load<Texture2D>("Art/ui_panel");
         if (slotTex != null)
         {
-            slotStyle = new GUIStyle { border = new RectOffset(26, 26, 26, 26) };
+            slotStyle = new GUIStyle { border = new RectOffset(28, 28, 28, 28) };
             slotStyle.normal.background = slotTex;
         }
 
-        barBg = Resources.Load<Texture2D>("Art/duel_bar_bg");
-        Texture2D fillTex = Resources.Load<Texture2D>("Art/duel_bar_fill");
-        if (fillTex != null)
+        Texture2D trackTex = Resources.Load<Texture2D>("Art/ui_bar");
+        if (trackTex != null)
         {
-            barFillStyle = new GUIStyle { border = new RectOffset(18, 18, 18, 18) };
-            barFillStyle.normal.background = fillTex;
+            barBg = trackTex;
+            barFillStyle = new GUIStyle { border = new RectOffset(14, 14, 14, 14) };
+            barFillStyle.normal.background = trackTex;
         }
+
+        slotKeyStyle = new GUIStyle(pixelMid);
+        slotKeyStyle.normal.textColor = new Color(0.32f, 0.19f, 0.08f);
+        slotNameStyle = new GUIStyle(pixelSmall);
+        slotNameStyle.normal.textColor = new Color(0.32f, 0.19f, 0.08f);
+        slotCdStyle = new GUIStyle(pixelSmall);
+        slotCdStyle.normal.textColor = new Color(0.42f, 0.26f, 0.12f);
 
         for (int i = 0; i < 4; i++)
             icons[i] = Resources.Load<Texture2D>("Art/skill_" + (i + 1));
