@@ -39,6 +39,9 @@ public class BossDuel : MonoBehaviour
     Sprite spriteFront, spriteSide, spriteBack;
     float playerFrontTimer;
 
+    Quaternion playerBaseRot = Quaternion.identity;
+    Quaternion enemyBaseRot = Quaternion.identity;
+
     // 竞技场本地坐标（只用 XZ）
     Vector2 playerPos = new Vector2(-4.2f, 0.6f);
     Vector2 enemyPos = new Vector2(4.2f, 0.6f);
@@ -114,8 +117,11 @@ public class BossDuel : MonoBehaviour
 
         // 奶龙直接显示 3D 模型（FBX：Assets/Resources/Models/nailong3d.fbx）
         playerRoot = BuildNailong(arena + new Vector3(playerPos.x, 0f, playerPos.y));
-
         enemyRoot = BuildDog(arena + new Vector3(enemyPos.x, 0f, enemyPos.y));
+
+        // FBX 导入时根节点带有坐标轴转换旋转，转向时必须基于它叠加，不能直接覆盖
+        if (playerRoot != null) playerBaseRot = playerRoot.rotation;
+        if (enemyRoot != null) enemyBaseRot = enemyRoot.rotation;
 
         Fx.Play(SfxId.WaveStart);
         Fx.Text(arena + new Vector3(0f, 6f, 0f), "隐藏彩蛋 · 魔王殿对决", new Color(1f, 0.85f, 0.35f), 26f, 2f);
@@ -565,14 +571,16 @@ public class BossDuel : MonoBehaviour
             }
             else
             {
-                playerRoot.rotation = Quaternion.Euler(0f, enemyPos.x > playerPos.x ? 90f : -90f, 0f);
+                Quaternion yaw = Quaternion.Euler(0f, enemyPos.x > playerPos.x ? 90f : -90f, 0f);
+                playerRoot.rotation = yaw * playerBaseRot;
             }
         }
 
         if (enemyRoot != null)
         {
             enemyRoot.position = arena + new Vector3(enemyPos.x, bob, enemyPos.y);
-            enemyRoot.rotation = Quaternion.Euler(0f, playerPos.x > enemyPos.x ? 90f : -90f, 0f);
+            Quaternion yawE = Quaternion.Euler(0f, playerPos.x > enemyPos.x ? 90f : -90f, 0f);
+            enemyRoot.rotation = yawE * enemyBaseRot;
         }
     }
 
