@@ -71,6 +71,7 @@ public class BossDuel : MonoBehaviour
     float enemyPopTime;
     CardDef enemyPopCard;
     float endTimer;
+    bool introDone;
 
     class FxItem
     {
@@ -161,12 +162,28 @@ public class BossDuel : MonoBehaviour
         turn = 1;
         phase = Phase.PlayerTurn;
         me.energy = me.maxEnergy;
-        bannerText = "你的回合";
-        bannerTime = 1.2f;
+        bannerText = "准备中…";
+        bannerTime = 1.6f;
 
         if (GameManager.I != null) GameManager.I.EnterDuel();
 
         Fx.Play(SfxId.WaveStart);
+        introDone = false;
+        StartCoroutine(IntroRoutine());
+    }
+
+    IEnumerator IntroRoutine()
+    {
+        // 开局：先奶龙（整段录音），再刀盾狗“我的刀盾”
+        Fx.Play(SfxId.NailongSay);
+        yield return new WaitForSeconds(14.1f);
+
+        Fx.Play(SfxId.DogSay);
+        yield return new WaitForSeconds(2.9f);
+
+        introDone = true;
+        bannerText = "你的回合";
+        bannerTime = 1.0f;
     }
 
     static void EnsureCards()
@@ -391,7 +408,7 @@ public class BossDuel : MonoBehaviour
 
     void TryPlayCard(int idx)
     {
-        if (phase != Phase.PlayerTurn || ended) return;
+        if (!introDone || phase != Phase.PlayerTurn || ended) return;
         if (idx < 0 || idx >= me.hand.Count) return;
 
         CardDef c = me.hand[idx];
@@ -408,7 +425,6 @@ public class BossDuel : MonoBehaviour
         popCard = c;
         popTime = 0.8f;
 
-        Fx.Play(SfxId.NailongSay);
         Fx.Play(PlayerSfx(c));
 
         Resolve(c, me, foe, true);
@@ -435,7 +451,7 @@ public class BossDuel : MonoBehaviour
 
     void EndPlayerTurn()
     {
-        if (phase != Phase.PlayerTurn || ended) return;
+        if (!introDone || phase != Phase.PlayerTurn || ended) return;
 
         me.discard.AddRange(me.hand);
         me.hand.Clear();
@@ -495,7 +511,6 @@ public class BossDuel : MonoBehaviour
                 enemyPopCard = pick;
                 enemyPopTime = 0.75f;
 
-                Fx.Play(SfxId.DogSay);
                 Fx.Play(EnemySfx(pick));
 
                 Resolve(pick, foe, me, false);
@@ -591,6 +606,9 @@ public class BossDuel : MonoBehaviour
         endTimer = 1.7f;
         bannerText = win ? "胜利！" : "战败…";
         bannerTime = 1.7f;
+
+        // 胜利：奶龙只说“我是奶龙”；失败：刀盾狗说“我的刀盾”
+        Fx.Play(win ? SfxId.NailongWin : SfxId.DogSay);
         Fx.Play(win ? SfxId.Win : SfxId.Lose);
     }
 
@@ -659,7 +677,7 @@ public class BossDuel : MonoBehaviour
             return;
         }
 
-        if (phase == Phase.PlayerTurn && me != null)
+        if (introDone && phase == Phase.PlayerTurn && me != null)
         {
             for (int i = 0; i < 5 && i < me.hand.Count; i++)
             {
@@ -924,7 +942,7 @@ public class BossDuel : MonoBehaviour
         Vector2 vp = new Vector2((Event.current.mousePosition.x - gox) / k, (Event.current.mousePosition.y - goy) / k);
 
         // 结束回合按钮
-        if (phase == Phase.PlayerTurn && !ended)
+        if (introDone && phase == Phase.PlayerTurn && !ended)
         {
             Rect br = V(1298f, 504f, 280f, 80f);
             bool over = br.Contains(Event.current.mousePosition);
@@ -947,7 +965,7 @@ public class BossDuel : MonoBehaviour
 
         // 手牌
         int hover = -1;
-        if (!ended && phase == Phase.PlayerTurn && me.hand.Count > 0)
+        if (introDone && !ended && phase == Phase.PlayerTurn && me.hand.Count > 0)
         {
             int n = me.hand.Count;
             const float ch = 310f;
@@ -983,7 +1001,7 @@ public class BossDuel : MonoBehaviour
                 else if (V(1298f, 504f, 280f, 80f).Contains(Event.current.mousePosition)) EndPlayerTurn();
             }
         }
-        else if (phase == Phase.PlayerTurn && !ended && Event.current.type == EventType.MouseDown && Event.current.button == 0)
+        else if (introDone && phase == Phase.PlayerTurn && !ended && Event.current.type == EventType.MouseDown && Event.current.button == 0)
         {
             if (V(1298f, 504f, 280f, 80f).Contains(Event.current.mousePosition)) EndPlayerTurn();
         }

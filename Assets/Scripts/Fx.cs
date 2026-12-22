@@ -20,7 +20,7 @@ public enum SfxId
     DuelTaunt = 13,
     NailongSay = 14,
     DogSay = 15,
-    HiddenEgg = 16
+    NailongWin = 16
 }
 
 /// <summary>
@@ -123,7 +123,7 @@ public static class Fx
         // 语音（Resources/Audio 下的 wav）
         arr[(int)SfxId.NailongSay] = Resources.Load<AudioClip>("Audio/nailong_say");
         arr[(int)SfxId.DogSay] = Resources.Load<AudioClip>("Audio/dog_say");
-        arr[(int)SfxId.HiddenEgg] = Resources.Load<AudioClip>("Audio/hidden_egg");
+        arr[(int)SfxId.NailongWin] = Resources.Load<AudioClip>("Audio/nailong_win");
 
         return arr;
     }

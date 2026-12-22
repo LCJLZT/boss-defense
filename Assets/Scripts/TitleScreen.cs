@@ -226,7 +226,6 @@ public class TitleScreen : MonoBehaviour
         Vector2 mp = Event.current.mousePosition;
         if (Event.current.type == EventType.MouseDown && Event.current.button == 0 && eggZone.Contains(mp))
         {
-            Fx.Play(SfxId.HiddenEgg);
             eggLoading = true;
             eggLoadTime = 0f;
         }
