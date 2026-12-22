@@ -58,6 +58,8 @@ public class TitleScreen : MonoBehaviour
         hintStyle.normal.textColor = new Color(1f, 1f, 1f, 0.9f);
 
         eggHintStyle = new GUIStyle(hintStyle);
+        eggHintStyle.fontSize = Mathf.RoundToInt(30 * k);
+        eggHintStyle.fontStyle = FontStyle.Bold;
         eggHintStyle.normal.textColor = new Color(1f, 0.88f, 0.42f);
 
         if (btn != null)
@@ -134,7 +136,7 @@ public class TitleScreen : MonoBehaviour
 
         // 奶龙头顶常驻提示（代码绘制的文字，上下轻轻浮动）
         float bob = Mathf.Sin(Time.unscaledTime * 2.4f) * 6f;
-        Rect tipRect = new Rect(eggZone.x - 40f, eggZone.y - 46f + bob, eggZone.width + 80f, 36f);
+        Rect tipRect = new Rect(eggZone.x - 60f, eggZone.y - 60f + bob, eggZone.width + 120f, 46f);
 
         Color oldColor = eggHintStyle.normal.textColor;
         eggHintStyle.normal.textColor = new Color(0f, 0f, 0f, 0.8f);
