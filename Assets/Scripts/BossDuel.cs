@@ -766,7 +766,7 @@ public class BossDuel : MonoBehaviour
         s.alignment = anchor;
         s.normal.textColor = color;
         s.wordWrap = true;
-        s.clipping = TextClipping.Clip;
+        s.clipping = TextClipping.Overflow;
         return s;
     }
 
@@ -970,16 +970,16 @@ public class BossDuel : MonoBehaviour
             {
                 Color old = GUI.color;
                 GUI.color = i < me.energy ? Color.white : new Color(1f, 1f, 1f, 0.22f);
-                if (costTex != null) GUI.DrawTexture(V(44f + i * 56f, 506f, 48f, 48f), costTex, ScaleMode.ScaleToFit, true);
+                if (costTex != null) GUI.DrawTexture(V(44f + i * 56f, 496f, 48f, 48f), costTex, ScaleMode.ScaleToFit, true);
                 GUI.color = old;
             }
-            ShadowLabel(V(226f, 510f, 240f, 42f), "能量 " + me.energy + " / " + me.maxEnergy, energyStyle, 2.5f);
+            ShadowLabel(V(226f, 500f, 240f, 42f), "能量 " + me.energy + " / " + me.maxEnergy, energyStyle, 2.5f);
         }
 
-        Fill(V(38f, 552f, 250f, 30f), new Color(0.05f, 0.03f, 0.10f, 0.55f));
-        ShadowLabel(V(48f, 554f, 240f, 26f), "牌库 " + me.deck.Count + "   弃牌 " + me.discard.Count, smallStyle, 2f);
-        Fill(V(566f, 544f, 388f, 30f), new Color(0.05f, 0.03f, 0.10f, 0.55f));
-        ShadowLabel(V(576f, 546f, 370f, 26f), "刀盾狗 · 牌库 " + foe.deck.Count + "   弃牌 " + foe.discard.Count, smallStyle, 2f);
+        Fill(V(32f, 550f, 276f, 34f), new Color(0.05f, 0.03f, 0.10f, 0.60f));
+        ShadowLabel(V(44f, 548f, 256f, 38f), "牌库 " + me.deck.Count + "   弃牌 " + me.discard.Count, smallStyle, 2f);
+        Fill(V(560f, 542f, 404f, 34f), new Color(0.05f, 0.03f, 0.10f, 0.60f));
+        ShadowLabel(V(572f, 540f, 384f, 38f), "刀盾狗 · 牌库 " + foe.deck.Count + "   弃牌 " + foe.discard.Count, smallStyle, 2f);
 
         Vector2 vp = new Vector2((Event.current.mousePosition.x - gox) / k, (Event.current.mousePosition.y - goy) / k);
 
