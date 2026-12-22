@@ -195,6 +195,9 @@ public class WaveManager : MonoBehaviour
         return true;
     }
 
+    /// <summary>对决彩蛋期间塔防暂停，但波次协程要继续等下去。</summary>
+    static bool Running => GameManager.Ok || BossDuel.InDuel;
+
     IEnumerator RunWaves()
     {
         if (firstWaveDelay > 0f) yield return new WaitForSeconds(firstWaveDelay);
