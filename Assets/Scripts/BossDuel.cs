@@ -71,6 +71,18 @@ public class BossDuel : MonoBehaviour
     CardDef enemyPopCard;
     float endTimer;
 
+    class FxItem
+    {
+        public Texture2D tex;
+        public float x, y;
+        public float x0, y0, x1, y1;
+        public float t, dur;
+        public float size;
+        public float spin, angle;
+        public bool projectile;
+    }
+    readonly List<FxItem> effects = new List<FxItem>();
+
     struct FloatMsg
     {
         public string text;
@@ -80,8 +92,9 @@ public class BossDuel : MonoBehaviour
     readonly List<FloatMsg> floats = new List<FloatMsg>();
 
     // ---------- 资源 ----------
-    Texture2D bgTex, naiTex, dogTex, costTex;
+    Texture2D bgTex, naiTex, dogTex, costTex, cardFrameTex;
     Texture2D[] icons;
+    Texture2D[] fxTex;
     GUIStyle panelStyle, cardStyle, barBgStyle, barFillStyle;
     GUIStyle nameStyle, smallStyle, bigBannerStyle, floatStyle;
     GUIStyle cardNameStyle, cardDescStyle, costNumStyle, barTextStyle, btnTextStyle, statusStyle, energyStyle;
@@ -223,10 +236,93 @@ public class BossDuel : MonoBehaviour
         floats.Add(f);
     }
 
+    void SpawnProjectile(int art, float fromX, float fromY, float toX, float toY)
+    {
+        if (fxTex == null) return;
+        Texture2D tex = (art >= 0 && art < 5) ? fxTex[art] : fxTex[0];
+        if (tex == null) return;
+
+        FxItem f = new FxItem();
+        f.tex = tex;
+        f.projectile = true;
+        f.x0 = fromX; f.y0 = fromY;
+        f.x1 = toX; f.y1 = toY;
+        f.x = fromX; f.y = fromY;
+        f.dur = art == 1 ? 0.34f : (art == 2 ? 0.42f : 0.24f);
+        f.size = art == 0 ? 270f : 220f;
+        f.spin = art == 2 ? 420f : (art == 1 ? 90f : 0f);
+        effects.Add(f);
+    }
+
+    void SpawnBurst(int fxIndex, float x, float y, float size)
+    {
+        if (fxTex == null || fxIndex < 0 || fxIndex >= fxTex.Length) return;
+        Texture2D tex = fxTex[fxIndex];
+        if (tex == null) return;
+
+        FxItem f = new FxItem();
+        f.tex = tex;
+        f.x = x; f.y = y;
+        f.dur = 0.45f;
+        f.size = size;
+        f.spin = fxIndex == 3 ? 120f : 0f;
+        effects.Add(f);
+    }
+
+    void DrawEffects()
+    {
+        for (int i = 0; i < effects.Count; i++)
+        {
+            FxItem f = effects[i];
+            if (f.tex == null) continue;
+
+            float k01 = Mathf.Clamp01(f.t / f.dur);
+            float alpha = f.projectile ? 1f : 1f - k01;
+            float size = f.size * (f.projectile ? 1f : 0.65f + 0.85f * k01);
+
+            Rect r = V(f.x - size * 0.5f, f.y - size * 0.5f, size, size);
+
+            Matrix4x4 oldM = GUI.matrix;
+            if (Mathf.Abs(f.angle) > 0.01f)
+                GUIUtility.RotateAroundPivot(f.angle, new Vector2(r.center.x, r.center.y));
+
+            Color oldC = GUI.color;
+            GUI.color = new Color(1f, 1f, 1f, alpha);
+            GUI.DrawTexture(r, f.tex, ScaleMode.ScaleToFit, true);
+            GUI.color = oldC;
+            GUI.matrix = oldM;
+        }
+    }
+
     void Resolve(CardDef c, Side src, Side dst, bool fromPlayer)
     {
         float tx = fromPlayer ? 1320f : 230f;
         float ty = 300f;
+
+        if (fromPlayer)
+        {
+            if (c.selfCast)
+            {
+                int fi = c.heal > 0 ? 6 : (c.shield > 0 ? 4 : 3);
+                SpawnBurst(fi, 236f, 330f, 260f);
+            }
+            else
+            {
+                SpawnProjectile(c.art, 292f, 340f, 1316f, 330f);
+            }
+        }
+        else
+        {
+            if (c.selfCast)
+            {
+                int fi = c.heal > 0 ? 6 : (c.shield > 0 ? 4 : 3);
+                SpawnBurst(fi, 1364f, 330f, 260f);
+            }
+            else
+            {
+                SpawnProjectile(c.art, 1308f, 340f, 284f, 330f);
+            }
+        }
 
         if (c.dmg > 0 && !c.selfCast)
         {
@@ -508,6 +604,34 @@ public class BossDuel : MonoBehaviour
             else floats[i] = f;
         }
 
+        for (int i = effects.Count - 1; i >= 0; i--)
+        {
+            FxItem f = effects[i];
+            f.t += dt;
+            f.angle += f.spin * dt;
+
+            if (f.projectile)
+            {
+                float kk = Mathf.Clamp01(f.t / f.dur);
+                f.x = Mathf.Lerp(f.x0, f.x1, kk);
+                f.y = Mathf.Lerp(f.y0, f.y1, kk) - Mathf.Sin(kk * Mathf.PI) * 36f;
+
+                if (f.t >= f.dur)
+                {
+                    SpawnBurst(5, f.x1, f.y1, 240f);
+                    effects.RemoveAt(i);
+                    continue;
+                }
+            }
+            else if (f.t >= f.dur)
+            {
+                effects.RemoveAt(i);
+                continue;
+            }
+
+            effects[i] = f;
+        }
+
         if (ended)
         {
             if (!finished)
@@ -581,7 +705,23 @@ public class BossDuel : MonoBehaviour
 
         uiFont = VisualUtil.UIFont();
 
-        if (bgTex == null) bgTex = Resources.Load<Texture2D>("Art/duel_bg3");
+        if (bgTex == null)
+        {
+            bgTex = Resources.Load<Texture2D>("Art/duel_bg4");
+            if (bgTex == null) bgTex = Resources.Load<Texture2D>("Art/duel_bg3");
+        }
+        if (cardFrameTex == null) cardFrameTex = Resources.Load<Texture2D>("Art/card_frame");
+        if (fxTex == null)
+        {
+            fxTex = new Texture2D[7];
+            fxTex[0] = Resources.Load<Texture2D>("Art/fx2_slash");
+            fxTex[1] = Resources.Load<Texture2D>("Art/fx2_fire");
+            fxTex[2] = Resources.Load<Texture2D>("Art/fx2_wind");
+            fxTex[3] = Resources.Load<Texture2D>("Art/fx2_roar");
+            fxTex[4] = Resources.Load<Texture2D>("Art/fx2_shield");
+            fxTex[5] = Resources.Load<Texture2D>("Art/fx2_hit");
+            fxTex[6] = Resources.Load<Texture2D>("Art/fx2_heal");
+        }
         if (naiTex == null) naiTex = Resources.Load<Texture2D>("Art/mowang3_front");
         if (dogTex == null) dogTex = Resources.Load<Texture2D>("Art/dog3_front");
         if (costTex == null) costTex = Resources.Load<Texture2D>("Art/card_cost");
@@ -672,6 +812,8 @@ public class BossDuel : MonoBehaviour
             Fill(V(56f, 566f - naiH + bob, 360f, naiH), new Color(1f, 0.25f, 0.2f, Mathf.Clamp01(me.hitFlash * 1.3f)));
         if (foe.hitFlash > 0f)
             Fill(V(1184f, 566f - dogH - bob, 360f, dogH), new Color(1f, 0.25f, 0.2f, Mathf.Clamp01(foe.hitFlash * 1.3f)));
+
+        DrawEffects();
 
         // 顶部血条面板
         DrawHpPanel(V(20f, 14f, 520f, 100f), me, new Color(1f, 0.78f, 0.22f));
@@ -829,27 +971,34 @@ public class BossDuel : MonoBehaviour
 
     void DrawCard(Rect r, CardDef c, bool playable, bool hovered)
     {
-        if (cardStyle != null) GUI.Box(r, GUIContent.none, cardStyle);
-        else Fill(r, new Color(0.93f, 0.88f, 0.75f, 1f));
+        if (cardFrameTex != null)
+            GUI.DrawTexture(r, cardFrameTex, ScaleMode.ScaleToFit, true);
+        else if (cardStyle != null)
+            GUI.Box(r, GUIContent.none, cardStyle);
+        else
+            Fill(r, new Color(0.93f, 0.88f, 0.75f, 1f));
 
-        float pad = r.width * 0.085f;
-        float nameH = r.height * 0.11f;
-        float artY = r.y + r.height * 0.17f;
-        float artH = r.height * 0.40f;
-        Rect art = new Rect(r.x + pad, artY, r.width - pad * 2f, artH);
+        float artX = r.x + r.width * 0.105f;
+        float artY = r.y + r.height * 0.158f;
+        float artW = r.width * 0.79f;
+        float artH = r.height * 0.385f;
 
-        Fill(art, new Color(0.09f, 0.07f, 0.16f, 0.92f));
+        if (cardFrameTex == null)
+        {
+            Fill(new Rect(artX, artY, artW, artH), new Color(0.09f, 0.07f, 0.16f, 0.92f));
+        }
 
         Texture2D icon = (icons != null && c.art >= 0 && c.art < icons.Length) ? icons[c.art] : null;
         if (icon != null)
         {
-            float isz = Mathf.Min(art.width, art.height) * 0.86f;
-            GUI.DrawTexture(new Rect(art.x + (art.width - isz) * 0.5f, art.y + (art.height - isz) * 0.5f, isz, isz),
+            float isz = Mathf.Min(artW, artH) * 0.88f;
+            GUI.DrawTexture(new Rect(artX + (artW - isz) * 0.5f, artY + (artH - isz) * 0.5f, isz, isz),
                             icon, ScaleMode.ScaleToFit, true);
         }
 
-        GUI.Label(new Rect(r.x + pad * 0.5f, r.y + nameH * 0.5f, r.width - pad, nameH), c.name, cardNameStyle);
-        GUI.Label(new Rect(r.x + pad * 0.4f, art.y + artH + r.height * 0.02f, r.width - pad * 0.8f, r.height * 0.28f),
+        GUI.Label(new Rect(r.x + r.width * 0.10f, r.y + r.height * 0.042f, r.width * 0.80f, r.height * 0.10f),
+                  c.name, cardNameStyle);
+        GUI.Label(new Rect(r.x + r.width * 0.10f, r.y + r.height * 0.585f, r.width * 0.80f, r.height * 0.36f),
                   c.desc, cardDescStyle);
 
         float orb = r.width * 0.26f;
