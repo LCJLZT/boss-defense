@@ -294,9 +294,35 @@ public class BossDuel : MonoBehaviour
              new Vector3(radius, 0.01f, radius), Mat(new Color(0.02f, 0.02f, 0.03f)), Vector3.zero);
     }
 
+    static void PrepareModel(GameObject go)
+    {
+        foreach (Collider c in go.GetComponentsInChildren<Collider>(true)) Object.Destroy(c);
+
+        foreach (Renderer r in go.GetComponentsInChildren<Renderer>(true))
+        {
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+            r.receiveShadows = true;
+        }
+    }
+
+    Transform LoadModel(string resource, string name, Vector3 pos)
+    {
+        GameObject prefab = Resources.Load<GameObject>(resource);
+        if (prefab == null) return null;
+
+        GameObject go = Instantiate(prefab);
+        go.name = name;
+        go.transform.position = pos;
+        PrepareModel(go);
+        return go.transform;
+    }
+
     // 3D 奶龙魔王（正面朝 -Z）
     Transform BuildNailong(Vector3 pos)
     {
+        Transform loaded = LoadModel("Models/nailong3d", "NailongBoss", pos);
+        if (loaded != null) return loaded;
+
         var root = new GameObject("NailongBoss");
         root.transform.position = pos;
 
@@ -352,6 +378,9 @@ public class BossDuel : MonoBehaviour
     // 3D 刀盾狗勇士（正面朝 -Z）
     Transform BuildDog(Vector3 pos)
     {
+        Transform loaded = LoadModel("Models/dog3d", "DogWarrior", pos);
+        if (loaded != null) return loaded;
+
         var root = new GameObject("DogWarrior");
         root.transform.position = pos;
 
@@ -482,13 +511,13 @@ public class BossDuel : MonoBehaviour
         if (playerRoot != null)
         {
             playerRoot.position = arena + new Vector3(playerPos.x, bob, playerPos.y);
-            playerRoot.rotation = Quaternion.Euler(0f, enemyPos.x > playerPos.x ? -90f : 90f, 0f);
+            playerRoot.rotation = Quaternion.Euler(0f, enemyPos.x > playerPos.x ? 90f : -90f, 0f);
         }
 
         if (enemyRoot != null)
         {
             enemyRoot.position = arena + new Vector3(enemyPos.x, bob, enemyPos.y);
-            enemyRoot.rotation = Quaternion.Euler(0f, playerPos.x > enemyPos.x ? -90f : 90f, 0f);
+            enemyRoot.rotation = Quaternion.Euler(0f, playerPos.x > enemyPos.x ? 90f : -90f, 0f);
         }
     }
 
