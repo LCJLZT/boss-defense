@@ -997,12 +997,6 @@ public class BossDuel : MonoBehaviour
             bigBannerStyle.normal.textColor = old;
         }
 
-        // 顶部提示（深色药丸底）
-        if (phase == Phase.PlayerTurn && !ended)
-        {
-            Fill(V(506f, 86f, 588f, 32f), new Color(0.04f, 0.03f, 0.10f, 0.55f));
-            ShadowLabel(V(520f, 88f, 560f, 28f), "点击卡牌出牌 · 数字键 1~5 · E 结束回合", hintStyle, 2f);
-        }
     }
 
     static Texture2D TryLoadPx(string res)
