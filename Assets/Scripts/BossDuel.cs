@@ -82,6 +82,8 @@ public class BossDuel : MonoBehaviour
 
     GUIStyle panelStyle;
     GUIStyle slotStyle;
+    GUIStyle barFillStyle;
+    Texture2D barBg;
     GUIStyle pixelName;
     GUIStyle pixelMid;
     GUIStyle pixelSmall;
@@ -287,7 +289,7 @@ public class BossDuel : MonoBehaviour
         root.transform.position = arena;
 
         // 圆形石台（放射石板 + 同心环 + 中央法阵）
-        Material floorMat = TexMat("Art/duel_floor2", Color.white, Vector2.one);
+        Material floorMat = TexMat("Art/duel_floor3", Color.white, Vector2.one);
         GameObject floor = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
         floor.name = "Floor";
         floor.transform.SetParent(root.transform, false);
@@ -297,7 +299,7 @@ public class BossDuel : MonoBehaviour
         if (floorMat != null) floor.GetComponent<Renderer>().sharedMaterial = floorMat;
 
         // 台座外圈
-        Material baseMat = TexMat("Art/duel_pillar2", new Color(0.30f, 0.26f, 0.40f), new Vector2(6f, 4f));
+        Material baseMat = TexMat("Art/duel_pillar3", new Color(0.30f, 0.26f, 0.40f), new Vector2(6f, 4f));
         GameObject floorBase = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
         floorBase.name = "FloorBase";
         floorBase.transform.SetParent(root.transform, false);
@@ -307,7 +309,7 @@ public class BossDuel : MonoBehaviour
         if (baseMat != null) floorBase.GetComponent<Renderer>().sharedMaterial = baseMat;
 
         // 熔岩
-        Material lavaMat = TexMat("Art/duel_lava2", new Color(1f, 0.92f, 0.85f), new Vector2(5f, 5f));
+        Material lavaMat = TexMat("Art/duel_lava3", new Color(1f, 0.92f, 0.85f), new Vector2(5f, 5f));
         GameObject lava = GameObject.CreatePrimitive(PrimitiveType.Plane);
         lava.name = "Lava";
         lava.transform.SetParent(root.transform, false);
@@ -317,7 +319,7 @@ public class BossDuel : MonoBehaviour
         if (lavaMat != null) lava.GetComponent<Renderer>().sharedMaterial = lavaMat;
 
         // 四个火盆
-        Material bowlMat = TexMat("Art/duel_pillar2", new Color(0.55f, 0.50f, 0.66f), Vector2.one);
+        Material bowlMat = TexMat("Art/duel_pillar3", new Color(0.55f, 0.50f, 0.66f), Vector2.one);
         for (int i = 0; i < 4; i++)
         {
             float a = (i * 90f + 45f) * Mathf.Deg2Rad;
@@ -346,7 +348,7 @@ public class BossDuel : MonoBehaviour
         }
 
         // 石柱（带柱头和柱础）
-        Material pillarMat = TexMat("Art/duel_pillar2", Color.white, Vector2.one);
+        Material pillarMat = TexMat("Art/duel_pillar3", Color.white, Vector2.one);
 
         for (int i = 0; i < 8; i++)
         {
@@ -379,7 +381,7 @@ public class BossDuel : MonoBehaviour
         }
 
         // 背景墙（帷幕 + 拱门 + 骷髅徽记）
-        Material wallMat = TexMat("Art/duel_wall2", Color.white, new Vector2(2.5f, 1f));
+        Material wallMat = TexMat("Art/duel_wall3", Color.white, new Vector2(2.5f, 1f));
         GameObject wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
         wall.name = "BackWall";
         wall.transform.SetParent(root.transform, false);
@@ -1223,11 +1225,8 @@ public class BossDuel : MonoBehaviour
             float cd = playerCd[i];
             float cdK = Mathf.Clamp01(cd / PlayerCdTime[i]);
 
-            Rect bar = new Rect(r.x + 14f, r.y + slot - 36f, slot - 28f, 16f);
-            Fill(bar, new Color(0.08f, 0.07f, 0.12f, 1f));
-            Fill(new Rect(bar.x, bar.y, bar.width, 2f), new Color(0.32f, 0.28f, 0.45f, 1f));
-            Fill(new Rect(bar.x + 2f, bar.y + 3f, (bar.width - 4f) * Mathf.Clamp01(1f - cdK), bar.height - 6f),
-                 cd > 0f ? new Color(0.32f, 0.58f, 0.85f, 1f) : new Color(0.45f, 0.9f, 1f, 1f));
+            Rect bar = new Rect(r.x + 18f, r.y + slot - 40f, slot - 36f, 20f);
+            DrawBar(bar, 1f - cdK, cd > 0f ? new Color(0.45f, 0.70f, 1f) : new Color(0.50f, 0.95f, 1f));
 
             if (cd > 0f)
                 ShadowLabel(new Rect(r.x, r.y + slot - 62f, slot, 22f), cd.ToString("F1"), pixelSmall);
@@ -1255,22 +1254,36 @@ public class BossDuel : MonoBehaviour
 
         ShadowLabel(new Rect(r.x + 20f, r.y + 8f, r.width - 40f, 36f), name, pixelName);
 
-        Rect bar = new Rect(r.x + 20f, r.y + 56f, r.width - 40f, 34f);
-        Fill(new Rect(bar.x - 2f, bar.y - 2f, bar.width + 4f, bar.height + 4f), new Color(0.55f, 0.44f, 0.26f, 1f));
-        Fill(bar, new Color(0.07f, 0.06f, 0.11f, 1f));
+        Rect bar = new Rect(r.x + 20f, r.y + 58f, r.width - 40f, 36f);
+        DrawBar(bar, v01, color);
+    }
 
-        const int cells = 26;
-        float cw = (bar.width - 6f) / cells;
-        int lit = Mathf.Clamp(Mathf.RoundToInt(Mathf.Clamp01(v01) * cells), 0, cells);
-
-        for (int i = 0; i < lit; i++)
+    void DrawBar(Rect bar, float v01, Color color)
+    {
+        if (barBg != null)
         {
-            float x = bar.x + 3f + i * cw;
+            GUI.DrawTexture(bar, barBg, ScaleMode.StretchToFill, true);
+        }
+        else
+        {
+            Fill(bar, new Color(0.07f, 0.06f, 0.11f, 1f));
+        }
 
-            Fill(new Rect(x, bar.y + 3f, cw - 2f, (bar.height - 6f) * 0.55f), color);
-            Fill(new Rect(x, bar.y + 3f + (bar.height - 6f) * 0.55f, cw - 2f, (bar.height - 6f) * 0.45f),
-                 color * 0.72f);
-            Fill(new Rect(x, bar.y + 3f, cw - 2f, 3f), color * 1.15f);
+        float w = (bar.width - 8f) * Mathf.Clamp01(v01);
+        if (w <= 1f) return;
+
+        var fr = new Rect(bar.x + 4f, bar.y + 4f, w, bar.height - 8f);
+
+        if (barFillStyle != null)
+        {
+            Color old = GUI.color;
+            GUI.color = color;
+            GUI.Label(fr, GUIContent.none, barFillStyle);
+            GUI.color = old;
+        }
+        else
+        {
+            Fill(fr, color);
         }
     }
 
@@ -1334,25 +1347,30 @@ public class BossDuel : MonoBehaviour
             pixelSmall.font = font;
         }
 
-        Texture2D panelTex = Resources.Load<Texture2D>("Art/duel_panel");
+        Texture2D panelTex = Resources.Load<Texture2D>("Art/duel_panel3");
         if (panelTex != null)
         {
-            panelStyle = new GUIStyle { border = new RectOffset(24, 24, 24, 24) };
+            panelStyle = new GUIStyle { border = new RectOffset(30, 30, 30, 30) };
             panelStyle.normal.background = panelTex;
         }
 
-        Texture2D slotTex = Resources.Load<Texture2D>("Art/duel_slot");
+        Texture2D slotTex = Resources.Load<Texture2D>("Art/duel_slot3");
         if (slotTex != null)
         {
-            slotStyle = new GUIStyle { border = new RectOffset(24, 24, 24, 24) };
+            slotStyle = new GUIStyle { border = new RectOffset(26, 26, 26, 26) };
             slotStyle.normal.background = slotTex;
         }
 
-        for (int i = 0; i < 4; i++)
+        barBg = Resources.Load<Texture2D>("Art/duel_bar_bg");
+        Texture2D fillTex = Resources.Load<Texture2D>("Art/duel_bar_fill");
+        if (fillTex != null)
         {
-            icons[i] = Resources.Load<Texture2D>("Art/icon_" + (i + 1));
-            if (icons[i] != null) icons[i].filterMode = FilterMode.Point;
+            barFillStyle = new GUIStyle { border = new RectOffset(18, 18, 18, 18) };
+            barFillStyle.normal.background = fillTex;
         }
+
+        for (int i = 0; i < 4; i++)
+            icons[i] = Resources.Load<Texture2D>("Art/skill_" + (i + 1));
     }
 
     static void Fill(Rect r, Color c)
