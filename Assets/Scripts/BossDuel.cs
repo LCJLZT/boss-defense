@@ -530,7 +530,7 @@ public class BossDuel : MonoBehaviour
         else
         {
             foe.energy = foe.maxEnergy;
-            Draw(foe, 1);
+            Draw(foe, Mathf.Max(0, 5 - foe.hand.Count));
 
             int guard = 8;
             while (foe.energy > 0 && !ended && guard-- > 0)
@@ -625,7 +625,7 @@ public class BossDuel : MonoBehaviour
             return;
         }
 
-        Draw(me, 1);
+        Draw(me, Mathf.Max(0, 5 - me.hand.Count));
     }
 
     IEnumerator StunnedSkipRoutine()
@@ -1011,29 +1011,31 @@ public class BossDuel : MonoBehaviour
         {
             int n = me.hand.Count;
             const float ch = 310f;
-            const float gap = 10f;
-            float cw = 230f;
-            if (n > 5) cw = Mathf.Max(124f, (1200f - (n - 1) * gap) / n);
-            float total = n * cw + (n - 1) * gap;
+            const float cw = 230f;
+            float step = cw + 10f;
+            float avail = 1210f;
+            if (n > 1 && cw + (n - 1) * step > avail)
+                step = (avail - cw) / (n - 1);
+            float total = cw + (n - 1) * step;
             float x0 = (1600f - total) * 0.5f - 20f;
             float y0 = 900f - ch - 4f;
 
             for (int i = 0; i < n; i++)
             {
-                Rect rc = new Rect(x0 + i * (cw + gap), y0, cw, ch);
+                Rect rc = new Rect(x0 + i * step, y0, cw, ch);
                 if (rc.Contains(vp)) hover = i;
             }
 
             for (int i = 0; i < n; i++)
             {
                 if (i == hover) continue;
-                Rect rc = new Rect(x0 + i * (cw + gap), y0, cw, ch);
+                Rect rc = new Rect(x0 + i * step, y0, cw, ch);
                 DrawCard(V(rc.x, rc.y, rc.width, rc.height), me.hand[i], me.hand[i].cost <= me.energy, false);
             }
 
             if (hover >= 0)
             {
-                Rect rc = new Rect(x0 + hover * (cw + gap) - 8f, y0 - 28f, cw + 16f, ch + 18f);
+                Rect rc = new Rect(x0 + hover * step - 8f, y0 - 28f, cw + 16f, ch + 18f);
                 DrawCard(V(rc.x, rc.y, rc.width, rc.height), me.hand[hover], me.hand[hover].cost <= me.energy, true);
             }
 
@@ -1200,8 +1202,8 @@ public class BossDuel : MonoBehaviour
                       c.desc, cardDescStyle);
         }
 
-        float orb = r.width * 0.23f;
-        Rect orbRect = new Rect(r.x - orb * 0.16f, r.y - orb * 0.14f, orb, orb);
+        float orb = r.width * 0.20f;
+        Rect orbRect = new Rect(r.x - orb * 0.34f, r.y - orb * 0.26f, orb, orb);
         if (costTex != null) GUI.DrawTexture(orbRect, costTex, ScaleMode.ScaleToFit, true);
         else Fill(orbRect, new Color(0.95f, 0.8f, 0.4f, 1f));
         GUI.Label(orbRect, c.cost.ToString(), costNumStyle);
