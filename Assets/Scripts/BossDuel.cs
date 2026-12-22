@@ -599,14 +599,14 @@ public class BossDuel : MonoBehaviour
         Texture2D panelTex = Resources.Load<Texture2D>("Art/duel_panel4");
         if (panelTex != null)
         {
-            panelStyle = new GUIStyle { border = new RectOffset(40, 40, 40, 40) };
+            panelStyle = new GUIStyle { border = new RectOffset(34, 34, 34, 34) };
             panelStyle.normal.background = panelTex;
         }
 
         Texture2D cardTex = Resources.Load<Texture2D>("Art/duel_slot4");
         if (cardTex != null)
         {
-            cardStyle = new GUIStyle { border = new RectOffset(36, 36, 36, 36) };
+            cardStyle = new GUIStyle { border = new RectOffset(30, 30, 30, 30) };
             cardStyle.normal.background = cardTex;
         }
 
