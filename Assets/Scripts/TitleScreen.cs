@@ -219,9 +219,9 @@ public class TitleScreen : MonoBehaviour
 
         Color oldColor = eggHintStyle.normal.textColor;
         eggHintStyle.normal.textColor = new Color(0f, 0f, 0f, 0.8f);
-        GUI.Label(new Rect(tipRect.x + 2f, tipRect.y + 2f, tipRect.width, tipRect.height), "隐藏彩蛋哟～", eggHintStyle);
+        GUI.Label(new Rect(tipRect.x + 2f, tipRect.y + 2f, tipRect.width, tipRect.height), "有隐藏彩蛋哟～", eggHintStyle);
         eggHintStyle.normal.textColor = oldColor;
-        GUI.Label(tipRect, "隐藏彩蛋哟～", eggHintStyle);
+        GUI.Label(tipRect, "有隐藏彩蛋哟～", eggHintStyle);
 
         Vector2 mp = Event.current.mousePosition;
         if (Event.current.type == EventType.MouseDown && Event.current.button == 0 && eggZone.Contains(mp))
