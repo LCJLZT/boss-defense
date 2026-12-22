@@ -83,6 +83,7 @@ public class BossDuel : MonoBehaviour
     GUIStyle panelStyle;
     GUIStyle slotStyle;
     GUIStyle barFillStyle;
+    GUIStyle barBgStyle;
     GUIStyle slotKeyStyle;
     GUIStyle slotNameStyle;
     GUIStyle slotCdStyle;
@@ -1198,8 +1199,8 @@ public class BossDuel : MonoBehaviour
 
         // ---- 顶部：双方血条面板
         float pw = Mathf.Min(660f, w * 0.42f);
-        DrawHpPanel(new Rect(24f, 20f, pw, 104f), "奶龙魔王", playerHp / playerMax, new Color(1f, 0.78f, 0.2f));
-        DrawHpPanel(new Rect(w - pw - 24f, 20f, pw, 104f), "刀盾狗勇士", enemyHp / enemyMax, new Color(0.8f, 0.4f, 0.95f));
+        DrawHpPanel(new Rect(24f, 20f, pw, 116f), "奶龙魔王", playerHp / playerMax, new Color(1f, 0.78f, 0.2f));
+        DrawHpPanel(new Rect(w - pw - 24f, 20f, pw, 116f), "刀盾狗勇士", enemyHp / enemyMax, new Color(0.82f, 0.42f, 1f));
 
         // ---- 底部：四个技能槽
         const float slot = 156f;
@@ -1228,7 +1229,7 @@ public class BossDuel : MonoBehaviour
             float cd = playerCd[i];
             float cdK = Mathf.Clamp01(cd / PlayerCdTime[i]);
 
-            Rect bar = new Rect(r.x + 18f, r.y + slot - 40f, slot - 36f, 20f);
+            Rect bar = new Rect(r.x + 18f, r.y + slot - 42f, slot - 36f, 24f);
             DrawBar(bar, 1f - cdK, cd > 0f ? new Color(0.45f, 0.70f, 1f) : new Color(0.50f, 0.95f, 1f));
 
             if (cd > 0f)
@@ -1263,7 +1264,11 @@ public class BossDuel : MonoBehaviour
 
     void DrawBar(Rect bar, float v01, Color color)
     {
-        if (barBg != null)
+        if (barBgStyle != null)
+        {
+            GUI.Label(bar, GUIContent.none, barBgStyle);
+        }
+        else if (barBg != null)
         {
             GUI.DrawTexture(bar, barBg, ScaleMode.StretchToFill, true);
         }
@@ -1350,26 +1355,32 @@ public class BossDuel : MonoBehaviour
             pixelSmall.font = font;
         }
 
-        Texture2D panelTex = Resources.Load<Texture2D>("Art/ui_hud_panel");
+        Texture2D panelTex = Resources.Load<Texture2D>("Art/duel_panel4");
         if (panelTex != null)
         {
-            panelStyle = new GUIStyle { border = new RectOffset(26, 26, 26, 26) };
+            panelStyle = new GUIStyle { border = new RectOffset(48, 48, 48, 48) };
             panelStyle.normal.background = panelTex;
         }
 
-        Texture2D slotTex = Resources.Load<Texture2D>("Art/ui_panel");
+        Texture2D slotTex = Resources.Load<Texture2D>("Art/duel_slot4");
         if (slotTex != null)
         {
-            slotStyle = new GUIStyle { border = new RectOffset(28, 28, 28, 28) };
+            slotStyle = new GUIStyle { border = new RectOffset(44, 44, 44, 44) };
             slotStyle.normal.background = slotTex;
         }
 
-        Texture2D trackTex = Resources.Load<Texture2D>("Art/ui_bar");
+        Texture2D trackTex = Resources.Load<Texture2D>("Art/duel_bar4_bg");
+        Texture2D fillTex2 = Resources.Load<Texture2D>("Art/duel_bar4_fill");
         if (trackTex != null)
         {
             barBg = trackTex;
-            barFillStyle = new GUIStyle { border = new RectOffset(14, 14, 14, 14) };
-            barFillStyle.normal.background = trackTex;
+            barBgStyle = new GUIStyle { border = new RectOffset(12, 12, 12, 12) };
+            barBgStyle.normal.background = trackTex;
+        }
+        if (fillTex2 != null)
+        {
+            barFillStyle = new GUIStyle { border = new RectOffset(12, 12, 12, 12) };
+            barFillStyle.normal.background = fillTex2;
         }
 
         slotKeyStyle = new GUIStyle(pixelMid);
