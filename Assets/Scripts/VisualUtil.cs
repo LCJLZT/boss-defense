@@ -62,6 +62,10 @@ public static class VisualUtil
     {
         if (uiFont != null) return uiFont;
 
+        // 优先使用打进包里的中文字体（编辑器/打包效果一致，不依赖系统字体）
+        uiFont = Resources.Load<Font>("Fonts/ui");
+        if (uiFont != null) return uiFont;
+
         string[] candidates =
         {
             "Microsoft YaHei UI",

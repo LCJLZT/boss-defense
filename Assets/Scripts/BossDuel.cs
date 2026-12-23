@@ -777,32 +777,9 @@ public class BossDuel : MonoBehaviour
 
         uiFont = VisualUtil.UIFont();
 
-        if (titleFont == null)
-        {
-            try
-            {
-                titleFont = Font.CreateDynamicFontFromOSFont(
-                    new[] { "Microsoft YaHei UI", "Microsoft YaHei", "微软雅黑", "SimHei", "黑体" }, 48);
-            }
-            catch
-            {
-                titleFont = null;
-            }
-        }
-
-        if (bodyFont == null)
-        {
-            try
-            {
-                bodyFont = Font.CreateDynamicFontFromOSFont(
-                    new[] { "Microsoft YaHei UI", "Microsoft YaHei", "微软雅黑", "SimHei", "黑体" }, 32);
-            }
-            catch
-            {
-                bodyFont = null;
-            }
-        }
-
+        // 统一使用工程内打包的字体（Resources/Fonts/ui）
+        titleFont = VisualUtil.UIFont();
+        bodyFont = VisualUtil.UIFont();
         if (titleFont != null) uiFont = titleFont;
 
         if (bgTex == null)
