@@ -29,9 +29,6 @@ public class Minion : MonoBehaviour
     public float flashDuration = 0.08f;
     public float deathDuration = 0.14f;
 
-    /// <summary>所在生成台，死掉或合成消失时要还回去。</summary>
-    [System.NonSerialized] public SpawnPad pad;
-
     /// <summary>占用的格子（拖动时更新）。</summary>
     [System.NonSerialized] public int cellX, cellZ;
     [System.NonSerialized] public bool hasCell;
@@ -75,7 +72,6 @@ public class Minion : MonoBehaviour
     void OnDisable()
     {
         All.Remove(this);
-        if (pad != null && pad.occupant == this) pad.occupant = null;
         if (hasCell)
         {
             MonsterGrid.Release(cellX, cellZ, this);
