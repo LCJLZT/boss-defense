@@ -10,13 +10,25 @@ using UnityEngine.SceneManagement;
 ///   3. 加深路面并加两条亮边线 ，一眼看出"这是通道"
 ///   4. 屏幕四角压暗（VignetteOverlay），视觉重心回到中间
 ///
-/// 用 RuntimeInitializeOnLoadMethod 自动执行，不依赖场景里挂任何组件。
+/// 用 BeforeSceneLoad 挂 SceneManager.sceneLoaded：启动时和每次场景重新加载后都会执行，
+/// 这样按 R 重开、彩蛋结束回到开始画面再进游戏，地面/路面/城堡/生成区都会重新搭好。
 /// </summary>
 public static class VisualBootstrap
 {
     const float GroundPlaneSize = 10f;   // Unity 内置 Plane 是 10×10
 
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    static void Hook()
+    {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+        SceneManager.sceneLoaded += OnSceneLoaded;
+    }
+
+    static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        Apply();
+    }
+
     static void Apply()
     {
         EnsureSecondRoute();   // 旧场景没有第二条路时，运行时补上
