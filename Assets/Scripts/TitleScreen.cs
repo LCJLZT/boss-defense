@@ -38,6 +38,8 @@ public class TitleScreen : MonoBehaviour
             alignment = TextAnchor.MiddleCenter
         };
         if (font != null) style.font = font;
+        style.clipping = TextClipping.Overflow;
+        style.wordWrap = false;
         style.normal.textColor = new Color(1f, 0.88f, 0.42f);
 
         // 标题（阴影 + 本体）
@@ -45,10 +47,11 @@ public class TitleScreen : MonoBehaviour
         string tip = "正在进入隐藏关卡" + new string('·', dots);
 
         float ty = h * 0.40f;
+        float titleH = Mathf.Max(100f * k, 74f);
         style.normal.textColor = new Color(0f, 0f, 0f, 0.85f);
-        GUI.Label(new Rect(3f, ty + 3f, w, 70f), tip, style);
+        GUI.Label(new Rect(3f, ty + 3f, w, titleH), tip, style);
         style.normal.textColor = new Color(1f, 0.88f, 0.42f);
-        GUI.Label(new Rect(0f, ty, w, 70f), tip, style);
+        GUI.Label(new Rect(0f, ty, w, titleH), tip, style);
 
         // 副标题
         var sub = new GUIStyle(style)
@@ -56,8 +59,9 @@ public class TitleScreen : MonoBehaviour
             fontSize = Mathf.RoundToInt(20 * k),
             fontStyle = FontStyle.Normal
         };
+        sub.clipping = TextClipping.Overflow;
         sub.normal.textColor = new Color(0.85f, 0.82f, 0.95f, 0.95f);
-        GUI.Label(new Rect(0f, ty + 74f * k, w, 34f), "奶龙魔王 · 刀盾狗勇士", sub);
+        GUI.Label(new Rect(0f, ty + 86f * k, w, Mathf.Max(48f * k, 36f)), "奶龙魔王 · 刀盾狗勇士", sub);
 
         // 进度条
         float bw = Mathf.Min(w * 0.34f, 520f * k);
@@ -150,6 +154,13 @@ public class TitleScreen : MonoBehaviour
         }
 
         if (font != null) buttonStyle.font = font;
+
+        // 所有标题界面文字都不裁切，避免放大后缺边
+        titleStyle.clipping = TextClipping.Overflow;
+        subStyle.clipping = TextClipping.Overflow;
+        hintStyle.clipping = TextClipping.Overflow;
+        eggHintStyle.clipping = TextClipping.Overflow;
+        buttonStyle.clipping = TextClipping.Overflow;
     }
 
     void Update()
