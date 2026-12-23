@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 /// <summary>
 /// 表现层自动修缮：进游戏时自动把画面从"占位灰度图"收拾成"有美术方向的极简风"。
